@@ -16,10 +16,10 @@
 
 | Integrante | Rol | Módulos a cargo |
 |---|---|---|
-| _Nombre 1_ | _Líder / Backend_ | _auth, movies_ |
-| _Nombre 2_ | _Frontend_ | _cartelera, detalle_ |
-| _Nombre 3_ | _Full-stack_ | _reservas, asientos_ |
-| _Nombre 4_ | _QA / Docs_ | _pruebas, documentación_ |
+| Diego Daher Díaz Contreras | _Líder / Backend_ | _auth, movies_ |
+| Manuel Alejandro Hernández Rubio | _Frontend_ | _cartelera, detalle_ |
+| Adriana Alejandra Colin Muñoz | _Full-stack_ | _reservas, asientos_ |
+| Michelle Cordova Torres | _QA / Docs_ | _pruebas, documentación_ |
 
 > Cada integrante trabaja en sus propias ramas `feature/<modulo>` (ver [CONTRIBUTING.md](CONTRIBUTING.md)).
 
