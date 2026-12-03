@@ -1,0 +1,95 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Navigation modules shown in the sidebar (desktop) and chips (mobile).
+class AppModule {
+  const AppModule({
+    required this.label,
+    required this.path,
+    required this.icon,
+    required this.description,
+    required this.week,
+  });
+
+  final String label;
+  final String path;
+  final IconData icon;
+
+  /// Short description used by the "coming soon" placeholder.
+  final String description;
+
+  /// Planned week of the 6-week schedule.
+  final int week;
+}
+
+const appModules = <AppModule>[
+  AppModule(
+    label: 'Cartelera',
+    path: '/cartelera',
+    icon: Icons.movie_outlined,
+    description: 'Catálogo con búsqueda y filtros por género y año.',
+    week: 1,
+  ),
+  AppModule(
+    label: 'Estrenos',
+    path: '/estrenos',
+    icon: Icons.new_releases_outlined,
+    description: 'Próximos estrenos y reestrenos especiales.',
+    week: 2,
+  ),
+  AppModule(
+    label: 'Eventos',
+    path: '/eventos',
+    icon: Icons.local_activity_outlined,
+    description: 'Premieres, maratones y funciones especiales.',
+    week: 3,
+  ),
+  AppModule(
+    label: 'Favoritos',
+    path: '/favoritos',
+    icon: Icons.favorite_border,
+    description: 'Tus películas guardadas, sincronizadas con tu cuenta.',
+    week: 3,
+  ),
+  AppModule(
+    label: 'Reseñas',
+    path: '/resenas',
+    icon: Icons.rate_review_outlined,
+    description: 'Califica de 1 a 5 y comparte tu opinión.',
+    week: 4,
+  ),
+  AppModule(
+    label: 'Reservas',
+    path: '/reservas',
+    icon: Icons.event_seat_outlined,
+    description: 'Cines, salas, horarios y selección de asientos.',
+    week: 4,
+  ),
+  AppModule(
+    label: 'Avisos',
+    path: '/avisos',
+    icon: Icons.notifications_none,
+    description: 'Notificaciones de reservas, estrenos y eventos.',
+    week: 5,
+  ),
+  AppModule(
+    label: 'Perfil',
+    path: '/perfil',
+    icon: Icons.person_outline,
+    description: 'Inicio de sesión, registro y datos de tu cuenta.',
+    week: 2,
+  ),
+  AppModule(
+    label: 'Administración',
+    path: '/admin',
+    icon: Icons.admin_panel_settings_outlined,
+    description: 'Gestión de películas, funciones y eventos (solo admin).',
+    week: 5,
+  ),
+  AppModule(
+    label: 'PLUS',
+    path: '/plus',
+    icon: Icons.add_circle_outline,
+    description: 'Módulo exclusivo del equipo. Pendiente de asignación por el docente.',
+    week: 5,
+  ),
+];

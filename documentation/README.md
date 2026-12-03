@@ -1,0 +1,24 @@
+# Expediente — Mira+
+
+Índice de lo que pide la entrega final. Cada sección se marca cuando su evidencia está lista.
+
+| # | Entregable | Ubicación | Estado |
+|---|---|---|---|
+| 1 | Identidad: nombre, logo, colores, tipografía | [../assets/brand/](../assets/brand/), [../frontend/README.md](../frontend/README.md#identidad) | ✅ |
+| 2 | Diagrama de arquitectura | [diagrams/architecture.md](diagrams/architecture.md) | ✅ |
+| 3 | Diagrama ER | [diagrams/er.md](diagrams/er.md) | 🟡 planeado (4 de 14 tablas implementadas) |
+| 4 | Casos de uso | `diagrams/use-cases.md` | ⬜ |
+| 5 | Prototipos (Figma) | _enlace pendiente_ | ⬜ |
+| 6 | Migraciones | [../backend/database/migrations/](../backend/database/migrations/) | 🟡 users, tokens, genres, movies, movie_genres |
+| 7 | Endpoints documentados + evidencias HTTP | [endpoints/](endpoints/README.md), [evidence/](evidence/) | 🟡 |
+| 8 | Capturas de validadores y middleware | [evidence/](evidence/) | 🟡 validación 422 |
+| 9 | Demo del PLUS | _PLUS por asignar_ | ⬜ |
+| 10 | Pruebas funcionales | [../backend/tests/functional/](../backend/tests/functional/), [../frontend/test/](../frontend/test/) | 🟡 |
+| 11 | Manual de usuario | [manual/](manual/) | ⬜ |
+
+## Carpetas
+
+- `diagrams/`: arquitectura, ER y casos de uso (Mermaid, se ve directo en GitHub).
+- `endpoints/`: tabla de endpoints. Aquí también van las colecciones de Postman o Bruno.
+- `evidence/`: capturas y respuestas HTTP. Nombre sugerido: `semanaN-<tema>.png|txt`.
+- `manual/`: manual de usuario con capturas.

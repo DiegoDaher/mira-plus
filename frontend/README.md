@@ -1,0 +1,66 @@
+# Mira+ App (Flutter)
+
+App móvil de Mira+. Consume **solo** la API propia (`/api/v1`).
+
+## Correr en local
+
+```bash
+flutter pub get
+flutter run -d chrome                      # web
+flutter run -d windows                     # escritorio (requiere Modo desarrollador en Windows)
+flutter run                                # emulador Android → usa http://10.0.2.2:3333
+flutter run --dart-define=API_URL=http://192.168.1.50:3333/api/v1   # dispositivo físico
+```
+
+Verificación: `flutter analyze && flutter test`.
+
+## Estructura (MVVM por feature)
+
+```
+lib/
+├─ main.dart · app.dart            app.dart = composition root (providers + router)
+├─ core/
+│  ├─ api/          api_client.dart (único Dio), api_exception.dart, paged_result.dart, token_storage.dart
+│  ├─ config/       env.dart (base URL por ambiente)
+│  ├─ health/       GET /health → indicador "Entorno de demostración"
+│  ├─ layouts/      app_shell.dart (sidebar ≥ 900 px · chips en celular)
+│  ├─ router/       app_router.dart (go_router), app_modules.dart
+│  ├─ theme/        app_colors · app_typography · app_theme
+│  ├─ utils/        view_status.dart
+│  └─ widgets/      AsyncView, BrandLogo, MonoLabel, ComingSoonScreen
+└─ features/<feature>/
+   ├─ models/        clases tipadas con fromJson / toJson
+   ├─ services/      llaman a ApiClient; conocen los endpoints
+   ├─ view_models/   ChangeNotifier: estado + lógica de la pantalla
+   ├─ screens/       widgets de página (leen el ViewModel con Provider)
+   └─ widgets/       piezas visuales del feature
+```
+
+Features: `auth`, `movies`, `events`, `cinemas`, `showtimes`, `reservations`, `favorites`, `reviews`, `profile`, `admin` y `plus`. En la semana 1 solo está implementado **movies**; los demás módulos muestran `ComingSoonScreen`.
+
+Flujo: **Screen → ViewModel → Service → ApiClient → HTTP → API**
+
+## Reglas del equipo
+
+1. **Los widgets no hacen HTTP ni guardan lógica.** Leen el estado del ViewModel y le delegan las acciones.
+2. **Un solo `ApiClient`**, con la base URL (`Env.apiUrl`) y el token (`Authorization: Bearer`). Todo error llega como `ApiException(message, statusCode, errors)`.
+3. **Modelos tipados** con `fromJson` / `toJson`. No se pasan `Map` sueltos entre capas.
+4. **Cada pantalla maneja carga, vacío y error** con `ViewStatus` + `AsyncView` (el error tiene botón *Reintentar*).
+5. **Colores y tipografía solo en el tema** (`core/theme/`). Los widgets usan `Theme.of(context)`, nunca hex.
+6. **Nombres:** archivos `snake_case.dart`, clases `PascalCase`, variables `camelCase`.
+7. Los ViewModels se crean en el router con `ChangeNotifierProvider`; los services, en `app.dart`.
+
+## Identidad
+
+| Token | Hex | Uso |
+|---|---|---|
+| background | `#0b0b10` | Fondo |
+| surface | `#161622` | Cards, inputs |
+| primary | `#7c3aed` | Item activo, CTA |
+| accent | `#67c7ff` | "+", favoritos, foco |
+| text1 | `#f8fafc` | Texto principal |
+| text2 | `#94a3b8` | Texto secundario |
+
+Fuentes (OFL, incluidas en `assets/fonts/`): **Sora** para títulos, **Inter** para el cuerpo y **JetBrains Mono** para las etiquetas. Son fuentes variables, así que `AppTypography` fija el eje `wght` de cada estilo.
+
+Íconos de la app: `dart run flutter_launcher_icons` (se generan desde `assets/brand/app-icon.png`).

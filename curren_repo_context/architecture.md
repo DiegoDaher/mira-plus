@@ -1,0 +1,29 @@
+# Arquitectura (resumen rápido)
+
+```
+Flutter:  Screen → ViewModel (ChangeNotifier) → Service → ApiClient (Dio)
+             │ HTTP JSON, Bearer token, base URL = Env.apiUrl
+AdonisJS: Route /api/v1 → Middleware (auth / role) → Validator (VineJS)
+          → Controller → Service → Query / Model (Lucid) → MySQL 8.4
+```
+
+## Archivos clave
+| Qué | Dónde |
+|---|---|
+| Rutas | `backend/start/routes.ts` |
+| Middleware nombrado | `backend/start/kernel.ts` (`auth`, `role`) |
+| Formato de error | `backend/app/exceptions/handler.ts` |
+| Ejemplo de capas completo | `movies_controller` → `movie_service` → `queries/movie_query` → `models/movie` |
+| Validadores | `backend/app/validators/movie.ts` |
+| Seeders | `backend/database/seeders/0N_*.ts` (orden por nombre) |
+| Composition root Flutter | `frontend/lib/app.dart` |
+| Router + módulos | `frontend/lib/core/router/` |
+| Shell responsivo | `frontend/lib/core/layouts/app_shell.dart` |
+| Cliente HTTP | `frontend/lib/core/api/api_client.dart` |
+| Feature de referencia | `frontend/lib/features/movies/` |
+
+## Para agregar un módulo nuevo (patrón)
+1. **Backend:** migración nueva → modelo → validator → query/service → controller → ruta en el grupo `/api/v1` → test funcional.
+2. **Frontend:** `features/<x>/models` (fromJson) → `services` (ApiClient) → `view_models` (ViewStatus) → `screens` (AsyncView). Luego se reemplaza su `ComingSoonScreen` en `app_router.dart` y, si hace falta, se registra el service en `app.dart`.
+
+Diagramas completos: `documentation/diagrams/`.

@@ -1,0 +1,19 @@
+$ GET /api/v1/health
+{"status":"ok","db":"up","app":"mira-plus-api","version":"v1","time":"2026-12-03T18:41:36.153Z"}
+HTTP 200
+
+$ GET /api/v1/movies?q=coco
+{"meta":{"total":1,"perPage":20,"currentPage":1,"lastPage":1,"firstPage":1,"firstPageUrl":"/?page=1","lastPageUrl":"/?page=1","nextPageUrl":null,"previousPageUrl":null},"data":[{"id":2,"title":"Coco","slug":"coco","synopsis":"Miguel sueña con ser músico y termina en la Tierra de los Muertos buscando a su tatarabuelo.","year":2017,"durationMin":105,"classification":"A","rating":8.4,"posterUrl":"https://image.tmdb.org/t/p/w500/gGEsBPAijhVUFoiNpgZXqRVWJt2.jpg","backdropUrl":null,"releaseDate":"2017-10-27","isUpcoming":false,"genres":[{"id":2,"name":"Animación","slug":"animacion"},{"id":5,"name":"Familiar","slug":"familiar"},{"id":6,"name":"Fantasía","slug":"fantasia"}]}]}
+HTTP 200
+
+$ GET /api/v1/movies?year=abc
+{"message":"Los datos enviados no son válidos","errors":[{"message":"The year field must be a number","rule":"number","field":"year"}]}
+HTTP 422
+
+$ GET /api/v1/movies/999
+{"message":"Recurso no encontrado","errors":[]}
+HTTP 404
+
+$ GET /api/v1/genres
+{"data":[{"id":1,"name":"Acción","slug":"accion"},{"id":2,"name":"Animación","slug":"animacion"},{"id":3,"name":"Ciencia ficción","slug":"ciencia-ficcion"},{"id":4,"name":"Drama","slug":"drama"},{"id":5,"name":"Familiar","slug":"familiar"},{"id":6,"name":"Fantasía","slug":"fantasia"}]}
+HTTP 200
