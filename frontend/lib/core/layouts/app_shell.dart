@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../features/auth/view_models/session_view_model.dart';
 import '../config/env.dart';
 import '../health/health_view_model.dart';
 import '../router/app_modules.dart';
@@ -94,7 +95,7 @@ class _Sidebar extends StatelessWidget {
             ),
             const Divider(),
             const SizedBox(height: 16),
-            const _GuestTile(),
+            const _AccountTile(),
           ],
         ),
       ),
@@ -139,31 +140,46 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-class _GuestTile extends StatelessWidget {
-  const _GuestTile();
+/// Shows who is logged in (or "Invitado") at the bottom of the sidebar.
+class _AccountTile extends StatelessWidget {
+  const _AccountTile();
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(Icons.person_outline, color: theme.colorScheme.secondary),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Invitado',
-                style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.secondary),
-              ),
-              const SizedBox(height: 2),
-              Text('Sin sesión iniciada', style: theme.textTheme.bodySmall),
-            ],
+    final session = context.watch<SessionViewModel>();
+    final user = session.user;
+    final title = user?.displayName ?? 'Invitado';
+    final subtitle = user == null
+        ? 'Sin sesión iniciada'
+        : (user.isAdmin ? 'Administrador' : 'Sesión iniciada');
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      onTap: () => context.go(user == null ? '/login' : '/perfil'),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            user == null ? Icons.person_outline : Icons.account_circle,
+            color: theme.colorScheme.secondary,
           ),
-        ),
-      ],
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.secondary),
+                ),
+                const SizedBox(height: 2),
+                Text(subtitle, style: theme.textTheme.bodySmall),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -222,11 +238,7 @@ class _TopBar extends StatelessWidget {
       child: Row(
         children: [
           const Expanded(child: _ApiStatus()),
-          OutlinedButton.icon(
-            onPressed: () => context.go('/perfil'),
-            icon: const Icon(Icons.person_outline, size: 18),
-            label: const Text('Probar acceso'),
-          ),
+          const _AccountButton(),
           const SizedBox(width: 10),
           IconButton.outlined(
             tooltip: 'Avisos',
@@ -239,6 +251,21 @@ class _TopBar extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// "Iniciar sesión" for guests, the user's name otherwise.
+class _AccountButton extends StatelessWidget {
+  const _AccountButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final user = context.watch<SessionViewModel>().user;
+    return OutlinedButton.icon(
+      onPressed: () => context.go(user == null ? '/login' : '/perfil'),
+      icon: Icon(user == null ? Icons.login : Icons.person_outline, size: 18),
+      label: Text(user?.displayName ?? 'Iniciar sesión', overflow: TextOverflow.ellipsis),
     );
   }
 }

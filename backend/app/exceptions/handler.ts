@@ -35,7 +35,7 @@ export default class HttpExceptionHandler extends ExceptionHandler {
       return { status: 401, body: { message: 'No autenticado', errors: [] } }
     }
     if (error instanceof authErrors.E_INVALID_CREDENTIALS) {
-      return { status: 400, body: { message: 'Credenciales inválidas', errors: [] } }
+      return { status: 401, body: { message: 'Credenciales inválidas', errors: [] } }
     }
     if (error instanceof lucidErrors.E_ROW_NOT_FOUND) {
       return { status: 404, body: { message: 'Recurso no encontrado', errors: [] } }

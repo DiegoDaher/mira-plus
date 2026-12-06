@@ -8,6 +8,8 @@ import 'core/health/health_service.dart';
 import 'core/health/health_view_model.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/auth/services/auth_service.dart';
+import 'features/auth/view_models/session_view_model.dart';
 import 'features/movies/services/movie_service.dart';
 
 /// Composition root: wires ApiClient → Services → ViewModels.
@@ -22,8 +24,17 @@ class MiraPlusApp extends StatefulWidget {
 }
 
 class _MiraPlusAppState extends State<MiraPlusApp> {
-  late final ApiClient _api = widget.apiClient ?? ApiClient(tokenStorage: TokenStorage());
-  late final GoRouter _router = createRouter();
+  final TokenStorage _tokens = TokenStorage();
+  late final ApiClient _api = widget.apiClient ?? ApiClient(tokenStorage: _tokens);
+  late final SessionViewModel _session = SessionViewModel(AuthService(_api, _tokens))..restore();
+  late final GoRouter _router = createRouter(_session);
+
+  @override
+  void dispose() {
+    _router.dispose();
+    _session.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +42,7 @@ class _MiraPlusAppState extends State<MiraPlusApp> {
       providers: [
         Provider<ApiClient>.value(value: _api),
         Provider<MovieService>(create: (_) => MovieService(_api)),
+        ChangeNotifierProvider<SessionViewModel>.value(value: _session),
         ChangeNotifierProvider<HealthViewModel>(
           create: (_) => HealthViewModel(HealthService(_api))..check(),
         ),
