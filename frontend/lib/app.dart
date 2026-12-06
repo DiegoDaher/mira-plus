@@ -11,6 +11,7 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/services/auth_service.dart';
 import 'features/auth/view_models/session_view_model.dart';
 import 'features/movies/services/movie_service.dart';
+import 'features/profile/services/profile_service.dart';
 
 /// Composition root: wires ApiClient → Services → ViewModels.
 class MiraPlusApp extends StatefulWidget {
@@ -42,6 +43,7 @@ class _MiraPlusAppState extends State<MiraPlusApp> {
       providers: [
         Provider<ApiClient>.value(value: _api),
         Provider<MovieService>(create: (_) => MovieService(_api)),
+        Provider<ProfileService>(create: (_) => ProfileService(_api)),
         ChangeNotifierProvider<SessionViewModel>.value(value: _session),
         ChangeNotifierProvider<HealthViewModel>(
           create: (_) => HealthViewModel(HealthService(_api))..check(),

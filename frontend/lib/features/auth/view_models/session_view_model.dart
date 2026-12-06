@@ -61,6 +61,13 @@ class SessionViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Called after the profile changes (e.g. a new name) to refresh the UI.
+  void updateUser(AuthUser value) {
+    if (!isAuthenticated) return;
+    user = value;
+    notifyListeners();
+  }
+
   /// Clears errors when the user switches between login and register.
   void resetForm() {
     errorMessage = null;

@@ -1,4 +1,5 @@
 import User from '#models/user'
+import UserPreference from '#models/user_preference'
 import type { AccessToken } from '@adonisjs/auth/access_tokens'
 
 export type AuthPayload = { user: User; token: { type: 'bearer'; value: string } }
@@ -6,6 +7,7 @@ export type AuthPayload = { user: User; token: { type: 'bearer'; value: string }
 export default class AuthService {
   async register(data: { fullName: string; email: string; password: string }) {
     const user = await User.create({ ...data, role: 'user' })
+    await UserPreference.create({ userId: user.id })
     return this.issueToken(user)
   }
 

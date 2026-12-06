@@ -4,6 +4,9 @@
 
 ```mermaid
 erDiagram
+  users ||--|| user_preferences : configura
+  users ||--o{ user_favorite_genres : prefiere
+  genres ||--o{ user_favorite_genres : ""
   users ||--o{ favorites : guarda
   users ||--o{ reviews : escribe
   users ||--o{ reservations : hace
@@ -25,6 +28,7 @@ erDiagram
   users {
     int id PK
     string full_name
+    string avatar_url
     string email UK
     string password
     enum role "user | admin"
@@ -47,6 +51,17 @@ erDiagram
     int id PK
     string name UK
     string slug UK
+  }
+  user_preferences {
+    int user_id PK,FK
+    enum preferred_language "es | en"
+    string preferred_classification "AA | A | B | B15 | C | D"
+    bool notify_releases
+    bool notify_events
+  }
+  user_favorite_genres {
+    int user_id PK,FK
+    int genre_id PK,FK
   }
   movie_genres {
     int movie_id PK,FK
@@ -112,3 +127,5 @@ erDiagram
 ```
 
 Implementadas en la semana 1: ✅ `users`, ✅ `auth_access_tokens`, ✅ `genres`, ✅ `movies` y ✅ `movie_genres`.
+
+Implementadas en la semana 2: ✅ `user_preferences`, ✅ `user_favorite_genres` y la columna `users.avatar_url`.
