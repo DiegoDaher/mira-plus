@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon'
 import Movie from '#models/movie'
 
 export interface MovieFilters {
@@ -27,8 +28,16 @@ export default class MovieQuery {
     if (filters.year) {
       query.where('year', filters.year)
     }
-    if (filters.upcoming !== undefined) {
-      query.where('is_upcoming', filters.upcoming)
+    if (filters.upcoming === true) {
+      // Upcoming = flagged as upcoming AND not released yet, soonest first.
+      return query
+        .where('is_upcoming', true)
+        .where('release_date', '>=', DateTime.now().toISODate()!)
+        .orderBy('release_date', 'asc')
+        .orderBy('id', 'asc')
+    }
+    if (filters.upcoming === false) {
+      query.where('is_upcoming', false)
     }
 
     return query.orderBy('release_date', 'desc').orderBy('id', 'desc')

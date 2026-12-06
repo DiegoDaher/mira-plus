@@ -36,13 +36,14 @@ class CatalogViewModel extends ChangeNotifier {
   int _requestId = 0;
   bool _disposed = false;
 
-  /// Loads genres + the unfiltered catalogue.
+  /// Loads genres + the unfiltered catalogue (movies already in theatres;
+  /// upcoming releases live in the Estrenos screen).
   Future<void> init() async {
     _setStatus(ViewStatus.loading);
     try {
       final results = await Future.wait([
         _service.fetchGenres(),
-        _service.fetchMovies(),
+        _service.fetchMovies(upcoming: false),
       ]);
       genres = results[0] as List<Genre>;
       final page = results[1] as PagedResult<Movie>;
@@ -70,6 +71,7 @@ class CatalogViewModel extends ChangeNotifier {
         query: query.isEmpty ? null : query,
         genreSlug: genreSlug,
         year: year,
+        upcoming: false,
       );
       if (requestId != _requestId) return; // a newer request superseded this one
       movies = page.items;

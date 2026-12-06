@@ -9,8 +9,8 @@
 | 3 | Diagrama ER | [diagrams/er.md](diagrams/er.md) | 🟡 6 de 16 tablas implementadas |
 | 4 | Casos de uso | `diagrams/use-cases.md` | ⬜ |
 | 5 | Prototipos (Figma) | _enlace pendiente_ | ⬜ |
-| 6 | Migraciones | [../backend/database/migrations/](../backend/database/migrations/) | 🟡 users (+avatar_url), tokens, genres, movies, movie_genres, user_preferences, user_favorite_genres |
-| 7 | Endpoints documentados + evidencias HTTP | [endpoints/](endpoints/README.md), [evidence/](evidence/) | 🟡 movies, genres, auth, perfil |
+| 6 | Migraciones | [../backend/database/migrations/](../backend/database/migrations/) | 🟡 users (+avatar_url), tokens, genres, movies (+trailer_url), movie_genres, user_preferences, user_favorite_genres |
+| 7 | Endpoints documentados + evidencias HTTP | [endpoints/](endpoints/README.md), [evidence/](evidence/) | 🟡 movies, estrenos, genres, auth, perfil |
 | 8 | Capturas de validadores y middleware | [evidence/](evidence/) | 🟡 validación 422, middleware `auth` 401 |
 | 9 | Demo del PLUS | _PLUS por asignar_ | ⬜ |
 | 10 | Pruebas funcionales | [../backend/tests/functional/](../backend/tests/functional/), [../frontend/test/](../frontend/test/) | 🟡 |

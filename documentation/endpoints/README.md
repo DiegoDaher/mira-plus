@@ -5,7 +5,7 @@
 | Estado | Método | Ruta | Auth | Validación / notas |
 |---|---|---|---|---|
 | ✅ | GET | `/health` | — | 200 `{status, db}` · 503 si la DB no responde |
-| ✅ | GET | `/movies` | — | `q` (1–100), `genre` (slug), `year` (1900–2100), `upcoming`, `page`, `perPage` (≤ 50) |
+| ✅ | GET | `/movies` | — | `q` (1–100), `genre` (slug), `year` (1900–2100), `upcoming`, `page`, `perPage` (≤ 50). `upcoming=true`: solo fechas ≥ hoy, de la más próxima a la más lejana. Cada película trae `trailerUrl` |
 | ✅ | GET | `/movies/:id` | — | `id` entero positivo · 404 si no existe |
 | ✅ | GET | `/genres` | — | |
 | ✅ | POST | `/auth/register` | — | `fullName` 2–120, `email` único (422), `password` 8–72 + `passwordConfirmation` · 201 `{data:{user, token}}` |
@@ -16,7 +16,7 @@
 | ✅ | PATCH | `/users/me` | 🔒 | `fullName` 2–120, `avatarUrl` URL http(s) o null |
 | ✅ | PUT | `/users/me/preferences` | 🔒 | `preferredLanguage` es/en, `preferredClassification` AA/A/B/B15/C/D/null, `notifyReleases`, `notifyEvents`, `favoriteGenreIds` (existen en `genres`, ≤ 20, sin repetir). Campos omitidos no cambian |
 | ✅ | PATCH | `/users/me/password` | 🔒 | `currentPassword` (422 si no coincide), `password` ≥ 8 + confirmación · 204 · cierra las demás sesiones |
-| ⬜ | GET | `/movies/upcoming` | — | atajo de `?upcoming=true` |
+| ✅ | GET | `/movies/upcoming` | — | atajo de `?upcoming=true` (acepta los mismos filtros) |
 | ⬜ | GET | `/movies/search?q=` | — | atajo de `?q=` |
 | ⬜ | GET | `/events` | — | |
 | ⬜ | POST | `/events` | 🛡️ | 403 si no es admin |
@@ -35,4 +35,4 @@
 { "message": "Los datos enviados no son válidos", "errors": [{ "field": "year", "rule": "number", "message": "The year field must be a number" }] }
 ```
 
-Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt)
+Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt)

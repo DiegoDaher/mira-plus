@@ -44,6 +44,7 @@ erDiagram
     decimal rating
     string poster_url
     string backdrop_url
+    string trailer_url
     date release_date
     bool is_upcoming
   }
@@ -128,4 +129,4 @@ erDiagram
 
 Implementadas en la semana 1: ✅ `users`, ✅ `auth_access_tokens`, ✅ `genres`, ✅ `movies` y ✅ `movie_genres`.
 
-Implementadas en la semana 2: ✅ `user_preferences`, ✅ `user_favorite_genres` y la columna `users.avatar_url`.
+Implementadas en la semana 2: ✅ `user_preferences`, ✅ `user_favorite_genres` y las columnas `users.avatar_url` y `movies.trailer_url`.
