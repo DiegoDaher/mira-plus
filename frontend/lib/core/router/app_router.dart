@@ -1,18 +1,47 @@
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../features/auth/screens/login_screen.dart';
+import '../../features/auth/screens/register_screen.dart';
+import '../../features/auth/view_models/session_view_model.dart';
 import '../../features/movies/screens/catalog_screen.dart';
 import '../../features/movies/screens/movie_detail_screen.dart';
 import '../../features/movies/services/movie_service.dart';
 import '../../features/movies/view_models/catalog_view_model.dart';
 import '../../features/movies/view_models/movie_detail_view_model.dart';
+import '../../features/profile/screens/profile_screen.dart';
 import '../layouts/app_shell.dart';
 import '../widgets/coming_soon_screen.dart';
 import 'app_modules.dart';
 
-GoRouter createRouter() {
+/// Routes that need a logged-in user.
+const protectedPaths = ['/perfil', '/favoritos', '/reservas', '/avisos', '/admin'];
+
+/// Routes only for guests (a logged-in user is sent to the profile).
+const guestOnlyPaths = ['/login', '/registro'];
+
+bool _matches(String location, List<String> paths) =>
+    paths.any((p) => location == p || location.startsWith('$p/'));
+
+/// Pure redirect rule, kept apart from GoRouter so it can be unit tested.
+String? sessionRedirect(SessionState state, Uri uri) {
+  final path = uri.path;
+  if (state == SessionState.unknown) return null; // wait for restore()
+  if (state == SessionState.guest && _matches(path, protectedPaths)) {
+    return Uri(path: '/login', queryParameters: {'from': uri.toString()}).toString();
+  }
+  if (state == SessionState.authenticated && _matches(path, guestOnlyPaths)) {
+    return uri.queryParameters['from'] ?? '/perfil';
+  }
+  return null;
+}
+
+GoRouter createRouter(SessionViewModel session) {
+  final custom = {'/cartelera', '/perfil'};
   return GoRouter(
     initialLocation: '/cartelera',
+    refreshListenable: session,
+    redirect: (context, state) => sessionRedirect(session.state, state.uri),
     routes: [
       GoRoute(path: '/', redirect: (_, _) => '/cartelera'),
       ShellRoute(
@@ -39,7 +68,21 @@ GoRouter createRouter() {
               ),
             ],
           ),
-          for (final module in appModules.where((m) => m.path != '/cartelera'))
+          GoRoute(
+            path: '/login',
+            pageBuilder: (context, state) =>
+                NoTransitionPage(child: LoginScreen(from: state.uri.queryParameters['from'])),
+          ),
+          GoRoute(
+            path: '/registro',
+            pageBuilder: (context, state) =>
+                NoTransitionPage(child: RegisterScreen(from: state.uri.queryParameters['from'])),
+          ),
+          GoRoute(
+            path: '/perfil',
+            pageBuilder: (context, state) => const NoTransitionPage(child: ProfileScreen()),
+          ),
+          for (final module in appModules.where((m) => !custom.contains(m.path)))
             GoRoute(
               path: module.path,
               pageBuilder: (context, state) =>

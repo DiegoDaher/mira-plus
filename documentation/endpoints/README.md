@@ -8,9 +8,10 @@
 | ✅ | GET | `/movies` | — | `q` (1–100), `genre` (slug), `year` (1900–2100), `upcoming`, `page`, `perPage` (≤ 50) |
 | ✅ | GET | `/movies/:id` | — | `id` entero positivo · 404 si no existe |
 | ✅ | GET | `/genres` | — | |
-| ⬜ | POST | `/auth/register` | — | email único, password ≥ 8 · 201 |
-| ⬜ | POST | `/auth/login` | — | devuelve el token |
-| ⬜ | POST | `/auth/logout` | 🔒 | |
+| ✅ | POST | `/auth/register` | — | `fullName` 2–120, `email` único (422), `password` 8–72 + `passwordConfirmation` · 201 `{data:{user, token}}` |
+| ✅ | POST | `/auth/login` | — | 200 `{data:{user, token}}` · 401 credenciales inválidas |
+| ✅ | POST | `/auth/logout` | 🔒 | revoca solo el token actual · 204 |
+| ✅ | GET | `/auth/me` | 🔒 | usuario del token · 401 sin token o revocado |
 | ⬜ | GET | `/users/me` | 🔒 | |
 | ⬜ | PATCH | `/users/me` | 🔒 | |
 | ⬜ | GET | `/movies/upcoming` | — | atajo de `?upcoming=true` |
@@ -32,4 +33,4 @@
 { "message": "Los datos enviados no son válidos", "errors": [{ "field": "year", "rule": "number", "message": "The year field must be a number" }] }
 ```
 
-Evidencias de la semana 1: [../evidence/week1-http-checks.txt](../evidence/week1-http-checks.txt)
+Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt)

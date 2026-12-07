@@ -21,6 +21,8 @@ AdonisJS: Route /api/v1 → Middleware (auth / role) → Validator (VineJS)
 | Shell responsivo | `frontend/lib/core/layouts/app_shell.dart` |
 | Cliente HTTP | `frontend/lib/core/api/api_client.dart` |
 | Feature de referencia | `frontend/lib/features/movies/` |
+| Auth API | `auth_controller` → `auth_service` (`User.verifyCredentials`, `User.accessTokens`) · `validators/auth.ts` |
+| Sesión Flutter + guardas | `features/auth/view_models/session_view_model.dart` · `sessionRedirect()` en `core/router/app_router.dart` |
 
 ## Para agregar un módulo nuevo (patrón)
 1. **Backend:** migración nueva → modelo → validator → query/service → controller → ruta en el grupo `/api/v1` → test funcional.
