@@ -4,6 +4,10 @@ import 'package:provider/provider.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/view_models/session_view_model.dart';
+import '../../features/events/screens/event_detail_screen.dart';
+import '../../features/events/screens/events_screen.dart';
+import '../../features/events/services/event_service.dart';
+import '../../features/events/view_models/events_view_model.dart';
 import '../../features/movies/screens/catalog_screen.dart';
 import '../../features/movies/screens/movie_detail_screen.dart';
 import '../../features/movies/screens/upcoming_screen.dart';
@@ -41,7 +45,7 @@ String? sessionRedirect(SessionState state, Uri uri) {
 }
 
 GoRouter createRouter(SessionViewModel session) {
-  final custom = {'/cartelera', '/estrenos', '/perfil'};
+  final custom = {'/cartelera', '/estrenos', '/eventos', '/perfil'};
   return GoRouter(
     initialLocation: '/cartelera',
     refreshListenable: session,
@@ -91,6 +95,27 @@ GoRouter createRouter(SessionViewModel session) {
                       backPath: '/estrenos',
                       backLabel: 'Volver a estrenos',
                     ),
+                  );
+                },
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/eventos',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: ChangeNotifierProvider(
+                create: (ctx) => EventsViewModel(ctx.read<EventService>())..load(),
+                child: const EventsScreen(),
+              ),
+            ),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (context, state) {
+                  final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+                  return ChangeNotifierProvider(
+                    create: (ctx) => EventDetailViewModel(ctx.read<EventService>(), id)..load(),
+                    child: const EventDetailScreen(),
                   );
                 },
               ),

@@ -2,7 +2,7 @@
 
 > Documento vivo. Actualízalo al cerrar cada tarea o semana (estado, decisiones, siguientes pasos).
 
-**Última actualización:** 2026-12-06 · **Semana:** 2 (ramas `feature/auth` → `feature/profile` → `feature/movies-upcoming`)
+**Última actualización:** 2026-12-06 · **Semana:** 2 (ramas `feature/auth` → `feature/profile` → `feature/movies-upcoming` → `feature/events`)
 
 ## Qué es
 Mira+ es nuestra implementación de **MOVIES APP** (Parcial III, UTD): app Flutter + API AdonisJS 6 + MySQL, comunicándose de verdad. No se permiten UI estáticas, JSON fijos ni consumir APIs externas desde Flutter.
@@ -12,11 +12,11 @@ Mira+ es nuestra implementación de **MOVIES APP** (Parcial III, UTD): app Flutt
 |---|---|
 | Repo / GitFlow | `main` + `develop` en GitHub (privado). PR template y CONTRIBUTING |
 | DB | MySQL 8.4 vía `docker-compose.yml` (raíz) |
-| Backend | `/api/v1/health`, `/movies` (q, genre, year, upcoming, paginado), `/movies/upcoming`, `/movies/:id`, `/genres`, `/auth/register`, `/auth/login`, `/auth/logout` 🔒, `/auth/me` 🔒, `/users/me` (GET, PATCH) 🔒, `/users/me/preferences` (PUT) 🔒, `/users/me/password` (PATCH) 🔒. Error handler unificado, `role` middleware listo (aún sin ruta admin). 26 tests Japa |
-| Migraciones | users (con role y avatar_url), auth_access_tokens, genres, movies (con trailer_url), movie_genres, user_preferences, user_favorite_genres |
-| Seeders | admin/user de prueba (con preferencias por defecto), 6 géneros, 8 películas en cartelera + 5 reestrenos próximos (fechas relativas al día del seed, con trailer) |
-| Frontend | Tema Mira+, ApiClient (Dio), shell tipo "Movies Lab" (sidebar ≥ 900 px · chips en celular), Cartelera y Detalle consumiendo la API, indicador `/health`. Login, Registro, sesión global (`SessionViewModel`), rutas protegidas. Perfil: editar nombre, géneros favoritos, clasificación, idioma, avisos, cambio de contraseña y cerrar sesión. Estrenos: siguiente estreno destacado, lista, fecha, cuenta regresiva en vivo y botón de trailer; el detalle también los muestra. 42 tests (incluye prueba de humo de pantallas a 390 y 1280 px) |
-| Otros módulos | Rutas con `ComingSoonScreen` (Eventos, Favoritos, Reseñas, Reservas, Avisos, Admin, PLUS) |
+| Backend | `/api/v1/health`, `/movies` (q, genre, year, upcoming, paginado), `/movies/upcoming`, `/movies/:id`, `/genres`, `/auth/register`, `/auth/login`, `/auth/logout` 🔒, `/auth/me` 🔒, `/users/me` (GET, PATCH) 🔒, `/users/me/preferences` (PUT) 🔒, `/users/me/password` (PATCH) 🔒, `/cinemas`, `/events`, `/events/:id`, `POST/PATCH/DELETE /events` 🛡️ (admin con `role`). Error handler unificado. 37 tests Japa |
+| Migraciones | users (con role y avatar_url), auth_access_tokens, genres, movies (con trailer_url), movie_genres, user_preferences, user_favorite_genres, cinemas, events, event_movies |
+| Seeders | admin/user de prueba (con preferencias por defecto), 6 géneros, 8 películas en cartelera + 5 reestrenos próximos (fechas relativas al día del seed, con trailer), 3 cines y 5 eventos (uno de cada tipo, fechas relativas) |
+| Frontend | Tema Mira+, ApiClient (Dio), shell tipo "Movies Lab" (sidebar ≥ 900 px · chips en celular), Cartelera y Detalle consumiendo la API, indicador `/health`. Login, Registro, sesión global (`SessionViewModel`), rutas protegidas. Perfil: editar nombre, géneros favoritos, clasificación, idioma, avisos, cambio de contraseña y cerrar sesión. Estrenos: siguiente estreno destacado, lista, fecha, cuenta regresiva en vivo y botón de trailer; el detalle también los muestra. Eventos: filtro por tipo, tarjetas con fecha, sede y precio; detalle con cuenta regresiva y programa en orden (enlaza a cada película). 57 tests (incluye prueba de humo de pantallas a 390 y 1280 px) |
+| Otros módulos | Rutas con `ComingSoonScreen` (Favoritos, Reseñas, Reservas, Avisos, Admin, PLUS) |
 | Pendiente de la semana 1 | Prototipos en Figma, casos de uso, nombres e integrantes del equipo, PLUS asignado |
 
 ## Decisiones tomadas
@@ -40,6 +40,9 @@ Mira+ es nuestra implementación de **MOVIES APP** (Parcial III, UTD): app Flutt
 - **Estrenos:** `upcoming=true` = `is_upcoming` y `release_date >= hoy`, orden ascendente; `upcoming=false` = solo `is_upcoming = false` (la Cartelera ya lo pide así). Las fechas de los estrenos del seed se calculan con `inDays(n)` al correr `db:seed`: **vuelve a correr el seed** si los estrenos ya pasaron.
 - **Trailers:** `movies.trailer_url` guarda un enlace de YouTube en nuestra DB (verificado que existe). Flutter solo lo abre con `url_launcher` (`LaunchMode.externalApplication`); no consume ninguna API externa. Android declara el intent `VIEW https` en `<queries>`.
 - **Cuenta regresiva:** `ReleaseCountdown` (Timer de 1 s, reloj inyectable para tests) y `CountdownParts.of()` puro. Fechas en español con `DateFormatEs` (`core/utils/date_format.dart`), sin el paquete `intl`.
+- **Eventos:** `type` es enum (`festival | premiere | marathon | special_screening`); `event_movies.position` guarda el orden (el orden de `movieIds` al crear/editar). La lista por defecto oculta eventos terminados (`COALESCE(ends_at, starts_at) >= ahora`). El slug se genera del título y se le agrega `-2`, `-3`… si ya existe. `endsAt > startsAt` se valida en `event_service` (la regla `afterField` de VineJS no compara fechas ISO).
+- **Fechas y zonas:** la API guarda y responde en **UTC** (`TZ=UTC`); el seeder calcula las horas en `America/Mexico_City` y las convierte a UTC. Flutter las pasa a hora local con `toLocal()`.
+- **Admin:** el CRUD de eventos solo existe en la API (demuestra `role` → 403). La pantalla de Administración en Flutter sigue pendiente (semana 5).
 - **UI:** secciones con `ListTile`/`SwitchListTile` deben ir sobre `Material`, no sobre un `Container` con color (lo detectó la prueba de humo).
 - **Tests de Japa:** las cuentas que crean usan el dominio `@auth.test` o `@profile.test` y se borran en el teardown. En MySQL 8 no usar `whereLike` de Lucid (agrega `COLLATE utf8_bin`, inválido con utf8mb4); usar `where(col, 'like', …)`.
 
@@ -48,22 +51,23 @@ Mira+ es nuestra implementación de **MOVIES APP** (Parcial III, UTD): app Flutt
 |---|---|---|
 | 1 | Identidad: nombre, logo, colores, tipografía | ✅ |
 | 2 | Flutter conectado a AdonisJS 6 | ✅ |
-| 3 | REST: routes, requests, middleware, validators, controllers, queries | 🟡 falta una ruta con `role` (admin de eventos) |
+| 3 | REST: routes, requests, middleware, validators, controllers, queries | ✅ (`auth` en perfil, `role` en el CRUD de eventos) |
 | 4 | Cartelera: póster, clasificación, sinopsis, detalles | ✅ |
 | 5 | Estrenos: fechas, trailers, cuenta regresiva | ✅ (rama `feature/movies-upcoming`) |
-| 6 | Eventos: festivales, premieres, maratones, funciones especiales | ⬜ |
+| 6 | Eventos: festivales, premieres, maratones, funciones especiales | ✅ (rama `feature/events`) |
 | 7 | Registro, login y logout | ✅ (rama `feature/auth`) |
 | 8 | Perfil y preferencias | ✅ (rama `feature/profile`) |
 
 ## Siguientes pasos sugeridos (semana 2)
-1. `feature/events`: tablas `cinemas`, `events` (tipo `festival | premiere | marathon | special_screening`), `event_movies`; CRUD admin con `role`.
-2. Usar las preferencias en la app (p. ej. resaltar géneros favoritos en Cartelera; filtrar avisos según `notifyReleases`/`notifyEvents` cuando exista Avisos).
-3. Prototipos en Figma y casos de uso → `documentation/diagrams/`.
+1. Abrir y revisar los PRs: `feature/auth` → `develop`, y luego las demás en orden (cada una sale de la anterior).
+2. Pantalla de Administración en Flutter para crear/editar eventos (la API ya existe).
+3. Usar las preferencias en la app (p. ej. resaltar géneros favoritos en Cartelera; filtrar avisos según `notifyReleases`/`notifyEvents` cuando exista Avisos).
+4. Prototipos en Figma y casos de uso → `documentation/diagrams/`.
 
 ## Avisos del entorno
 - Windows: `flutter run -d windows` requiere activar el **Modo desarrollador** (symlinks de plugins).
 - `flutter build web --release` tardó ~33 min la primera vez en esta máquina.
-- `develop` y `main` ya comparten historia: el commit `7116a25` (en `origin/develop`) une ambas con `--allow-unrelated-histories` sin reescribir nada; el contenido de `develop` quedó igual a `main`. Las ramas `feature/auth` → `feature/profile` → `feature/movies-upcoming` salen de ese commit y aún no están subidas.
+- `develop` y `main` ya comparten historia: el commit `7116a25` (en `origin/develop`) une ambas con `--allow-unrelated-histories` sin reescribir nada; el contenido de `develop` quedó igual a `main`. Las ramas `feature/auth` → `feature/profile` → `feature/movies-upcoming` → `feature/events` salen de ese commit, encadenadas, y están en GitHub.
 - `flutter pub add` avisa que falta el **Modo desarrollador** de Windows; las dependencias sí se instalan.
 
 Ver también: [architecture.md](architecture.md) · [design-tokens.md](design-tokens.md) · [conventions.md](conventions.md)
