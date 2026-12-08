@@ -3,15 +3,26 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/mono_label.dart';
 import '../models/movie.dart';
 import '../view_models/movie_detail_view_model.dart';
 import '../widgets/movie_image.dart';
+import '../widgets/release_countdown.dart';
+import '../widgets/trailer_button.dart';
 
 /// Movie detail fed by GET /movies/:id.
 class MovieDetailScreen extends StatelessWidget {
-  const MovieDetailScreen({super.key});
+  const MovieDetailScreen({
+    super.key,
+    this.backPath = '/cartelera',
+    this.backLabel = 'Volver a la cartelera',
+  });
+
+  /// Where "back" goes: the detail is reachable from Cartelera and Estrenos.
+  final String backPath;
+  final String backLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -22,9 +33,9 @@ class MovieDetailScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TextButton.icon(
-            onPressed: () => context.go('/cartelera'),
+            onPressed: () => context.go(backPath),
             icon: const Icon(Icons.arrow_back, size: 18),
-            label: const Text('Volver a la cartelera'),
+            label: Text(backLabel),
           ),
           const SizedBox(height: 12),
           AsyncView(
@@ -67,6 +78,11 @@ class _Detail extends StatelessWidget {
           runSpacing: 8,
           children: [
             _Meta(icon: Icons.calendar_today_outlined, text: '${movie.year}'),
+            if (movie.isUpcoming && movie.releaseDate != null)
+              _Meta(
+                icon: Icons.event_outlined,
+                text: 'Estreno: ${DateFormatEs.long(movie.releaseDate!)}',
+              ),
             _Meta(icon: Icons.schedule, text: movie.durationLabel),
             if (movie.classification != null)
               _Meta(icon: Icons.shield_outlined, text: 'Clasificación ${movie.classification}'),
@@ -85,14 +101,27 @@ class _Detail extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 560),
           child: Text(movie.synopsis, style: theme.textTheme.bodyLarge),
         ),
+        if (movie.isUpcoming && movie.isUnreleased()) ...[
+          const SizedBox(height: 24),
+          const MonoLabel('Faltan'),
+          const SizedBox(height: 10),
+          ReleaseCountdown(target: movie.releaseDate!),
+        ],
         const SizedBox(height: 28),
-        Tooltip(
-          message: 'Cines, salas y horarios llegan en la semana 4',
-          child: FilledButton.icon(
-            onPressed: null,
-            icon: const Icon(Icons.event_seat_outlined, size: 18),
-            label: const Text('Ver funciones'),
-          ),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            TrailerButton(url: movie.trailerUrl),
+            Tooltip(
+              message: 'Cines, salas y horarios llegan en la semana 4',
+              child: OutlinedButton.icon(
+                onPressed: null,
+                icon: const Icon(Icons.event_seat_outlined, size: 18),
+                label: const Text('Ver funciones'),
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -136,7 +165,7 @@ class _Meta extends StatelessWidget {
       children: [
         Icon(icon, size: 16, color: theme.colorScheme.secondary),
         const SizedBox(width: 6),
-        Text(text, style: theme.textTheme.bodyMedium),
+        Flexible(child: Text(text, style: theme.textTheme.bodyMedium)),
       ],
     );
   }

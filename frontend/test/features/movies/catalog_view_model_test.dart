@@ -14,6 +14,7 @@ class FakeMovieService implements MovieService {
   ApiException? failWith;
   String? lastQuery;
   String? lastGenre;
+  bool? lastUpcoming;
 
   @override
   Future<PagedResult<Movie>> fetchMovies({
@@ -26,6 +27,7 @@ class FakeMovieService implements MovieService {
     if (failWith != null) throw failWith!;
     lastQuery = query;
     lastGenre = genreSlug;
+    lastUpcoming = upcoming;
     final items = query == null
         ? movies
         : movies.where((m) => m.title.toLowerCase().contains(query.toLowerCase())).toList();
@@ -88,6 +90,13 @@ void main() {
     expect(service.lastQuery, 'zzz');
     expect(vm.status, ViewStatus.empty);
     expect(vm.featured?.title, 'Coco', reason: 'hero keeps the unfiltered pick');
+  });
+
+  test('catalogue only asks for movies already in theatres', () async {
+    await vm.init();
+    expect(service.lastUpcoming, isFalse);
+    await (vm..setGenre('animacion')).load();
+    expect(service.lastUpcoming, isFalse);
   });
 
   test('genre filter is forwarded to the service', () async {

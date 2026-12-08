@@ -34,6 +34,10 @@ export default class Movie extends BaseModel {
   @column()
   declare backdropUrl: string | null
 
+  /** YouTube link stored in our DB; the app only opens it. */
+  @column()
+  declare trailerUrl: string | null
+
   @column.date()
   declare releaseDate: DateTime | null
 

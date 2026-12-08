@@ -6,9 +6,11 @@ import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/view_models/session_view_model.dart';
 import '../../features/movies/screens/catalog_screen.dart';
 import '../../features/movies/screens/movie_detail_screen.dart';
+import '../../features/movies/screens/upcoming_screen.dart';
 import '../../features/movies/services/movie_service.dart';
 import '../../features/movies/view_models/catalog_view_model.dart';
 import '../../features/movies/view_models/movie_detail_view_model.dart';
+import '../../features/movies/view_models/upcoming_view_model.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/profile/services/profile_service.dart';
 import '../../features/profile/view_models/profile_view_model.dart';
@@ -39,7 +41,7 @@ String? sessionRedirect(SessionState state, Uri uri) {
 }
 
 GoRouter createRouter(SessionViewModel session) {
-  final custom = {'/cartelera', '/perfil'};
+  final custom = {'/cartelera', '/estrenos', '/perfil'};
   return GoRouter(
     initialLocation: '/cartelera',
     refreshListenable: session,
@@ -65,6 +67,30 @@ GoRouter createRouter(SessionViewModel session) {
                   return ChangeNotifierProvider(
                     create: (ctx) => MovieDetailViewModel(ctx.read<MovieService>(), id)..load(),
                     child: const MovieDetailScreen(),
+                  );
+                },
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/estrenos',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: ChangeNotifierProvider(
+                create: (ctx) => UpcomingViewModel(ctx.read<MovieService>())..load(),
+                child: const UpcomingScreen(),
+              ),
+            ),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (context, state) {
+                  final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+                  return ChangeNotifierProvider(
+                    create: (ctx) => MovieDetailViewModel(ctx.read<MovieService>(), id)..load(),
+                    child: const MovieDetailScreen(
+                      backPath: '/estrenos',
+                      backLabel: 'Volver a estrenos',
+                    ),
                   );
                 },
               ),

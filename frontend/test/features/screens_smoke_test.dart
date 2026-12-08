@@ -1,0 +1,82 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mira_plus/core/theme/app_theme.dart';
+import 'package:mira_plus/features/auth/models/auth_user.dart';
+import 'package:mira_plus/features/auth/view_models/session_view_model.dart';
+import 'package:mira_plus/features/movies/models/movie.dart';
+import 'package:mira_plus/features/movies/screens/upcoming_screen.dart';
+import 'package:mira_plus/features/movies/view_models/upcoming_view_model.dart';
+import 'package:mira_plus/features/profile/screens/profile_screen.dart';
+import 'package:mira_plus/features/profile/view_models/profile_view_model.dart';
+import 'package:provider/provider.dart';
+
+import 'auth/session_view_model_test.dart' show FakeAuthService;
+import 'movies/catalog_view_model_test.dart' show FakeMovieService;
+import 'movies/movie_model_test.dart' show movieJson;
+import 'profile/profile_view_model_test.dart' show FakeGenres, FakeProfileService;
+
+/// Renders the new screens at phone and desktop widths: any overflow or
+/// build error fails the test.
+void main() {
+  final sizes = {'phone': const Size(390, 844), 'desktop': const Size(1280, 900)};
+
+  Future<void> pump(WidgetTester tester, Size size, Widget child) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.dark, home: Scaffold(body: child)));
+    await tester.pump();
+  }
+
+  for (final entry in sizes.entries) {
+    testWidgets('Estrenos renders on ${entry.key}', (tester) async {
+      final service = FakeMovieService()
+        ..movies = [
+          for (final (id, days) in [(1, 3), (2, 12), (3, 40)])
+            Movie.fromJson({
+              ...movieJson,
+              'id': id,
+              'title': 'Película con un título bastante largo $id',
+              'isUpcoming': true,
+              'trailerUrl': 'https://www.youtube.com/watch?v=x',
+              'releaseDate': DateTime.now()
+                  .add(Duration(days: days))
+                  .toIso8601String()
+                  .substring(0, 10),
+            }),
+        ];
+      final vm = UpcomingViewModel(service);
+      await vm.load();
+      await pump(
+        tester,
+        entry.value,
+        ChangeNotifierProvider.value(value: vm, child: const UpcomingScreen()),
+      );
+
+      expect(find.text('Siguiente estreno'.toUpperCase()), findsOneWidget);
+      expect(find.text('Ver trailer'), findsNWidgets(3));
+      await tester.pumpWidget(const SizedBox()); // stop countdown timers
+    });
+
+    testWidgets('Perfil renders on ${entry.key}', (tester) async {
+      final session = SessionViewModel(FakeAuthService()..stored = null);
+      final vm = ProfileViewModel(FakeProfileService(), FakeGenres());
+      await vm.load();
+      await pump(
+        tester,
+        entry.value,
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: session),
+            ChangeNotifierProvider.value(value: vm),
+          ],
+          child: const ProfileScreen(),
+        ),
+      );
+
+      expect(find.text('Guardar preferencias'), findsOneWidget);
+      expect(find.text('Drama'), findsOneWidget);
+      expect(const AuthUser(id: 1, email: 'a@b.c', role: 'user').isAdmin, isFalse);
+    });
+  }
+}

@@ -13,6 +13,7 @@ class Movie {
     this.rating,
     this.posterUrl,
     this.backdropUrl,
+    this.trailerUrl,
     this.releaseDate,
     this.genres = const [],
   });
@@ -27,12 +28,19 @@ class Movie {
   final double? rating;
   final String? posterUrl;
   final String? backdropUrl;
+
+  /// YouTube link stored by the API. The app only opens it.
+  final String? trailerUrl;
   final DateTime? releaseDate;
   final bool isUpcoming;
   final List<Genre> genres;
 
   /// Image for wide banners; falls back to the poster.
   String? get heroImageUrl => backdropUrl ?? posterUrl;
+
+  /// True while the release date is still ahead of [now].
+  bool isUnreleased([DateTime? now]) =>
+      releaseDate != null && releaseDate!.isAfter(now ?? DateTime.now());
 
   String get primaryGenre => genres.isEmpty ? 'Sin género' : genres.first.name;
 
@@ -53,6 +61,7 @@ class Movie {
         rating: (json['rating'] as num?)?.toDouble(),
         posterUrl: json['posterUrl'] as String?,
         backdropUrl: json['backdropUrl'] as String?,
+        trailerUrl: json['trailerUrl'] as String?,
         releaseDate: json['releaseDate'] == null
             ? null
             : DateTime.tryParse(json['releaseDate'] as String),
@@ -74,6 +83,7 @@ class Movie {
         'rating': rating,
         'posterUrl': posterUrl,
         'backdropUrl': backdropUrl,
+        'trailerUrl': trailerUrl,
         'releaseDate': releaseDate?.toIso8601String().substring(0, 10),
         'isUpcoming': isUpcoming,
         'genres': genres.map((g) => g.toJson()).toList(),

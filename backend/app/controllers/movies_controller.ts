@@ -17,6 +17,16 @@ export default class MoviesController {
     return this.movieService.list(filters)
   }
 
+  /**
+   * GET /movies/upcoming — shortcut for ?upcoming=true (soonest first).
+   */
+  async upcoming({ request }: HttpContext) {
+    const filters = await request.validateUsing(listMoviesValidator, {
+      data: request.qs(),
+    })
+    return this.movieService.list({ ...filters, upcoming: true })
+  }
+
   async show({ request }: HttpContext) {
     const { params } = await request.validateUsing(showMovieValidator)
     return { data: await this.movieService.findOrFail(params.id) }

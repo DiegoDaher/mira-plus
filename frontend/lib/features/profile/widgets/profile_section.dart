@@ -21,27 +21,30 @@ class ProfileSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
+    // Material (not a decorated Container) so list tiles inside keep their ink.
+    return Material(
+      color: theme.colorScheme.surface,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(color: theme.colorScheme.outline),
+        side: BorderSide(color: theme.colorScheme.outline),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          MonoLabel(eyebrow),
-          const SizedBox(height: 6),
-          Text(title, style: theme.textTheme.titleLarge),
-          if (subtitle != null) ...[
-            const SizedBox(height: 4),
-            Text(subtitle!, style: theme.textTheme.bodyMedium),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            MonoLabel(eyebrow),
+            const SizedBox(height: 6),
+            Text(title, style: theme.textTheme.titleLarge),
+            if (subtitle != null) ...[
+              const SizedBox(height: 4),
+              Text(subtitle!, style: theme.textTheme.bodyMedium),
+            ],
+            const SizedBox(height: 18),
+            child,
           ],
-          const SizedBox(height: 18),
-          child,
-        ],
+        ),
       ),
     );
   }
