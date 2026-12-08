@@ -1,9 +1,12 @@
 import { DateTime } from 'luxon'
 import hash from '@adonisjs/core/services/hash'
 import { compose } from '@adonisjs/core/helpers'
-import { BaseModel, column } from '@adonisjs/lucid/orm'
+import { BaseModel, column, hasOne, manyToMany } from '@adonisjs/lucid/orm'
+import type { HasOne, ManyToMany } from '@adonisjs/lucid/types/relations'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import { DbAccessTokensProvider } from '@adonisjs/auth/access_tokens'
+import Genre from '#models/genre'
+import UserPreference from '#models/user_preference'
 
 export type UserRole = 'user' | 'admin'
 
@@ -25,6 +28,9 @@ export default class User extends compose(BaseModel, AuthFinder) {
   declare fullName: string | null
 
   @column()
+  declare avatarUrl: string | null
+
+  @column()
   declare email: string
 
   @column({ serializeAs: null })
@@ -38,6 +44,12 @@ export default class User extends compose(BaseModel, AuthFinder) {
 
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
+
+  @hasOne(() => UserPreference)
+  declare preference: HasOne<typeof UserPreference>
+
+  @manyToMany(() => Genre, { pivotTable: 'user_favorite_genres' })
+  declare favoriteGenres: ManyToMany<typeof Genre>
 
   static accessTokens = DbAccessTokensProvider.forModel(User)
 }

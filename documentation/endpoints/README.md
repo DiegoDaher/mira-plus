@@ -12,8 +12,10 @@
 | ✅ | POST | `/auth/login` | — | 200 `{data:{user, token}}` · 401 credenciales inválidas |
 | ✅ | POST | `/auth/logout` | 🔒 | revoca solo el token actual · 204 |
 | ✅ | GET | `/auth/me` | 🔒 | usuario del token · 401 sin token o revocado |
-| ⬜ | GET | `/users/me` | 🔒 | |
-| ⬜ | PATCH | `/users/me` | 🔒 | |
+| ✅ | GET | `/users/me` | 🔒 | cuenta + `preferences` (idioma, clasificación, avisos, `favoriteGenres`) |
+| ✅ | PATCH | `/users/me` | 🔒 | `fullName` 2–120, `avatarUrl` URL http(s) o null |
+| ✅ | PUT | `/users/me/preferences` | 🔒 | `preferredLanguage` es/en, `preferredClassification` AA/A/B/B15/C/D/null, `notifyReleases`, `notifyEvents`, `favoriteGenreIds` (existen en `genres`, ≤ 20, sin repetir). Campos omitidos no cambian |
+| ✅ | PATCH | `/users/me/password` | 🔒 | `currentPassword` (422 si no coincide), `password` ≥ 8 + confirmación · 204 · cierra las demás sesiones |
 | ⬜ | GET | `/movies/upcoming` | — | atajo de `?upcoming=true` |
 | ⬜ | GET | `/movies/search?q=` | — | atajo de `?q=` |
 | ⬜ | GET | `/events` | — | |
@@ -33,4 +35,4 @@
 { "message": "Los datos enviados no son válidos", "errors": [{ "field": "year", "rule": "number", "message": "The year field must be a number" }] }
 ```
 
-Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt)
+Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt)

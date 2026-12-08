@@ -10,6 +10,8 @@ import '../../features/movies/services/movie_service.dart';
 import '../../features/movies/view_models/catalog_view_model.dart';
 import '../../features/movies/view_models/movie_detail_view_model.dart';
 import '../../features/profile/screens/profile_screen.dart';
+import '../../features/profile/services/profile_service.dart';
+import '../../features/profile/view_models/profile_view_model.dart';
 import '../layouts/app_shell.dart';
 import '../widgets/coming_soon_screen.dart';
 import 'app_modules.dart';
@@ -80,7 +82,16 @@ GoRouter createRouter(SessionViewModel session) {
           ),
           GoRoute(
             path: '/perfil',
-            pageBuilder: (context, state) => const NoTransitionPage(child: ProfileScreen()),
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: ChangeNotifierProvider(
+                create: (ctx) => ProfileViewModel(
+                  ctx.read<ProfileService>(),
+                  ctx.read<MovieService>(),
+                  onAccountChanged: session.updateUser,
+                )..load(),
+                child: const ProfileScreen(),
+              ),
+            ),
           ),
           for (final module in appModules.where((m) => !custom.contains(m.path)))
             GoRoute(
