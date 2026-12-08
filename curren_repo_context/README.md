@@ -2,7 +2,7 @@
 
 > Documento vivo. Actualízalo al cerrar cada tarea o semana (estado, decisiones, siguientes pasos).
 
-**Última actualización:** 2026-12-06 · **Semana:** 2 (ramas `feature/auth` → `feature/profile` → `feature/movies-upcoming` → `feature/events`)
+**Última actualización:** 2026-12-07 · **Semana:** 2 (ramas `feature/auth` → `feature/profile` → `feature/movies-upcoming` → `feature/events`)
 
 ## Qué es
 Mira+ es nuestra implementación de **MOVIES APP** (Parcial III, UTD): app Flutter + API AdonisJS 6 + MySQL, comunicándose de verdad. No se permiten UI estáticas, JSON fijos ni consumir APIs externas desde Flutter.
@@ -47,6 +47,8 @@ Mira+ es nuestra implementación de **MOVIES APP** (Parcial III, UTD): app Flutt
 - **Tests de Japa:** las cuentas que crean usan el dominio `@auth.test` o `@profile.test` y se borran en el teardown. En MySQL 8 no usar `whereLike` de Lucid (agrega `COLLATE utf8_bin`, inválido con utf8mb4); usar `where(col, 'like', …)`.
 
 ## Consignas base (estado)
+> El avance completo de los 20 requisitos, por semana, con responsable y evidencia, está en [documentation/checklist/](../documentation/checklist/README.md). Actualízalo en el mismo PR que cierra cada requisito; esta tabla es solo un resumen.
+
 | # | Consigna | Estado |
 |---|---|---|
 | 1 | Identidad: nombre, logo, colores, tipografía | ✅ |
@@ -59,15 +61,16 @@ Mira+ es nuestra implementación de **MOVIES APP** (Parcial III, UTD): app Flutt
 | 8 | Perfil y preferencias | ✅ (rama `feature/profile`) |
 
 ## Siguientes pasos sugeridos (semana 2)
-1. Abrir y revisar los PRs: `feature/auth` → `develop`, y luego las demás en orden (cada una sale de la anterior).
+1. Abrir y revisar los PRs: `feature/auth` → `develop`, y luego las demás en orden (cada una sale de la anterior): `auth` → `profile` → `movies-upcoming` → `events`. Fusionar con **"Create a merge commit"** (no squash/rebase) para que cada PR siguiente muestre solo su propio commit.
 2. Pantalla de Administración en Flutter para crear/editar eventos (la API ya existe).
 3. Usar las preferencias en la app (p. ej. resaltar géneros favoritos en Cartelera; filtrar avisos según `notifyReleases`/`notifyEvents` cuando exista Avisos).
 4. Prototipos en Figma y casos de uso → `documentation/diagrams/`.
+5. Asignar responsables en [documentation/checklist/](../documentation/checklist/README.md) (todas las filas están en `_por asignar_`).
 
 ## Avisos del entorno
 - Windows: `flutter run -d windows` requiere activar el **Modo desarrollador** (symlinks de plugins).
 - `flutter build web --release` tardó ~33 min la primera vez en esta máquina.
-- `develop` y `main` ya comparten historia: el commit `7116a25` (en `origin/develop`) une ambas con `--allow-unrelated-histories` sin reescribir nada; el contenido de `develop` quedó igual a `main`. Las ramas `feature/auth` → `feature/profile` → `feature/movies-upcoming` → `feature/events` salen de ese commit, encadenadas, y están en GitHub.
+- `develop` y `main` ya comparten historia: el merge `301c43f` (en `origin/develop`) une ambas; el contenido de `develop` quedó igual a `main`. El 2026-12-06 se reescribió la historia de `develop` y las `feature/*` (force push) para quitar el trailer `Co-Authored-By` del commit inicial; ese commit quedó idéntico a `f3ce335` de `main`, así que ahora hay una sola raíz compartida. Los hashes anteriores (`7116a25`, `bb409a2`, …) ya no existen en el remoto. Las ramas `feature/auth` → `feature/profile` → `feature/movies-upcoming` → `feature/events` salen de ese commit, encadenadas, y están en GitHub.
 - `flutter pub add` avisa que falta el **Modo desarrollador** de Windows; las dependencias sí se instalan.
 
 Ver también: [architecture.md](architecture.md) · [design-tokens.md](design-tokens.md) · [conventions.md](conventions.md)
