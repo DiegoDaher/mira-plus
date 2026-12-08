@@ -2,6 +2,8 @@
 
 Índice de lo que pide la entrega final. Cada sección se marca cuando su evidencia está lista.
 
+> **Avance por requisito, semana y responsable:** [checklist/](checklist/README.md).
+
 | # | Entregable | Ubicación | Estado |
 |---|---|---|---|
 | 1 | Identidad: nombre, logo, colores, tipografía | [../assets/brand/](../assets/brand/), [../frontend/README.md](../frontend/README.md#identidad) | ✅ |
@@ -15,6 +17,7 @@
 | 9 | Demo del PLUS | _PLUS por asignar_ | ⬜ |
 | 10 | Pruebas funcionales | [../backend/tests/functional/](../backend/tests/functional/), [../frontend/test/](../frontend/test/) | 🟡 |
 | 11 | Manual de usuario | [manual/](manual/) | ⬜ |
+| 12 | Checklist de avance (20 requisitos, actividades por semana, responsables y evidencias) | [checklist/](checklist/README.md) | 🟡 se actualiza en cada PR |
 
 ## Carpetas
 
@@ -22,3 +25,4 @@
 - `endpoints/`: tabla de endpoints. Aquí también van las colecciones de Postman o Bruno.
 - `evidence/`: capturas y respuestas HTTP. Nombre sugerido: `semanaN-<tema>.png|txt`.
 - `manual/`: manual de usuario con capturas.
+- `checklist/`: avance del proyecto contra el documento y la página del docente. Cada ítem tiene responsable, estado y evidencia.
