@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mira_plus/core/theme/app_theme.dart';
 import 'package:mira_plus/features/auth/models/auth_user.dart';
 import 'package:mira_plus/features/auth/view_models/session_view_model.dart';
+import 'package:mira_plus/features/events/screens/event_detail_screen.dart';
+import 'package:mira_plus/features/events/screens/events_screen.dart';
+import 'package:mira_plus/features/events/view_models/events_view_model.dart';
 import 'package:mira_plus/features/movies/models/movie.dart';
 import 'package:mira_plus/features/movies/screens/upcoming_screen.dart';
 import 'package:mira_plus/features/movies/view_models/upcoming_view_model.dart';
@@ -11,6 +14,7 @@ import 'package:mira_plus/features/profile/view_models/profile_view_model.dart';
 import 'package:provider/provider.dart';
 
 import 'auth/session_view_model_test.dart' show FakeAuthService;
+import 'events/events_test.dart' show FakeEventService;
 import 'movies/catalog_view_model_test.dart' show FakeMovieService;
 import 'movies/movie_model_test.dart' show movieJson;
 import 'profile/profile_view_model_test.dart' show FakeGenres, FakeProfileService;
@@ -56,6 +60,31 @@ void main() {
       expect(find.text('Siguiente estreno'.toUpperCase()), findsOneWidget);
       expect(find.text('Ver trailer'), findsNWidgets(3));
       await tester.pumpWidget(const SizedBox()); // stop countdown timers
+    });
+
+    testWidgets('Eventos renders on ${entry.key}', (tester) async {
+      final vm = EventsViewModel(FakeEventService());
+      await vm.load();
+      await pump(
+        tester,
+        entry.value,
+        ChangeNotifierProvider.value(value: vm, child: const EventsScreen()),
+      );
+      expect(find.text('Maratón Nolan'), findsWidgets); // title + poster placeholder
+      expect(find.text('Función especial'), findsOneWidget); // filter chip
+    });
+
+    testWidgets('Detalle de evento renders on ${entry.key}', (tester) async {
+      final vm = EventDetailViewModel(FakeEventService(), 1);
+      await vm.load();
+      await pump(
+        tester,
+        entry.value,
+        ChangeNotifierProvider.value(value: vm, child: const EventDetailScreen()),
+      );
+      expect(find.text('Soul'), findsOneWidget);
+      expect(find.text('COMIENZA EN'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox()); // stop the countdown timer
     });
 
     testWidgets('Perfil renders on ${entry.key}', (tester) async {

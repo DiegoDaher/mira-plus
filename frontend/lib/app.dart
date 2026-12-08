@@ -10,6 +10,7 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/services/auth_service.dart';
 import 'features/auth/view_models/session_view_model.dart';
+import 'features/events/services/event_service.dart';
 import 'features/movies/services/movie_service.dart';
 import 'features/profile/services/profile_service.dart';
 
@@ -44,6 +45,7 @@ class _MiraPlusAppState extends State<MiraPlusApp> {
         Provider<ApiClient>.value(value: _api),
         Provider<MovieService>(create: (_) => MovieService(_api)),
         Provider<ProfileService>(create: (_) => ProfileService(_api)),
+        Provider<EventService>(create: (_) => EventService(_api)),
         ChangeNotifierProvider<SessionViewModel>.value(value: _session),
         ChangeNotifierProvider<HealthViewModel>(
           create: (_) => HealthViewModel(HealthService(_api))..check(),

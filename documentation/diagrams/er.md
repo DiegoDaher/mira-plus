@@ -18,6 +18,8 @@ erDiagram
   movies ||--o{ showtimes : ""
   cinemas ||--o{ rooms : tiene
   cinemas ||--o{ events : aloja
+  events ||--o{ event_movies : programa
+  movies ||--o{ event_movies : ""
   rooms ||--o{ seats : tiene
   rooms ||--o{ showtimes : programa
   showtimes ||--o{ reservations : ""
@@ -83,12 +85,26 @@ erDiagram
     int id PK
     int cinema_id FK
     string title
+    string slug UK
+    enum type "festival | premiere | marathon | special_screening"
+    text description
+    string poster_url
     datetime starts_at
+    datetime ends_at
+    decimal price
+    int capacity
+  }
+  event_movies {
+    int event_id PK,FK
+    int movie_id PK,FK
+    smallint position
   }
   cinemas {
     int id PK
     string name
+    string slug UK
     string address
+    string city
   }
   rooms {
     int id PK
@@ -129,4 +145,4 @@ erDiagram
 
 Implementadas en la semana 1: ✅ `users`, ✅ `auth_access_tokens`, ✅ `genres`, ✅ `movies` y ✅ `movie_genres`.
 
-Implementadas en la semana 2: ✅ `user_preferences`, ✅ `user_favorite_genres` y las columnas `users.avatar_url` y `movies.trailer_url`.
+Implementadas en la semana 2: ✅ `user_preferences`, ✅ `user_favorite_genres` ✅ `cinemas`, ✅ `events`, ✅ `event_movies` y las columnas `users.avatar_url` y `movies.trailer_url`.

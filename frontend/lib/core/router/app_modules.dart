@@ -40,7 +40,7 @@ const appModules = <AppModule>[
     label: 'Eventos',
     path: '/eventos',
     icon: Icons.local_activity_outlined,
-    description: 'Premieres, maratones y funciones especiales.',
+    description: 'Festivales, premieres, maratones y funciones especiales.',
     week: 3,
   ),
   AppModule(

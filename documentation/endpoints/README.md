@@ -18,9 +18,12 @@
 | ✅ | PATCH | `/users/me/password` | 🔒 | `currentPassword` (422 si no coincide), `password` ≥ 8 + confirmación · 204 · cierra las demás sesiones |
 | ✅ | GET | `/movies/upcoming` | — | atajo de `?upcoming=true` (acepta los mismos filtros) |
 | ⬜ | GET | `/movies/search?q=` | — | atajo de `?q=` |
-| ⬜ | GET | `/events` | — | |
-| ⬜ | POST | `/events` | 🛡️ | 403 si no es admin |
-| ⬜ | GET | `/cinemas` | — | |
+| ✅ | GET | `/events` | — | `type` (festival/premiere/marathon/special_screening), `cinema` (slug), `from`/`to` (ISO 8601), `includePast`, `page`, `perPage` (≤ 50). Por defecto solo eventos que no han terminado, en orden cronológico. Incluye `cinema` y `moviesCount` |
+| ✅ | GET | `/events/:id` | — | incluye `cinema` y `movies` en orden de proyección · 404 si no existe |
+| ✅ | POST | `/events` | 🛡️ | `cinemaId` y `movieIds` deben existir, `startsAt`/`endsAt` ISO 8601 (`endsAt` > `startsAt`), `price` ≥ 0 (2 decimales), `capacity`. Slug automático y único · 201 · 401 sin token · 403 si no es admin |
+| ✅ | PATCH | `/events/:id` | 🛡️ | campos opcionales; `movieIds` reemplaza el programa |
+| ✅ | DELETE | `/events/:id` | 🛡️ | 204 |
+| ✅ | GET | `/cinemas` | — | |
 | ⬜ | GET | `/showtimes?movieId=&date=` | — | |
 | ⬜ | GET | `/favorites` | 🔒 | |
 | ⬜ | POST | `/favorites` | 🔒 | 409 si ya existe |
@@ -35,4 +38,4 @@
 { "message": "Los datos enviados no son válidos", "errors": [{ "field": "year", "rule": "number", "message": "The year field must be a number" }] }
 ```
 
-Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt)
+Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt)
