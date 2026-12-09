@@ -15,6 +15,7 @@ import 'features/favorites/services/favorite_service.dart';
 import 'features/favorites/view_models/favorites_view_model.dart';
 import 'features/movies/services/movie_service.dart';
 import 'features/profile/services/profile_service.dart';
+import 'features/reviews/services/review_service.dart';
 
 /// Composition root: wires ApiClient → Services → ViewModels.
 class MiraPlusApp extends StatefulWidget {
@@ -50,6 +51,7 @@ class _MiraPlusAppState extends State<MiraPlusApp> {
         Provider<MovieService>(create: (_) => MovieService(_api)),
         Provider<ProfileService>(create: (_) => ProfileService(_api)),
         Provider<EventService>(create: (_) => EventService(_api)),
+        Provider<ReviewService>(create: (_) => ReviewService(_api)),
         ChangeNotifierProvider<SessionViewModel>.value(value: _session),
         ChangeNotifierProvider<FavoritesViewModel>.value(value: _favorites),
         ChangeNotifierProvider<HealthViewModel>(

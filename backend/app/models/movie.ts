@@ -1,7 +1,8 @@
 import { DateTime } from 'luxon'
-import { BaseModel, column, manyToMany } from '@adonisjs/lucid/orm'
-import type { ManyToMany } from '@adonisjs/lucid/types/relations'
+import { BaseModel, column, hasMany, manyToMany } from '@adonisjs/lucid/orm'
+import type { HasMany, ManyToMany } from '@adonisjs/lucid/types/relations'
 import Genre from '#models/genre'
+import Review from '#models/review'
 import User from '#models/user'
 
 export default class Movie extends BaseModel {
@@ -52,12 +53,22 @@ export default class Movie extends BaseModel {
   @manyToMany(() => User, { pivotTable: 'favorites' })
   declare favoritedBy: ManyToMany<typeof User>
 
+  @hasMany(() => Review)
+  declare reviews: HasMany<typeof Review>
+
   /**
-   * Only the extras we compute on purpose: the favorites count (sort=popular)
-   * and the date it was saved (GET /favorites).
+   * Only the extras we compute on purpose: the favorites count (sort=popular),
+   * the date it was saved (GET /favorites) and the community score (GET /movies/:id).
    */
   serializeExtras() {
     const extras: Record<string, unknown> = {}
+    if (this.$extras.reviews_count !== undefined) {
+      const count = Number(this.$extras.reviews_count)
+      extras.reviewsCount = count
+      // 1–5 average with one decimal; null while nobody has reviewed it.
+      extras.reviewsAvg =
+        count === 0 ? null : Math.round(Number(this.$extras.reviews_avg) * 10) / 10
+    }
     if (this.$extras.favorites_count !== undefined) {
       extras.favoritesCount = Number(this.$extras.favorites_count)
     }

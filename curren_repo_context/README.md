@@ -2,7 +2,7 @@
 
 > Documento vivo. Actualízalo al cerrar cada tarea o semana (estado, decisiones, siguientes pasos).
 
-**Última actualización:** 2026-12-07 · **Semana:** 2 (ramas `feature/auth` → `feature/profile` → `feature/movies-upcoming` → `feature/events` → `docs/checklist` → `feature/movies-search` → `feature/favorites`)
+**Última actualización:** 2026-12-08 · **Semana:** 2 (ramas `feature/auth` → `feature/profile` → `feature/movies-upcoming` → `feature/events` → `docs/checklist` → `feature/movies-search` → `feature/favorites` → `feature/reviews`)
 
 ## Qué es
 Mira+ es nuestra implementación de **MOVIES APP** (Parcial III, UTD): app Flutter + API AdonisJS 6 + MySQL, comunicándose de verdad. No se permiten UI estáticas, JSON fijos ni consumir APIs externas desde Flutter.
@@ -12,11 +12,11 @@ Mira+ es nuestra implementación de **MOVIES APP** (Parcial III, UTD): app Flutt
 |---|---|
 | Repo / GitFlow | `main` + `develop` en GitHub (privado). PR template y CONTRIBUTING |
 | DB | MySQL 8.4 vía `docker-compose.yml` (raíz) |
-| Backend | `/api/v1/health`, `/movies` (q, genre, year, upcoming, sort, paginado), `/movies/upcoming`, `/movies/search` (q obligatorio, relevancia), `/movies/:id`, `/genres`, `/auth/register`, `/auth/login`, `/auth/logout` 🔒, `/auth/me` 🔒, `/users/me` (GET, PATCH) 🔒, `/users/me/preferences` (PUT) 🔒, `/users/me/password` (PATCH) 🔒, `/cinemas`, `/events`, `/events/:id`, `POST/PATCH/DELETE /events` 🛡️ (admin con `role`), `GET/POST /favorites` 🔒, `DELETE /favorites/:movieId` 🔒. Error handler unificado (409 incluido). 48 tests Japa |
-| Migraciones | users (con role y avatar_url), auth_access_tokens, genres, movies (con trailer_url), movie_genres, user_preferences, user_favorite_genres, cinemas, events, event_movies, favorites |
-| Seeders | admin/user de prueba (con preferencias por defecto), 6 géneros, 8 películas en cartelera + 5 reestrenos próximos (fechas relativas al día del seed, con trailer), 3 cines y 5 eventos (uno de cada tipo, fechas relativas), 2 favoritos de `user@` (Coco y Dune) |
-| Frontend | Tema Mira+, ApiClient (Dio), shell tipo "Movies Lab" (sidebar ≥ 900 px · chips en celular), Cartelera y Detalle consumiendo la API (la Cartelera busca con `/movies/search` al escribir, ordena y tiene "Limpiar filtros"), indicador `/health`. Login, Registro, sesión global (`SessionViewModel`), rutas protegidas. Perfil: editar nombre, géneros favoritos, clasificación, idioma, avisos, cambio de contraseña y cerrar sesión. Estrenos: siguiente estreno destacado, lista, fecha, cuenta regresiva en vivo y botón de trailer; el detalle también los muestra. Eventos: filtro por tipo, tarjetas con fecha, sede y precio; detalle con cuenta regresiva y programa en orden (enlaza a cada película). Favoritos: corazón en Cartelera y detalle, pantalla `/favoritos` con deshacer. 71 tests (incluye prueba de humo de pantallas a 390 y 1280 px) |
-| Otros módulos | Rutas con `ComingSoonScreen` (Reseñas, Reservas, Avisos, Admin, PLUS) |
+| Backend | `/api/v1/health`, `/movies` (q, genre, year, upcoming, sort, paginado), `/movies/upcoming`, `/movies/search` (q obligatorio, relevancia), `/movies/:id`, `/genres`, `/auth/register`, `/auth/login`, `/auth/logout` 🔒, `/auth/me` 🔒, `/users/me` (GET, PATCH) 🔒, `/users/me/preferences` (PUT) 🔒, `/users/me/password` (PATCH) 🔒, `/cinemas`, `/events`, `/events/:id`, `POST/PATCH/DELETE /events` 🛡️ (admin con `role`), `GET/POST /favorites` 🔒, `DELETE /favorites/:movieId` 🔒, `GET /reviews`, `POST /reviews` 🔒, `PATCH/DELETE /reviews/:id` 🔒 (autor; admin también borra). Error handler unificado (409 incluido). 55 tests Japa |
+| Migraciones | users (con role y avatar_url), auth_access_tokens, genres, movies (con trailer_url), movie_genres, user_preferences, user_favorite_genres, cinemas, events, event_movies, favorites, reviews |
+| Seeders | admin/user de prueba (con preferencias por defecto), 6 géneros, 8 películas en cartelera + 5 reestrenos próximos (fechas relativas al día del seed, con trailer), 3 cines y 5 eventos (uno de cada tipo, fechas relativas), 2 favoritos de `user@` (Coco y Dune), 6 reseñas de `user@` y `admin@` |
+| Frontend | Tema Mira+, ApiClient (Dio), shell tipo "Movies Lab" (sidebar ≥ 900 px · chips en celular), Cartelera y Detalle consumiendo la API (la Cartelera busca con `/movies/search` al escribir, ordena y tiene "Limpiar filtros"), indicador `/health`. Login, Registro, sesión global (`SessionViewModel`), rutas protegidas. Perfil: editar nombre, géneros favoritos, clasificación, idioma, avisos, cambio de contraseña y cerrar sesión. Estrenos: siguiente estreno destacado, lista, fecha, cuenta regresiva en vivo y botón de trailer; el detalle también los muestra. Eventos: filtro por tipo, tarjetas con fecha, sede y precio; detalle con cuenta regresiva y programa en orden (enlaza a cada película). Favoritos: corazón en Cartelera y detalle, pantalla `/favoritos` con deshacer. Reseñas: feed público `/resenas` (filtro por película, cargar más, borrar las propias) y sección en el detalle con promedio, formulario de estrellas y comentario, editar y eliminar. 85 tests (incluye prueba de humo de pantallas a 390 y 1280 px) |
+| Otros módulos | Rutas con `ComingSoonScreen` (Reservas, Avisos, Admin, PLUS) |
 | Pendiente de la semana 1 | Prototipos en Figma, casos de uso, nombres e integrantes del equipo, PLUS asignado |
 
 ## Decisiones tomadas
@@ -49,6 +49,7 @@ Mira+ es nuestra implementación de **MOVIES APP** (Parcial III, UTD): app Flutt
 - **404 propio:** cuando no hay fila de Lucid que buscar, `throw new Exception('mensaje', { status: 404 })` (de `@adonisjs/core/exceptions`); el handler respeta `status` y `message`.
 - **`existsIn(table)`** vive en `app/validators/helpers.ts` (lo usan eventos y favoritos).
 - **Favoritos:** sin modelo propio; `User.favoriteMovies` y `Movie.favoritedBy` son `manyToMany` sobre el pivote `favorites` (PK compuesta, solo `created_at`). `Movie.serializeExtras()` expone `favoritesCount` (con `sort=popular`) y `favoritedAt` (en `GET /favorites`). En Flutter, `FavoritesViewModel` es **global** (`app.dart`): escucha a `SessionViewModel`, carga al iniciar sesión, limpia al cerrarla y hace `toggle` optimista con rollback (409 al agregar y 404 al quitar cuentan como éxito). Todos los corazones pasan por `toggleFavorite()` de `features/favorites/widgets/favorite_actions.dart` (a un invitado le ofrece "Iniciar sesión" con `from`).
+- **Reseñas:** una por usuario y película (`unique` + `ConflictException`). `GET /reviews` es público y precarga solo columnas públicas del autor (`id, full_name, avatar_url`): **no agregues `email`**. `GET /movies/:id` trae `reviewsCount`/`reviewsAvg` con `withCount`/`withAggregate` (`Movie.serializeExtras`); `movies.rating` sigue siendo la calificación de la crítica (/10) y no se toca. Editar = solo el autor (403); borrar = autor o admin. En Flutter, el detalle (`_movieDetail()` en `app_router.dart`) registra `MovieDetailViewModel` y `MovieReviewsViewModel`; este llama `onChanged` → `MovieDetailViewModel.refresh()` (relectura sin spinner) para actualizar el promedio. `/resenas` es pública; para escribir se va al detalle.
 - **`AsyncView`** acepta `emptyAction` (botón bajo el mensaje vacío).
 - **Fakes de servicios en tests:** si un fake solo necesita uno o dos métodos, usa `extends Fake implements XService` (de `flutter_test`) para no romperlo cada vez que el servicio crece.
 - **Tests de Japa:** las cuentas que crean usan el dominio `@auth.test` o `@profile.test` y se borran en el teardown. En MySQL 8 no usar `whereLike` de Lucid (agrega `COLLATE utf8_bin`, inválido con utf8mb4); usar `where(col, 'like', …)`.
@@ -68,13 +69,15 @@ Mira+ es nuestra implementación de **MOVIES APP** (Parcial III, UTD): app Flutt
 | 8 | Perfil y preferencias | ✅ (rama `feature/profile`) |
 | 9 | Búsqueda por título (parcial), año y género | ✅ (rama `feature/movies-search`) |
 | 10 | Favoritos por usuario | ✅ (rama `feature/favorites`) |
+| 11 | Reseñas y calificaciones (1–5) | ✅ (rama `feature/reviews`) |
 
 ## Siguientes pasos sugeridos (semana 2)
-1. Abrir y revisar los PRs: `feature/auth` → `develop`, y luego las demás en orden (cada una sale de la anterior): `auth` → `profile` → `movies-upcoming` → `events`. Fusionar con **"Create a merge commit"** (no squash/rebase) para que cada PR siguiente muestre solo su propio commit.
-2. Pantalla de Administración en Flutter para crear/editar eventos (la API ya existe).
-3. Usar las preferencias en la app (p. ej. resaltar géneros favoritos en Cartelera; filtrar avisos según `notifyReleases`/`notifyEvents` cuando exista Avisos).
-4. Prototipos en Figma y casos de uso → `documentation/diagrams/`.
-5. Asignar responsables en [documentation/checklist/](../documentation/checklist/README.md) (todas las filas están en `_por asignar_`).
+1. Abrir y revisar los PRs: `feature/auth` → `develop`, y luego las demás en orden (cada una sale de la anterior): `auth` → `profile` → `movies-upcoming` → `events` → `docs/checklist` → `movies-search` → `favorites` → `reviews`. Fusionar con **"Create a merge commit"** (no squash/rebase) para que cada PR siguiente muestre solo su propio commit.
+2. Tras fusionar `favorites` y `reviews`: `node ace migration:run && node ace db:seed` (tablas `favorites` y `reviews`, seeders 06 y 07).
+3. Pantalla de Administración en Flutter para crear/editar eventos (la API ya existe).
+4. Usar las preferencias en la app (p. ej. resaltar géneros favoritos en Cartelera; filtrar avisos según `notifyReleases`/`notifyEvents` cuando exista Avisos).
+5. Prototipos en Figma y casos de uso → `documentation/diagrams/`.
+6. Asignar responsables en [documentation/checklist/](../documentation/checklist/README.md) (todas las filas están en `_por asignar_`).
 
 ## Avisos del entorno
 - Windows: `flutter run -d windows` requiere activar el **Modo desarrollador** (symlinks de plugins).

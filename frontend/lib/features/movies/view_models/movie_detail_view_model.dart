@@ -28,6 +28,18 @@ class MovieDetailViewModel extends ChangeNotifier {
     }
   }
 
+  /// Re-reads the movie without showing the loading state (e.g. after a new
+  /// review changes the community score). Errors keep the current data.
+  Future<void> refresh() async {
+    if (status != ViewStatus.ready) return load();
+    try {
+      movie = await _service.fetchMovie(movieId);
+      if (!_disposed) notifyListeners();
+    } on ApiException {
+      // Keep what is on screen.
+    }
+  }
+
   void _set(ViewStatus value) {
     status = value;
     if (!_disposed) notifyListeners();

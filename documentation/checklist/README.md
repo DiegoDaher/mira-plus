@@ -2,7 +2,7 @@
 
 Registro del avance del proyecto contra lo que piden el documento [*UTD Unit III · Movies App · Formato Final*](https://smart-device-study-guide.vercel.app/materiales/UTD_Unit_III_Movies_App_Formato_Final.docx) y la [página del proyecto](https://smart-device-study-guide.vercel.app/partial-3/project/).
 
-**Última actualización:** 2026-12-07 · **Semana en curso:** 2
+**Última actualización:** 2026-12-08 · **Semana en curso:** 2
 
 ## Cómo se usa
 
@@ -15,11 +15,11 @@ Registro del avance del proyecto contra lo que piden el documento [*UTD Unit III
 
 | Bloque | Avance |
 |---|---|
-| Requisitos esenciales | ✅ 11 · 🟡 5 · ⬜ 4 (de 20) |
+| Requisitos esenciales | ✅ 12 · 🟡 5 · ⬜ 3 (de 20) |
 | Actividades semanales | 🟡 01 · 🟡 02 · 🟡 03 · 🟡 04 · ⬜ 05 · ⬜ 06 |
 | PLUS | ⬜ sin asignar |
-| Tablas de la BD | 7 de 14 sugeridas migradas (más 4 propias) |
-| Endpoints de referencia | 16 de 20 |
+| Tablas de la BD | 8 de 14 sugeridas migradas (más 4 propias) |
+| Endpoints de referencia | 17 de 20 |
 
 ## 1. Ruta de trabajo por semana
 
@@ -28,9 +28,9 @@ Las seis actividades de la página del proyecto, con su punto de revisión. Las 
 | Semana | Actividad | Qué pide | Punto de revisión | Responsable | Estado | Evidencia |
 |---|---|---|---|---|---|---|
 | 1 | **01 · Investigar y dar identidad** | Investigar tecnologías, requisitos y casos de uso; identidad; prototipos en Figma; propuesta de PLUS | Prototipos, identidad y propuesta de PLUS | _por asignar_ | 🟡 | ✅ Identidad: [`assets/brand/`](../../assets/brand/), [frontend/README.md](../../frontend/README.md#identidad) · ⬜ Casos de uso (`diagrams/use-cases.md`) · ⬜ Enlace a Figma · ⬜ Propuesta de PLUS |
-| 2 | **02 · Construir el frontend** | Flutter configurado, carpetas, navegación, componentes reutilizables, pantallas con estados de carga, vacío y error | Interfaz navegable en Flutter | _por asignar_ | 🟡 | Navegación: [app_router.dart](../../frontend/lib/core/router/app_router.dart), [app_modules.dart](../../frontend/lib/core/router/app_modules.dart) · Estados: [async_view_test.dart](../../frontend/test/core/async_view_test.dart) · Prueba de humo a 390 y 1280 px: [screens_smoke_test.dart](../../frontend/test/features/screens_smoke_test.dart) · Capturas: [cartelera](../evidence/week1-cartelera-desktop.jpg), [celular y detalle](../evidence/week1-mobile-and-detail.jpg) · Favoritos: [favorites_screen.dart](../../frontend/lib/features/favorites/screens/favorites_screen.dart) · Pendiente: pantallas de reseñas, reservas, avisos, admin y PLUS |
-| 3 | **03 · Crear API y base de datos** | AdonisJS 6, migraciones, modelos Lucid, controladores, middleware, validadores VineJS, diagrama ER, endpoints probados | API propia, migraciones, diagrama ER y consultas | _por asignar_ | 🟡 | [routes.ts](../../backend/start/routes.ts) · [migraciones](../../backend/database/migrations/) · [validadores](../../backend/app/validators/) · [middleware](../../backend/app/middleware/) · [diagrama ER](../diagrams/er.md) · [tests Japa](../../backend/tests/functional/) · `favorites` con 409 reutilizable ([conflict_exception.ts](../../backend/app/exceptions/conflict_exception.ts)) · Pendiente: tablas de salas, asientos, funciones, reservas, reseñas y avisos |
-| 4 | **04 · Conectar el catálogo** | Integrar por HTTP cartelera, estrenos, búsqueda, categorías y detalle | Contenido dinámico | _por asignar_ | 🟡 | [movie_service.dart](../../frontend/lib/features/movies/services/movie_service.dart) · [catalog_view_model_test.dart](../../frontend/test/features/movies/catalog_view_model_test.dart) · [upcoming_test.dart](../../frontend/test/features/movies/upcoming_test.dart) · [movies.spec.ts](../../backend/tests/functional/movies.spec.ts) · [week1-http-checks.txt](../evidence/week1-http-checks.txt) · Búsqueda: `GET /movies/search` y orden en Cartelera ([week2-search-http-checks.txt](../evidence/week2-search-http-checks.txt)) · Favoritos ([week2-favorites-http-checks.txt](../evidence/week2-favorites-http-checks.txt)) · Pendiente: reseñas |
+| 2 | **02 · Construir el frontend** | Flutter configurado, carpetas, navegación, componentes reutilizables, pantallas con estados de carga, vacío y error | Interfaz navegable en Flutter | _por asignar_ | 🟡 | Navegación: [app_router.dart](../../frontend/lib/core/router/app_router.dart), [app_modules.dart](../../frontend/lib/core/router/app_modules.dart) · Estados: [async_view_test.dart](../../frontend/test/core/async_view_test.dart) · Prueba de humo a 390 y 1280 px: [screens_smoke_test.dart](../../frontend/test/features/screens_smoke_test.dart) · Capturas: [cartelera](../evidence/week1-cartelera-desktop.jpg), [celular y detalle](../evidence/week1-mobile-and-detail.jpg) · Favoritos: [favorites_screen.dart](../../frontend/lib/features/favorites/screens/favorites_screen.dart) · Reseñas: [reviews_feed_screen.dart](../../frontend/lib/features/reviews/screens/reviews_feed_screen.dart) y sección en el detalle · Pendiente: pantallas de reservas, avisos, admin y PLUS |
+| 3 | **03 · Crear API y base de datos** | AdonisJS 6, migraciones, modelos Lucid, controladores, middleware, validadores VineJS, diagrama ER, endpoints probados | API propia, migraciones, diagrama ER y consultas | _por asignar_ | 🟡 | [routes.ts](../../backend/start/routes.ts) · [migraciones](../../backend/database/migrations/) · [validadores](../../backend/app/validators/) · [middleware](../../backend/app/middleware/) · [diagrama ER](../diagrams/er.md) · [tests Japa](../../backend/tests/functional/) · `favorites` con 409 reutilizable ([conflict_exception.ts](../../backend/app/exceptions/conflict_exception.ts)) · `reviews` con joins y agregados · Pendiente: tablas de salas, asientos, funciones, reservas y avisos |
+| 4 | **04 · Conectar el catálogo** | Integrar por HTTP cartelera, estrenos, búsqueda, categorías y detalle | Contenido dinámico | _por asignar_ | 🟡 | [movie_service.dart](../../frontend/lib/features/movies/services/movie_service.dart) · [catalog_view_model_test.dart](../../frontend/test/features/movies/catalog_view_model_test.dart) · [upcoming_test.dart](../../frontend/test/features/movies/upcoming_test.dart) · [movies.spec.ts](../../backend/tests/functional/movies.spec.ts) · [week1-http-checks.txt](../evidence/week1-http-checks.txt) · Búsqueda: `GET /movies/search` y orden en Cartelera ([week2-search-http-checks.txt](../evidence/week2-search-http-checks.txt)) · Favoritos ([week2-favorites-http-checks.txt](../evidence/week2-favorites-http-checks.txt)) · Reseñas ([week2-reviews-http-checks.txt](../evidence/week2-reviews-http-checks.txt)) |
 | 5 | **05 · Integrar reservas y seguridad** | Eventos, cines, salas, horarios y asientos; cuentas y reservas simuladas; permisos; sin doble reserva | Sistema integrado | _por asignar_ | ⬜ | Adelantado: eventos ([events.spec.ts](../../backend/tests/functional/events.spec.ts)), cuentas ([auth.spec.ts](../../backend/tests/functional/auth.spec.ts)), rol admin ([week2-events-http-checks.txt](../evidence/week2-events-http-checks.txt)) · Pendiente: salas, funciones, asientos, reservas con transacción y test de 409 |
 | 6 | **06 · Demostrar el proyecto y el PLUS** | Terminar el PLUS, pruebas de extremo a extremo, correcciones, documentación, repositorio y defensa | Demostración final | _por asignar_ | ⬜ | Pendiente: módulo PLUS, pruebas E2E, manual, presentación |
 
@@ -48,14 +48,14 @@ Las seis actividades de la página del proyecto, con su punto de revisión. Las 
 | 8 | Perfil y preferencias | Experiencia | _por asignar_ | 2 | ✅ | Consultar y actualizar datos y preferencias | [profile_screen.dart](../../frontend/lib/features/profile/screens/profile_screen.dart) · [profile_view_model_test.dart](../../frontend/test/features/profile/profile_view_model_test.dart) · [profile.spec.ts](../../backend/tests/functional/profile.spec.ts) · [week2-profile-http-checks.txt](../evidence/week2-profile-http-checks.txt) · rama `feature/profile` |
 | 9 | Búsqueda de películas | Experiencia | _por asignar_ | 4 | ✅ | Buscar por título (parcial), año y género | `GET /movies/search?q=&year=&genre=&sort=` (relevancia: los títulos que empiezan con el texto primero) · Cartelera la usa al escribir, con "N resultados para «x»", orden y "Limpiar filtros": [catalog_screen.dart](../../frontend/lib/features/movies/screens/catalog_screen.dart), [catalog_filters.dart](../../frontend/lib/features/movies/widgets/catalog_filters.dart) · [catalog_view_model_test.dart](../../frontend/test/features/movies/catalog_view_model_test.dart) · [movies.spec.ts](../../backend/tests/functional/movies.spec.ts) · [week2-search-http-checks.txt](../evidence/week2-search-http-checks.txt) · rama `feature/movies-search` |
 | 10 | Favoritos | Experiencia | _por asignar_ | 4 | ✅ | Agregar, consultar y eliminar favoritos por usuario | Tabla `favorites` (PK `user_id, movie_id`) · `GET/POST/DELETE /favorites` (🔒, 409 por duplicado, 404 si no era favorito) · pantalla `/favoritos` y corazón en Cartelera y detalle: [favorites_screen.dart](../../frontend/lib/features/favorites/screens/favorites_screen.dart), [favorites_view_model.dart](../../frontend/lib/features/favorites/view_models/favorites_view_model.dart) · [favorites_view_model_test.dart](../../frontend/test/features/favorites/favorites_view_model_test.dart) · [favorites.spec.ts](../../backend/tests/functional/favorites.spec.ts) · [week2-favorites-http-checks.txt](../evidence/week2-favorites-http-checks.txt) · rama `feature/favorites` |
-| 11 | Reseñas y calificaciones | Experiencia | _por asignar_ | 4 | ⬜ | Publicar opinión y calificar (1–5) | Pendiente: tabla `reviews`, `POST /reviews`, pantalla `/resenas`, validación del rating |
+| 11 | Reseñas y calificaciones | Experiencia | _por asignar_ | 4 | ✅ | Publicar opinión y calificar (1–5) | Tabla `reviews` (`unique(user_id, movie_id)`) · `GET /reviews` público con joins · `POST` (🔒, 409 si ya reseñó, 422 si el rating no es 1–5), `PATCH` (solo el autor, 403) y `DELETE` (autor o admin) · `reviewsCount` y `reviewsAvg` en `GET /movies/:id` · feed `/resenas` y sección «Reseñas» en el detalle: [reviews_feed_screen.dart](../../frontend/lib/features/reviews/screens/reviews_feed_screen.dart), [movie_reviews_section.dart](../../frontend/lib/features/reviews/widgets/movie_reviews_section.dart) · [reviews_test.dart](../../frontend/test/features/reviews/reviews_test.dart) · [reviews.spec.ts](../../backend/tests/functional/reviews.spec.ts) · [week2-reviews-http-checks.txt](../evidence/week2-reviews-http-checks.txt) · rama `feature/reviews` |
 | 12 | Clasificación por género | Experiencia | _por asignar_ | 2 | ✅ | Catálogo organizado y filtrable por género | `GET /genres`, filtro `genre` en `GET /movies` · tabla `movie_genres` · [catalog_filters.dart](../../frontend/lib/features/movies/widgets/catalog_filters.dart) · [movies.spec.ts](../../backend/tests/functional/movies.spec.ts) |
 | 13 | Sucursales de cine | Reservas | _por asignar_ | 5 | 🟡 | Cines y ubicaciones simuladas | `GET /cinemas` y tabla `cinemas` (3 en el seed) · Falta: pantalla de cines y salas en Flutter |
 | 14 | Horarios por fecha | Reservas | _por asignar_ | 5 | ⬜ | Funciones de cada película filtradas por fecha | Pendiente: tablas `rooms` y `showtimes`, `GET /showtimes?movieId=&date=`, pantalla de horarios |
 | 15 | Selección y reserva de asientos | Reservas | _por asignar_ | 5 | ⬜ | Elegir asientos y confirmar una reserva simulada sin duplicar lugares | Pendiente: `seats`, `reservations`, `reservation_seats` con `unique(showtime_id, seat_id)`, `POST /reservations` en transacción, test de 409, pantalla de asientos |
 | 16 | Notificaciones internas | Experiencia | _por asignar_ | 5 | ⬜ | Avisos de estrenos y eventos dentro de la app | Pendiente: tabla `notifications`, endpoint, pantalla `/avisos`; respetar `notifyReleases`/`notifyEvents` del perfil |
 | 17 | Panel administrativo | Integración | _por asignar_ | 5 | 🟡 | Gestionar películas, eventos, funciones y salas con permisos de admin | API: `POST/PATCH/DELETE /events` con rol admin (403 a usuarios) · Falta: pantalla `/admin` y CRUD de películas, funciones y salas |
-| 18 | Protección y validación | Seguridad | _por asignar_ | 2–5 | 🟡 | Rutas protegidas, contraseñas con hash, permisos y validación de entradas | [auth_middleware.ts](../../backend/app/middleware/auth_middleware.ts) (401) · [role_middleware.ts](../../backend/app/middleware/role_middleware.ts) (403) · [validators](../../backend/app/validators/) (422) · rutas protegidas en [app_router.dart](../../frontend/lib/core/router/app_router.dart) · favoritos: 401 sin token y cada usuario solo ve los suyos ([week2-favorites-http-checks.txt](../evidence/week2-favorites-http-checks.txt)) · Falta: aplicarlo a reseñas y reservas, y capturas para el expediente |
+| 18 | Protección y validación | Seguridad | _por asignar_ | 2–5 | 🟡 | Rutas protegidas, contraseñas con hash, permisos y validación de entradas | [auth_middleware.ts](../../backend/app/middleware/auth_middleware.ts) (401) · [role_middleware.ts](../../backend/app/middleware/role_middleware.ts) (403) · [validators](../../backend/app/validators/) (422) · rutas protegidas en [app_router.dart](../../frontend/lib/core/router/app_router.dart) · favoritos: 401 sin token y cada usuario solo ve los suyos ([week2-favorites-http-checks.txt](../evidence/week2-favorites-http-checks.txt)) · reseñas: 401 sin token, 403 al editar la de otro, 422 en rating ([week2-reviews-http-checks.txt](../evidence/week2-reviews-http-checks.txt)) · Falta: aplicarlo a reservas, y capturas para el expediente |
 | 19 | Colaboración en GitHub | Entrega | _por asignar_ | 1–6 | 🟡 | Ramas y commits que identifican a cada integrante | GitFlow en [CONTRIBUTING.md](../../CONTRIBUTING.md) · ramas `feature/*` · [plantilla de PR](../../.github/pull_request_template.md) · Falta: commits y PRs de cada integrante |
 | 20 | Documentación y evidencias | Entrega | _por asignar_ | 1–6 | 🟡 | Diagramas, documentación de API y BD, manual y evidencias | [diagrams/](../diagrams/) · [endpoints/](../endpoints/README.md) · [evidence/](../evidence/) · Falta: casos de uso, ER completo, manual de usuario |
 
@@ -68,7 +68,7 @@ Las seis actividades de la página del proyecto, con su punto de revisión. Las 
 | Detalle de película, estrenos y eventos | `/cartelera/:id`, `/estrenos`, `/eventos` | _por asignar_ | ✅ |
 | Cines, salas y horarios | — | _por asignar_ | ⬜ |
 | Selección de asientos y confirmación de reserva | `/reservas` (aún `ComingSoonScreen`) | _por asignar_ | ⬜ |
-| Favoritos, reseñas y perfil | `/favoritos`, `/resenas`, `/perfil` | _por asignar_ | 🟡 falta reseñas |
+| Favoritos, reseñas y perfil | `/favoritos`, `/resenas`, `/perfil` (+ reseñas y favorito en `/cartelera/:id`) | _por asignar_ | ✅ |
 | Administración y pantalla del PLUS | `/admin`, `/plus` | _por asignar_ | ⬜ |
 
 Cada pantalla debe mostrar estados de **carga, vacío y error** (ver [async_view_test.dart](../../frontend/test/core/async_view_test.dart)).
@@ -86,7 +86,7 @@ Detalle de validaciones y respuestas en [endpoints/README.md](../endpoints/READM
 | PATCH | `/users/me` | ✅ | GET | `/favorites` | ✅ |
 | GET | `/movies` | ✅ | POST | `/favorites` | ✅ |
 | GET | `/movies/upcoming` | ✅ | DELETE | `/favorites/:movieId` | ✅ |
-| GET | `/movies/search?q=` | ✅ | POST | `/reviews` | ⬜ |
+| GET | `/movies/search?q=` | ✅ | POST | `/reviews` | ✅ |
 | GET | `/movies/:id` | ✅ | POST | `/reservations` | ⬜ |
 | GET | `/genres` | ✅ | GET | `/reservations/me` | ⬜ |
 
@@ -103,7 +103,7 @@ Diagrama en [diagrams/er.md](../diagrams/er.md) · migraciones en [backend/datab
 | `genres` | ✅ | `seats` | ⬜ |
 | `movie_genres` | ✅ | `showtimes` | ⬜ |
 | `favorites` | ✅ | `reservations` | ⬜ |
-| `reviews` | ⬜ | `reservation_seats` | ⬜ |
+| `reviews` | ✅ | `reservation_seats` | ⬜ |
 | `events` | ✅ | `notifications` | ⬜ |
 
 Tablas propias además de las sugeridas: `auth_access_tokens`, `user_preferences`, `user_favorite_genres`, `event_movies` (todas ✅).
@@ -117,7 +117,7 @@ Tablas propias además de las sugeridas: `auth_access_tokens`, `user_preferences
 | Ordenamiento por popularidad, estreno o calificación | ✅ | `sort` (`popular`, `release`, `rating`, `relevance`) en `/movies` y `/movies/search`; `popular` cuenta favoritos con `withCount` · [movies.spec.ts](../../backend/tests/functional/movies.spec.ts), [favorites.spec.ts](../../backend/tests/functional/favorites.spec.ts) |
 | Paginación | ✅ | `page`, `perPage` en `/movies` y `/events` (respuesta `{ meta, data }`) |
 | Favoritos por usuario | ✅ | `GET /favorites` (join con el pivote, el más reciente primero) · [favorites.spec.ts](../../backend/tests/functional/favorites.spec.ts) |
-| Reseñas con joins | ⬜ | — |
+| Reseñas con joins | ✅ | `GET /reviews` precarga `user` y `movie` (sin email) · `GET /movies/:id` con `withCount` y `withAggregate` (avg) · [reviews.spec.ts](../../backend/tests/functional/reviews.spec.ts) |
 | Funciones disponibles | ⬜ | — |
 | Disponibilidad de asientos | ⬜ | — |
 | Estadísticas para administración | ⬜ | — |
@@ -130,7 +130,7 @@ Tablas propias además de las sugeridas: `auth_access_tokens`, `user_preferences
 | Autenticación por token | ✅ | guard `access_tokens` · [auth.spec.ts](../../backend/tests/functional/auth.spec.ts) |
 | Autorización de administrador | ✅ | `middleware.role` → 403 · [week2-events-http-checks.txt](../evidence/week2-events-http-checks.txt) |
 | Contraseñas con hash | ✅ | modelo `User` con hash de AdonisJS · cambio de contraseña en [profile.spec.ts](../../backend/tests/functional/profile.spec.ts) |
-| Validación VineJS (correo, contraseñas, IDs, fechas, calificaciones, asientos) | 🟡 | [validators](../../backend/app/validators/) · faltan calificaciones y asientos |
+| Validación VineJS (correo, contraseñas, IDs, fechas, calificaciones, asientos) | 🟡 | [validators](../../backend/app/validators/) · calificaciones en [review.ts](../../backend/app/validators/review.ts) (entero 1–5, comentario 3–1000) · faltan asientos |
 | Errores consistentes (`{ message, errors[] }`) | ✅ | `backend/app/exceptions/handler.ts` · [endpoints/README.md](../endpoints/README.md#formato-de-error) |
 | Secretos fuera del repo | ✅ | [backend/.env.example](../../backend/.env.example) sin claves · `.env` en `.gitignore` |
 | Ramas y contribuciones identificables | 🟡 | [CONTRIBUTING.md](../../CONTRIBUTING.md) · falta actividad de todos los integrantes |
@@ -189,7 +189,7 @@ Un cambio cosmético, una pantalla decorativa o un requisito obligatorio con otr
 | Semana | Qué se entregó | Commits / ramas | Evidencia agregada |
 |---|---|---|---|
 | 1 | Estructura del repo, tema Mira+, cartelera y detalle conectados a la API, `/health`, migraciones base | `f3ce335` (`main`) | [week1-http-checks.txt](../evidence/week1-http-checks.txt), capturas `week1-*.jpg` |
-| 2 | Auth, perfil y preferencias, estrenos con tráiler y cuenta regresiva, eventos con CRUD de admin · adelanto de la semana 4: búsqueda y favoritos | `403bfbb` `feature/auth` · `16058d1` `feature/profile` · `0b64e98` `feature/movies-upcoming` · `532b1f0` `feature/events` · `feature/movies-search` · `feature/favorites` | `week2-auth`, `week2-profile`, `week2-upcoming`, `week2-events`, `week2-search`, `week2-favorites` (`-http-checks.txt`) |
+| 2 | Auth, perfil y preferencias, estrenos con tráiler y cuenta regresiva, eventos con CRUD de admin · adelanto de la semana 4: búsqueda, favoritos y reseñas | `403bfbb` `feature/auth` · `16058d1` `feature/profile` · `0b64e98` `feature/movies-upcoming` · `532b1f0` `feature/events` · `feature/movies-search` · `feature/favorites` · `feature/reviews` | `week2-auth`, `week2-profile`, `week2-upcoming`, `week2-events`, `week2-search`, `week2-favorites`, `week2-reviews` (`-http-checks.txt`) |
 | 3 | | | |
 | 4 | | | |
 | 5 | | | |

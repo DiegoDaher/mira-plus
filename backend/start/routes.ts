@@ -3,8 +3,8 @@
 | Routes — Mira+ API v1
 |--------------------------------------------------------------------------
 |
-| Public:   health, movies, genres, cinemas, events, auth/register, auth/login
-| Private:  .use(middleware.auth())  → auth/logout, auth/me, users/me/*, favorites
+| Public:   health, movies, genres, cinemas, events, reviews (GET), auth/register, auth/login
+| Private:  .use(middleware.auth())  → auth/logout, auth/me, users/me/*, favorites, POST/PATCH/DELETE reviews
 | Admin:    .use([middleware.auth(), middleware.role({ roles: ['admin'] })])  → POST/PATCH/DELETE events
 |
 */
@@ -20,6 +20,7 @@ const ProfileController = () => import('#controllers/profile_controller')
 const EventsController = () => import('#controllers/events_controller')
 const CinemasController = () => import('#controllers/cinemas_controller')
 const FavoritesController = () => import('#controllers/favorites_controller')
+const ReviewsController = () => import('#controllers/reviews_controller')
 
 router.get('/', async () => ({ app: 'mira-plus-api', docs: '/api/v1/health' }))
 
@@ -48,6 +49,19 @@ router
           .where('id', router.matchers.number())
       })
       .use([middleware.auth(), middleware.role({ roles: ['admin'] })])
+
+    router.get('reviews', [ReviewsController, 'index'])
+    router
+      .group(() => {
+        router.post('reviews', [ReviewsController, 'store'])
+        router
+          .patch('reviews/:id', [ReviewsController, 'update'])
+          .where('id', router.matchers.number())
+        router
+          .delete('reviews/:id', [ReviewsController, 'destroy'])
+          .where('id', router.matchers.number())
+      })
+      .use(middleware.auth())
 
     router
       .group(() => {

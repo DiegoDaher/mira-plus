@@ -68,9 +68,12 @@ export default class MovieQuery {
     return query.orderBy('release_date', 'desc').orderBy('id', 'desc')
   }
 
+  /** Detail: genres plus the community score (reviewsCount, reviewsAvg). */
   static byId(id: number) {
     return Movie.query()
       .where('id', id)
       .preload('genres', (g) => g.orderBy('name'))
+      .withCount('reviews', (r) => r.as('reviews_count'))
+      .withAggregate('reviews', (r) => r.avg('rating').as('reviews_avg'))
   }
 }
