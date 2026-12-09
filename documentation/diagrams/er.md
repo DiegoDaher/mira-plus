@@ -71,15 +71,18 @@ erDiagram
     int genre_id PK,FK
   }
   favorites {
-    int user_id FK
-    int movie_id FK
+    int user_id PK,FK
+    int movie_id PK,FK
+    timestamp created_at
   }
   reviews {
     int id PK
-    int user_id FK
+    int user_id FK "unique con movie_id"
     int movie_id FK
     tinyint rating "1-5"
     text comment
+    timestamp created_at
+    timestamp updated_at
   }
   events {
     int id PK
@@ -146,3 +149,5 @@ erDiagram
 Implementadas en la semana 1: ✅ `users`, ✅ `auth_access_tokens`, ✅ `genres`, ✅ `movies` y ✅ `movie_genres`.
 
 Implementadas en la semana 2: ✅ `user_preferences`, ✅ `user_favorite_genres` ✅ `cinemas`, ✅ `events`, ✅ `event_movies` y las columnas `users.avatar_url` y `movies.trailer_url`.
+
+Implementadas en la semana 2 (adelanto de la semana 4): ✅ `favorites` (PK compuesta: no hay favoritos repetidos) y ✅ `reviews` (`unique(user_id, movie_id)`: una reseña por usuario y película).

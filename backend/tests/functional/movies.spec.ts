@@ -92,6 +92,72 @@ test.group('Movies', () => {
     }
   })
 
+  test('GET /movies/search finds partial titles, prefix matches first', async ({
+    client,
+    assert,
+  }) => {
+    const response = await client.get('/api/v1/movies/search').qs({ q: 'pider' })
+
+    response.assertStatus(200)
+    assert.isAtLeast(response.body().meta.total, 1)
+    assert.match(response.body().data[0].title, /Spider/)
+
+    const prefix = await client.get('/api/v1/movies/search').qs({ q: 'in' })
+    prefix.assertStatus(200)
+    const titles = prefix.body().data.map((m: { title: string }) => m.title.toLowerCase())
+    const firstMiddle = titles.findIndex((t: string) => !t.startsWith('in'))
+    const lastPrefix = titles.map((t: string) => t.startsWith('in')).lastIndexOf(true)
+    assert.isAtLeast(lastPrefix, 0)
+    if (firstMiddle !== -1) assert.isBelow(lastPrefix, firstMiddle)
+  })
+
+  test('GET /movies/search combines text with year and genre', async ({ client, assert }) => {
+    const response = await client
+      .get('/api/v1/movies/search')
+      .qs({ q: 'o', genre: 'animacion', year: 2017 })
+
+    response.assertStatus(200)
+    for (const movie of response.body().data) {
+      assert.equal(movie.year, 2017)
+      assert.include(
+        movie.genres.map((g: { slug: string }) => g.slug),
+        'animacion'
+      )
+    }
+    assert.include(
+      response.body().data.map((m: { title: string }) => m.title),
+      'Coco'
+    )
+  })
+
+  test('GET /movies/search without q returns 422', async ({ client, assert }) => {
+    const response = await client.get('/api/v1/movies/search')
+
+    response.assertStatus(422)
+    assert.equal(response.body().errors[0].field, 'q')
+  })
+
+  test('sort=rating orders by critics rating, highest first', async ({ client, assert }) => {
+    const response = await client.get('/api/v1/movies').qs({ sort: 'rating', perPage: 50 })
+
+    response.assertStatus(200)
+    const ratings = response
+      .body()
+      .data.map((m: { rating: number | null }) => m.rating)
+      .filter((r: number | null) => r !== null)
+    assert.deepEqual(
+      ratings,
+      [...ratings].sort((a: number, b: number) => b - a)
+    )
+  })
+
+  test('unknown sort returns 422', async ({ client, assert }) => {
+    const response = await client.get('/api/v1/movies').qs({ sort: 'random' })
+
+    response.assertStatus(422)
+    assert.equal(response.body().errors[0].field, 'sort')
+  })
+
   test('lists genres', async ({ client, assert }) => {
     const response = await client.get('/api/v1/genres')
 

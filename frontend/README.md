@@ -36,7 +36,7 @@ lib/
    └─ widgets/       piezas visuales del feature
 ```
 
-Features: `auth`, `movies`, `events`, `cinemas`, `showtimes`, `reservations`, `favorites`, `reviews`, `profile`, `admin` y `plus`. En la semana 1 solo está implementado **movies**; los demás módulos muestran `ComingSoonScreen`.
+Features: `auth`, `movies`, `events`, `cinemas`, `showtimes`, `reservations`, `favorites`, `reviews`, `profile`, `admin` y `plus`. Implementados: **auth**, **movies** (cartelera, búsqueda, estrenos y detalle), **events**, **favorites**, **reviews** y **profile**; los demás módulos (reservas, avisos, admin y PLUS) muestran `ComingSoonScreen`.
 
 Flujo: **Screen → ViewModel → Service → ApiClient → HTTP → API**
 

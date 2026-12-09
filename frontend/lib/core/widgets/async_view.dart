@@ -12,6 +12,7 @@ class AsyncView extends StatelessWidget {
     this.errorMessage,
     this.emptyMessage = 'No hay nada por aquí todavía.',
     this.onRetry,
+    this.emptyAction,
   });
 
   final ViewStatus status;
@@ -19,6 +20,9 @@ class AsyncView extends StatelessWidget {
   final String? errorMessage;
   final String emptyMessage;
   final VoidCallback? onRetry;
+
+  /// Optional button under the empty message (e.g. "Ir a la cartelera").
+  final Widget? emptyAction;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +38,7 @@ class AsyncView extends StatelessWidget {
           key: const ValueKey('async-empty'),
           icon: Icons.movie_filter_outlined,
           message: emptyMessage,
+          action: emptyAction,
         );
       case ViewStatus.error:
         return _Message(

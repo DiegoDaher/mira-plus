@@ -48,7 +48,7 @@ const appModules = <AppModule>[
     path: '/favoritos',
     icon: Icons.favorite_border,
     description: 'Tus películas guardadas, sincronizadas con tu cuenta.',
-    week: 3,
+    week: 4,
   ),
   AppModule(
     label: 'Reseñas',

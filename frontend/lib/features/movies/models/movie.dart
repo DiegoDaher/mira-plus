@@ -16,6 +16,8 @@ class Movie {
     this.trailerUrl,
     this.releaseDate,
     this.genres = const [],
+    this.reviewsCount,
+    this.reviewsAvg,
   });
 
   final int id;
@@ -34,6 +36,10 @@ class Movie {
   final DateTime? releaseDate;
   final bool isUpcoming;
   final List<Genre> genres;
+
+  /// Community score, only in GET /movies/:id. `reviewsAvg` is 1–5 and null without reviews.
+  final int? reviewsCount;
+  final double? reviewsAvg;
 
   /// Image for wide banners; falls back to the poster.
   String? get heroImageUrl => backdropUrl ?? posterUrl;
@@ -70,6 +76,8 @@ class Movie {
             .cast<Map<String, dynamic>>()
             .map(Genre.fromJson)
             .toList(),
+        reviewsCount: (json['reviewsCount'] as num?)?.toInt(),
+        reviewsAvg: (json['reviewsAvg'] as num?)?.toDouble(),
       );
 
   Map<String, dynamic> toJson() => {

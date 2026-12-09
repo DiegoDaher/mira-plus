@@ -5,8 +5,8 @@
 | Estado | Método | Ruta | Auth | Validación / notas |
 |---|---|---|---|---|
 | ✅ | GET | `/health` | — | 200 `{status, db}` · 503 si la DB no responde |
-| ✅ | GET | `/movies` | — | `q` (1–100), `genre` (slug), `year` (1900–2100), `upcoming`, `page`, `perPage` (≤ 50). `upcoming=true`: solo fechas ≥ hoy, de la más próxima a la más lejana. Cada película trae `trailerUrl` |
-| ✅ | GET | `/movies/:id` | — | `id` entero positivo · 404 si no existe |
+| ✅ | GET | `/movies` | — | `q` (1–100), `genre` (slug), `year` (1900–2100), `upcoming`, `sort` (`relevance`/`release`/`rating`/`popular`; 422 si es otro; `popular` agrega `favoritesCount`), `page`, `perPage` (≤ 50). Sin `sort`: más recientes primero. `upcoming=true`: solo fechas ≥ hoy, de la más próxima a la más lejana. Cada película trae `trailerUrl` |
+| ✅ | GET | `/movies/:id` | — | `id` entero positivo · 404 si no existe · incluye `reviewsCount` y `reviewsAvg` (1–5, un decimal; `null` sin reseñas) |
 | ✅ | GET | `/genres` | — | |
 | ✅ | POST | `/auth/register` | — | `fullName` 2–120, `email` único (422), `password` 8–72 + `passwordConfirmation` · 201 `{data:{user, token}}` |
 | ✅ | POST | `/auth/login` | — | 200 `{data:{user, token}}` · 401 credenciales inválidas |
@@ -17,7 +17,7 @@
 | ✅ | PUT | `/users/me/preferences` | 🔒 | `preferredLanguage` es/en, `preferredClassification` AA/A/B/B15/C/D/null, `notifyReleases`, `notifyEvents`, `favoriteGenreIds` (existen en `genres`, ≤ 20, sin repetir). Campos omitidos no cambian |
 | ✅ | PATCH | `/users/me/password` | 🔒 | `currentPassword` (422 si no coincide), `password` ≥ 8 + confirmación · 204 · cierra las demás sesiones |
 | ✅ | GET | `/movies/upcoming` | — | atajo de `?upcoming=true` (acepta los mismos filtros) |
-| ⬜ | GET | `/movies/search?q=` | — | atajo de `?q=` |
+| ✅ | GET | `/movies/search?q=` | — | `q` obligatorio (1–100, coincidencia parcial; 422 si falta) + los filtros de `/movies`. Por defecto `sort=relevance`: primero los títulos que empiezan con `q` |
 | ✅ | GET | `/events` | — | `type` (festival/premiere/marathon/special_screening), `cinema` (slug), `from`/`to` (ISO 8601), `includePast`, `page`, `perPage` (≤ 50). Por defecto solo eventos que no han terminado, en orden cronológico. Incluye `cinema` y `moviesCount` |
 | ✅ | GET | `/events/:id` | — | incluye `cinema` y `movies` en orden de proyección · 404 si no existe |
 | ✅ | POST | `/events` | 🛡️ | `cinemaId` y `movieIds` deben existir, `startsAt`/`endsAt` ISO 8601 (`endsAt` > `startsAt`), `price` ≥ 0 (2 decimales), `capacity`. Slug automático y único · 201 · 401 sin token · 403 si no es admin |
@@ -25,10 +25,13 @@
 | ✅ | DELETE | `/events/:id` | 🛡️ | 204 |
 | ✅ | GET | `/cinemas` | — | |
 | ⬜ | GET | `/showtimes?movieId=&date=` | — | |
-| ⬜ | GET | `/favorites` | 🔒 | |
-| ⬜ | POST | `/favorites` | 🔒 | 409 si ya existe |
-| ⬜ | DELETE | `/favorites/:movieId` | 🔒 | |
-| ⬜ | POST | `/reviews` | 🔒 | rating 1–5 |
+| ✅ | GET | `/favorites` | 🔒 | `{ data: Movie[] }` del usuario del token, el más reciente primero, con `genres` y `favoritedAt` |
+| ✅ | POST | `/favorites` | 🔒 | `movieId` entero que exista (422) · 201 `{ data: Movie }` · 409 si ya es favorito |
+| ✅ | DELETE | `/favorites/:movieId` | 🔒 | 204 · 404 si no era favorito (también si es favorito de otro usuario) |
+| ✅ | GET | `/reviews` | — | `movieId`, `userId`, `page`, `perPage` (≤ 50) · `{ meta, data }`, la más reciente primero, con `user` (`id`, `fullName`, `avatarUrl`; nunca el email) y `movie` (`id`, `title`, `slug`, `posterUrl`) |
+| ✅ | POST | `/reviews` | 🔒 | `movieId` que exista, `rating` entero 1–5, `comment` 3–1000 (422) · 201 `{ data }` · 409 si ya reseñaste esa película |
+| ✅ | PATCH | `/reviews/:id` | 🔒 | `rating` y `comment` opcionales · solo el autor (403) · 404 si no existe |
+| ✅ | DELETE | `/reviews/:id` | 🔒 | el autor o un admin (403 para los demás) · 204 |
 | ⬜ | POST | `/reservations` | 🔒 | transacción · 409 si el asiento está ocupado |
 | ⬜ | GET | `/reservations/me` | 🔒 | |
 
@@ -38,4 +41,4 @@
 { "message": "Los datos enviados no son válidos", "errors": [{ "field": "year", "rule": "number", "message": "The year field must be a number" }] }
 ```
 
-Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt)
+Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt) · [búsqueda](../evidence/week2-search-http-checks.txt) · [favoritos](../evidence/week2-favorites-http-checks.txt) · [reseñas](../evidence/week2-reviews-http-checks.txt)

@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../features/auth/screens/login_screen.dart';
@@ -8,6 +9,7 @@ import '../../features/events/screens/event_detail_screen.dart';
 import '../../features/events/screens/events_screen.dart';
 import '../../features/events/services/event_service.dart';
 import '../../features/events/view_models/events_view_model.dart';
+import '../../features/favorites/screens/favorites_screen.dart';
 import '../../features/movies/screens/catalog_screen.dart';
 import '../../features/movies/screens/movie_detail_screen.dart';
 import '../../features/movies/screens/upcoming_screen.dart';
@@ -18,6 +20,10 @@ import '../../features/movies/view_models/upcoming_view_model.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/profile/services/profile_service.dart';
 import '../../features/profile/view_models/profile_view_model.dart';
+import '../../features/reviews/screens/reviews_feed_screen.dart';
+import '../../features/reviews/services/review_service.dart';
+import '../../features/reviews/view_models/movie_reviews_view_model.dart';
+import '../../features/reviews/view_models/reviews_feed_view_model.dart';
 import '../layouts/app_shell.dart';
 import '../widgets/coming_soon_screen.dart';
 import 'app_modules.dart';
@@ -45,7 +51,7 @@ String? sessionRedirect(SessionState state, Uri uri) {
 }
 
 GoRouter createRouter(SessionViewModel session) {
-  final custom = {'/cartelera', '/estrenos', '/eventos', '/perfil'};
+  final custom = {'/cartelera', '/estrenos', '/eventos', '/favoritos', '/resenas', '/perfil'};
   return GoRouter(
     initialLocation: '/cartelera',
     refreshListenable: session,
@@ -66,13 +72,7 @@ GoRouter createRouter(SessionViewModel session) {
             routes: [
               GoRoute(
                 path: ':id',
-                builder: (context, state) {
-                  final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
-                  return ChangeNotifierProvider(
-                    create: (ctx) => MovieDetailViewModel(ctx.read<MovieService>(), id)..load(),
-                    child: const MovieDetailScreen(),
-                  );
-                },
+                builder: (context, state) => _movieDetail(session, state, const MovieDetailScreen()),
               ),
             ],
           ),
@@ -87,16 +87,11 @@ GoRouter createRouter(SessionViewModel session) {
             routes: [
               GoRoute(
                 path: ':id',
-                builder: (context, state) {
-                  final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
-                  return ChangeNotifierProvider(
-                    create: (ctx) => MovieDetailViewModel(ctx.read<MovieService>(), id)..load(),
-                    child: const MovieDetailScreen(
-                      backPath: '/estrenos',
-                      backLabel: 'Volver a estrenos',
-                    ),
-                  );
-                },
+                builder: (context, state) => _movieDetail(
+                  session,
+                  state,
+                  const MovieDetailScreen(backPath: '/estrenos', backLabel: 'Volver a estrenos'),
+                ),
               ),
             ],
           ),
@@ -120,6 +115,23 @@ GoRouter createRouter(SessionViewModel session) {
                 },
               ),
             ],
+          ),
+          // FavoritesViewModel is app-wide (app.dart): the hearts in other screens share it.
+          GoRoute(
+            path: '/favoritos',
+            pageBuilder: (context, state) => const NoTransitionPage(child: FavoritesScreen()),
+          ),
+          GoRoute(
+            path: '/resenas',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: ChangeNotifierProvider(
+                create: (ctx) => ReviewsFeedViewModel(
+                  ctx.read<ReviewService>(),
+                  ctx.read<MovieService>(),
+                )..init(),
+                child: const ReviewsFeedScreen(),
+              ),
+            ),
           ),
           GoRoute(
             path: '/login',
@@ -153,5 +165,27 @@ GoRouter createRouter(SessionViewModel session) {
         ],
       ),
     ],
+  );
+}
+
+/// Movie detail (from Cartelera or Estrenos): the movie plus its reviews block.
+/// After a review changes, the detail re-reads the movie to update the community score.
+Widget _movieDetail(SessionViewModel session, GoRouterState state, Widget screen) {
+  final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider(
+        create: (ctx) => MovieDetailViewModel(ctx.read<MovieService>(), id)..load(),
+      ),
+      ChangeNotifierProvider(
+        create: (ctx) => MovieReviewsViewModel(
+          ctx.read<ReviewService>(),
+          session,
+          id,
+          onChanged: ctx.read<MovieDetailViewModel>().refresh,
+        )..load(),
+      ),
+    ],
+    child: screen,
   );
 }

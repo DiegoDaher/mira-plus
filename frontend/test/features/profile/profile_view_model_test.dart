@@ -1,10 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mira_plus/core/api/api_exception.dart';
-import 'package:mira_plus/core/api/paged_result.dart';
 import 'package:mira_plus/core/utils/view_status.dart';
 import 'package:mira_plus/features/auth/models/auth_user.dart';
 import 'package:mira_plus/features/movies/models/genre.dart';
-import 'package:mira_plus/features/movies/models/movie.dart';
 import 'package:mira_plus/features/movies/services/movie_service.dart';
 import 'package:mira_plus/features/profile/models/user_profile.dart';
 import 'package:mira_plus/features/profile/services/profile_service.dart';
@@ -70,22 +68,10 @@ class FakeProfileService implements ProfileService {
   }
 }
 
-class FakeGenres implements MovieService {
+/// Only genres are used by the profile; any other call fails the test (`Fake`).
+class FakeGenres extends Fake implements MovieService {
   @override
   Future<List<Genre>> fetchGenres() async => const [_anim, _drama];
-
-  @override
-  Future<Movie> fetchMovie(int id) => throw UnimplementedError();
-
-  @override
-  Future<PagedResult<Movie>> fetchMovies({
-    String? query,
-    String? genreSlug,
-    int? year,
-    bool? upcoming,
-    int page = 1,
-  }) =>
-      throw UnimplementedError();
 }
 
 void main() {

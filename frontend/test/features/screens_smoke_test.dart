@@ -6,18 +6,29 @@ import 'package:mira_plus/features/auth/view_models/session_view_model.dart';
 import 'package:mira_plus/features/events/screens/event_detail_screen.dart';
 import 'package:mira_plus/features/events/screens/events_screen.dart';
 import 'package:mira_plus/features/events/view_models/events_view_model.dart';
+import 'package:mira_plus/features/favorites/screens/favorites_screen.dart';
+import 'package:mira_plus/features/favorites/view_models/favorites_view_model.dart';
 import 'package:mira_plus/features/movies/models/movie.dart';
+import 'package:mira_plus/features/movies/screens/catalog_screen.dart';
+import 'package:mira_plus/features/movies/screens/movie_detail_screen.dart';
 import 'package:mira_plus/features/movies/screens/upcoming_screen.dart';
+import 'package:mira_plus/features/movies/view_models/catalog_view_model.dart';
+import 'package:mira_plus/features/movies/view_models/movie_detail_view_model.dart';
 import 'package:mira_plus/features/movies/view_models/upcoming_view_model.dart';
 import 'package:mira_plus/features/profile/screens/profile_screen.dart';
 import 'package:mira_plus/features/profile/view_models/profile_view_model.dart';
+import 'package:mira_plus/features/reviews/screens/reviews_feed_screen.dart';
+import 'package:mira_plus/features/reviews/view_models/movie_reviews_view_model.dart';
+import 'package:mira_plus/features/reviews/view_models/reviews_feed_view_model.dart';
 import 'package:provider/provider.dart';
 
 import 'auth/session_view_model_test.dart' show FakeAuthService;
 import 'events/events_test.dart' show FakeEventService;
+import 'favorites/favorites_view_model_test.dart' show FakeFavoriteService, settle, signedIn;
 import 'movies/catalog_view_model_test.dart' show FakeMovieService;
 import 'movies/movie_model_test.dart' show movieJson;
 import 'profile/profile_view_model_test.dart' show FakeGenres, FakeProfileService;
+import 'reviews/reviews_test.dart' show FakeReviewService;
 
 /// Renders the new screens at phone and desktop widths: any overflow or
 /// build error fails the test.
@@ -33,6 +44,123 @@ void main() {
   }
 
   for (final entry in sizes.entries) {
+    testWidgets('Cartelera con búsqueda renders on ${entry.key}', (tester) async {
+      final vm = CatalogViewModel(FakeMovieService(), debounce: Duration.zero);
+      await vm.init();
+      final favorites = await tester.runAsync(() async {
+        final f = FavoritesViewModel(FakeFavoriteService(), await signedIn());
+        await settle();
+        return f;
+      });
+      await pump(
+        tester,
+        entry.value,
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: vm),
+            ChangeNotifierProvider.value(value: favorites!),
+          ],
+          child: const CatalogScreen(),
+        ),
+      );
+      expect(find.text('Orden: predeterminado'), findsOneWidget);
+      expect(find.byTooltip('Quitar de favoritos'), findsOneWidget, reason: 'Coco is a favorite');
+
+      vm.onQueryChanged('zzz');
+      await tester.pump(const Duration(milliseconds: 10));
+      await tester.pump();
+      expect(find.byKey(const Key('catalog-no-results')), findsOneWidget);
+      expect(find.text('0 resultados para «zzz»'), findsOneWidget);
+
+      await tester.tap(find.text('Limpiar filtros'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(const Key('catalog-no-results')), findsNothing);
+      expect(vm.query, isEmpty);
+    });
+
+    testWidgets('Favoritos renders on ${entry.key}', (tester) async {
+      final service = FakeFavoriteService();
+      final vm = await tester.runAsync(() async {
+        final f = FavoritesViewModel(service, await signedIn());
+        await settle();
+        return f;
+      });
+      await pump(
+        tester,
+        entry.value,
+        ChangeNotifierProvider.value(value: vm!, child: const FavoritesScreen()),
+      );
+      expect(find.text('Mis favoritos'), findsOneWidget);
+      expect(find.text('Coco'), findsWidgets);
+      expect(find.text('1 película'), findsOneWidget);
+
+      service.stored = [];
+      await tester.runAsync(vm.load);
+      await tester.pump();
+      expect(find.text('Ir a la cartelera'), findsOneWidget);
+    });
+
+    testWidgets('Detalle con favorito y reseñas renders on ${entry.key}', (tester) async {
+      final movies = FakeMovieService();
+      final detail = MovieDetailViewModel(movies, 2);
+      final (session, favorites, reviews) = (await tester.runAsync(() async {
+        final session = await signedIn();
+        final favorites = FavoritesViewModel(FakeFavoriteService(), session);
+        await settle();
+        final reviews = MovieReviewsViewModel(FakeReviewService(), session, 2, onChanged: detail.refresh);
+        await Future.wait([detail.load(), reviews.load()]);
+        return (session, favorites, reviews);
+      }))!;
+      await pump(
+        tester,
+        entry.value,
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: session),
+            ChangeNotifierProvider.value(value: favorites),
+            ChangeNotifierProvider.value(value: detail),
+            ChangeNotifierProvider.value(value: reviews),
+          ],
+          child: const MovieDetailScreen(),
+        ),
+      );
+
+      expect(find.text('En favoritos'), findsOneWidget);
+      expect(find.text('Reseñas'), findsOneWidget);
+      expect(find.text('Publicar reseña'), findsOneWidget);
+      expect(find.text('Muy buena'), findsOneWidget);
+    });
+
+    testWidgets('Reseñas (feed) renders on ${entry.key}', (tester) async {
+      final service = FakeReviewService();
+      final (session, vm) = (await tester.runAsync(() async {
+        final session = await signedIn();
+        final vm = ReviewsFeedViewModel(service, FakeMovieService());
+        await vm.init();
+        return (session, vm);
+      }))!;
+      await pump(
+        tester,
+        entry.value,
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: session),
+            ChangeNotifierProvider.value(value: vm),
+          ],
+          child: const ReviewsFeedScreen(),
+        ),
+      );
+      expect(find.text('Reseñas de la comunidad'), findsOneWidget);
+      expect(find.text('Muy buena'), findsOneWidget);
+      expect(find.text('1 reseña'), findsOneWidget);
+
+      service.stored = [];
+      await tester.runAsync(vm.load);
+      await tester.pump();
+      expect(find.text('Ir a la cartelera'), findsOneWidget);
+    });
+
     testWidgets('Estrenos renders on ${entry.key}', (tester) async {
       final service = FakeMovieService()
         ..movies = [

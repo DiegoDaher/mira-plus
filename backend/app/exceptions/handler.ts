@@ -43,6 +43,10 @@ export default class HttpExceptionHandler extends ExceptionHandler {
     if (error instanceof coreErrors.E_ROUTE_NOT_FOUND) {
       return { status: 404, body: { message: 'Ruta no encontrada', errors: [] } }
     }
+    // Backstop for races the services cannot see coming: a unique index already holds the row.
+    if ((error as { code?: string })?.code === 'ER_DUP_ENTRY') {
+      return { status: 409, body: { message: 'El registro ya existe', errors: [] } }
+    }
 
     const err = error as { status?: number; message?: string }
     const status = typeof err?.status === 'number' ? err.status : 500
