@@ -28,6 +28,7 @@ router
 
     router.get('movies', [MoviesController, 'index'])
     router.get('movies/upcoming', [MoviesController, 'upcoming'])
+    router.get('movies/search', [MoviesController, 'search'])
     router.get('movies/:id', [MoviesController, 'show']).where('id', router.matchers.number())
 
     router.get('genres', [GenresController, 'index'])

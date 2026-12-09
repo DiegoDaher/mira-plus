@@ -7,7 +7,9 @@ import 'package:mira_plus/features/events/screens/event_detail_screen.dart';
 import 'package:mira_plus/features/events/screens/events_screen.dart';
 import 'package:mira_plus/features/events/view_models/events_view_model.dart';
 import 'package:mira_plus/features/movies/models/movie.dart';
+import 'package:mira_plus/features/movies/screens/catalog_screen.dart';
 import 'package:mira_plus/features/movies/screens/upcoming_screen.dart';
+import 'package:mira_plus/features/movies/view_models/catalog_view_model.dart';
 import 'package:mira_plus/features/movies/view_models/upcoming_view_model.dart';
 import 'package:mira_plus/features/profile/screens/profile_screen.dart';
 import 'package:mira_plus/features/profile/view_models/profile_view_model.dart';
@@ -33,6 +35,29 @@ void main() {
   }
 
   for (final entry in sizes.entries) {
+    testWidgets('Cartelera con búsqueda renders on ${entry.key}', (tester) async {
+      final vm = CatalogViewModel(FakeMovieService(), debounce: Duration.zero);
+      await vm.init();
+      await pump(
+        tester,
+        entry.value,
+        ChangeNotifierProvider.value(value: vm, child: const CatalogScreen()),
+      );
+      expect(find.text('Orden: predeterminado'), findsOneWidget);
+
+      vm.onQueryChanged('zzz');
+      await tester.pump(const Duration(milliseconds: 10));
+      await tester.pump();
+      expect(find.byKey(const Key('catalog-no-results')), findsOneWidget);
+      expect(find.text('0 resultados para «zzz»'), findsOneWidget);
+
+      await tester.tap(find.text('Limpiar filtros'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(const Key('catalog-no-results')), findsNothing);
+      expect(vm.query, isEmpty);
+    });
+
     testWidgets('Estrenos renders on ${entry.key}', (tester) async {
       final service = FakeMovieService()
         ..movies = [

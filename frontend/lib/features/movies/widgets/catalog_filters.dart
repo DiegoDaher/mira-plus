@@ -2,8 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../models/genre.dart';
+import '../models/movie_sort.dart';
 
-/// Search field + genre + year dropdowns.
+/// Search field + genre, year and sort dropdowns.
+///
+/// The fields are uncontrolled: to reset them, rebuild the widget with a new `key`.
 class CatalogFilters extends StatelessWidget {
   const CatalogFilters({
     super.key,
@@ -14,6 +17,9 @@ class CatalogFilters extends StatelessWidget {
     required this.onQueryChanged,
     required this.onGenreChanged,
     required this.onYearChanged,
+    this.selectedSort,
+    this.onSortChanged,
+    this.initialQuery = '',
     this.stacked = false,
   });
 
@@ -24,11 +30,17 @@ class CatalogFilters extends StatelessWidget {
   final ValueChanged<String> onQueryChanged;
   final ValueChanged<String?> onGenreChanged;
   final ValueChanged<int?> onYearChanged;
+  final MovieSort? selectedSort;
+
+  /// Without it the sort dropdown is hidden.
+  final ValueChanged<MovieSort?>? onSortChanged;
+  final String initialQuery;
   final bool stacked;
 
   @override
   Widget build(BuildContext context) {
-    final search = TextField(
+    final search = TextFormField(
+      initialValue: initialQuery,
       onChanged: onQueryChanged,
       textInputAction: TextInputAction.search,
       decoration: const InputDecoration(
@@ -48,6 +60,15 @@ class CatalogFilters extends StatelessWidget {
       items: [for (final y in years) (y, '$y')],
       onChanged: onYearChanged,
     );
+    final sort = onSortChanged == null
+        ? null
+        : _Dropdown<MovieSort>(
+            label: 'Orden',
+            nullLabel: 'Orden: predeterminado',
+            value: selectedSort,
+            items: [for (final s in MovieSort.values) (s, s.label)],
+            onChanged: onSortChanged!,
+          );
 
     if (stacked) {
       return Column(
@@ -55,6 +76,7 @@ class CatalogFilters extends StatelessWidget {
           search,
           const SizedBox(height: 10),
           Row(children: [Expanded(child: genre), const SizedBox(width: 10), Expanded(child: year)]),
+          if (sort != null) ...[const SizedBox(height: 10), sort],
         ],
       );
     }
@@ -65,6 +87,7 @@ class CatalogFilters extends StatelessWidget {
         SizedBox(width: 190, child: genre),
         const SizedBox(width: 10),
         SizedBox(width: 150, child: year),
+        if (sort != null) ...[const SizedBox(width: 10), SizedBox(width: 200, child: sort)],
       ],
     );
   }
@@ -76,9 +99,11 @@ class _Dropdown<T> extends StatelessWidget {
     required this.value,
     required this.items,
     required this.onChanged,
+    this.nullLabel,
   });
 
   final String label;
+  final String? nullLabel;
   final T? value;
   final List<(T, String)> items;
   final ValueChanged<T?> onChanged;
@@ -99,7 +124,7 @@ class _Dropdown<T> extends StatelessWidget {
         items: [
           DropdownMenuItem<T?>(
             value: null,
-            child: Text('$label: todos', overflow: TextOverflow.ellipsis),
+            child: Text(nullLabel ?? '$label: todos', overflow: TextOverflow.ellipsis),
           ),
           for (final (v, text) in items)
             DropdownMenuItem<T?>(value: v, child: Text(text, overflow: TextOverflow.ellipsis)),

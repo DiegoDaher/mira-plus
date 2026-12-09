@@ -2,7 +2,7 @@
 
 > Documento vivo. Actualízalo al cerrar cada tarea o semana (estado, decisiones, siguientes pasos).
 
-**Última actualización:** 2026-12-07 · **Semana:** 2 (ramas `feature/auth` → `feature/profile` → `feature/movies-upcoming` → `feature/events`)
+**Última actualización:** 2026-12-07 · **Semana:** 2 (ramas `feature/auth` → `feature/profile` → `feature/movies-upcoming` → `feature/events` → `docs/checklist` → `feature/movies-search`)
 
 ## Qué es
 Mira+ es nuestra implementación de **MOVIES APP** (Parcial III, UTD): app Flutter + API AdonisJS 6 + MySQL, comunicándose de verdad. No se permiten UI estáticas, JSON fijos ni consumir APIs externas desde Flutter.
@@ -12,10 +12,10 @@ Mira+ es nuestra implementación de **MOVIES APP** (Parcial III, UTD): app Flutt
 |---|---|
 | Repo / GitFlow | `main` + `develop` en GitHub (privado). PR template y CONTRIBUTING |
 | DB | MySQL 8.4 vía `docker-compose.yml` (raíz) |
-| Backend | `/api/v1/health`, `/movies` (q, genre, year, upcoming, paginado), `/movies/upcoming`, `/movies/:id`, `/genres`, `/auth/register`, `/auth/login`, `/auth/logout` 🔒, `/auth/me` 🔒, `/users/me` (GET, PATCH) 🔒, `/users/me/preferences` (PUT) 🔒, `/users/me/password` (PATCH) 🔒, `/cinemas`, `/events`, `/events/:id`, `POST/PATCH/DELETE /events` 🛡️ (admin con `role`). Error handler unificado. 37 tests Japa |
+| Backend | `/api/v1/health`, `/movies` (q, genre, year, upcoming, sort, paginado), `/movies/upcoming`, `/movies/search` (q obligatorio, relevancia), `/movies/:id`, `/genres`, `/auth/register`, `/auth/login`, `/auth/logout` 🔒, `/auth/me` 🔒, `/users/me` (GET, PATCH) 🔒, `/users/me/preferences` (PUT) 🔒, `/users/me/password` (PATCH) 🔒, `/cinemas`, `/events`, `/events/:id`, `POST/PATCH/DELETE /events` 🛡️ (admin con `role`). Error handler unificado. 42 tests Japa |
 | Migraciones | users (con role y avatar_url), auth_access_tokens, genres, movies (con trailer_url), movie_genres, user_preferences, user_favorite_genres, cinemas, events, event_movies |
 | Seeders | admin/user de prueba (con preferencias por defecto), 6 géneros, 8 películas en cartelera + 5 reestrenos próximos (fechas relativas al día del seed, con trailer), 3 cines y 5 eventos (uno de cada tipo, fechas relativas) |
-| Frontend | Tema Mira+, ApiClient (Dio), shell tipo "Movies Lab" (sidebar ≥ 900 px · chips en celular), Cartelera y Detalle consumiendo la API, indicador `/health`. Login, Registro, sesión global (`SessionViewModel`), rutas protegidas. Perfil: editar nombre, géneros favoritos, clasificación, idioma, avisos, cambio de contraseña y cerrar sesión. Estrenos: siguiente estreno destacado, lista, fecha, cuenta regresiva en vivo y botón de trailer; el detalle también los muestra. Eventos: filtro por tipo, tarjetas con fecha, sede y precio; detalle con cuenta regresiva y programa en orden (enlaza a cada película). 57 tests (incluye prueba de humo de pantallas a 390 y 1280 px) |
+| Frontend | Tema Mira+, ApiClient (Dio), shell tipo "Movies Lab" (sidebar ≥ 900 px · chips en celular), Cartelera y Detalle consumiendo la API (la Cartelera busca con `/movies/search` al escribir, ordena y tiene "Limpiar filtros"), indicador `/health`. Login, Registro, sesión global (`SessionViewModel`), rutas protegidas. Perfil: editar nombre, géneros favoritos, clasificación, idioma, avisos, cambio de contraseña y cerrar sesión. Estrenos: siguiente estreno destacado, lista, fecha, cuenta regresiva en vivo y botón de trailer; el detalle también los muestra. Eventos: filtro por tipo, tarjetas con fecha, sede y precio; detalle con cuenta regresiva y programa en orden (enlaza a cada película). 62 tests (incluye prueba de humo de pantallas a 390 y 1280 px, Cartelera incluida) |
 | Otros módulos | Rutas con `ComingSoonScreen` (Favoritos, Reseñas, Reservas, Avisos, Admin, PLUS) |
 | Pendiente de la semana 1 | Prototipos en Figma, casos de uso, nombres e integrantes del equipo, PLUS asignado |
 
@@ -44,6 +44,8 @@ Mira+ es nuestra implementación de **MOVIES APP** (Parcial III, UTD): app Flutt
 - **Fechas y zonas:** la API guarda y responde en **UTC** (`TZ=UTC`); el seeder calcula las horas en `America/Mexico_City` y las convierte a UTC. Flutter las pasa a hora local con `toLocal()`.
 - **Admin:** el CRUD de eventos solo existe en la API (demuestra `role` → 403). La pantalla de Administración en Flutter sigue pendiente (semana 5).
 - **UI:** secciones con `ListTile`/`SwitchListTile` deben ir sobre `Material`, no sobre un `Container` con color (lo detectó la prueba de humo).
+- **Búsqueda (req. 9):** `GET /movies/search` usa el mismo `MovieQuery.filtered` que `/movies`, con `q` obligatorio y `sort=relevance` por defecto (`CASE WHEN title LIKE 'q%'` primero). `sort` (`MOVIE_SORTS` en `queries/movie_query.ts`) vale en ambas rutas; con `upcoming=true` se ignora (siempre por fecha ascendente). En Flutter, `CatalogViewModel.load()` llama a `searchMovies` si hay texto y a `fetchMovies` si no; `clearFilters()` sube `filtersVersion`, que la pantalla usa como `key` de `CatalogFilters` para reiniciar los campos (no hay controllers).
+- **Fakes de servicios en tests:** si un fake solo necesita uno o dos métodos, usa `extends Fake implements XService` (de `flutter_test`) para no romperlo cada vez que el servicio crece.
 - **Tests de Japa:** las cuentas que crean usan el dominio `@auth.test` o `@profile.test` y se borran en el teardown. En MySQL 8 no usar `whereLike` de Lucid (agrega `COLLATE utf8_bin`, inválido con utf8mb4); usar `where(col, 'like', …)`.
 
 ## Consignas base (estado)
@@ -59,6 +61,7 @@ Mira+ es nuestra implementación de **MOVIES APP** (Parcial III, UTD): app Flutt
 | 6 | Eventos: festivales, premieres, maratones, funciones especiales | ✅ (rama `feature/events`) |
 | 7 | Registro, login y logout | ✅ (rama `feature/auth`) |
 | 8 | Perfil y preferencias | ✅ (rama `feature/profile`) |
+| 9 | Búsqueda por título (parcial), año y género | ✅ (rama `feature/movies-search`) |
 
 ## Siguientes pasos sugeridos (semana 2)
 1. Abrir y revisar los PRs: `feature/auth` → `develop`, y luego las demás en orden (cada una sale de la anterior): `auth` → `profile` → `movies-upcoming` → `events`. Fusionar con **"Create a merge commit"** (no squash/rebase) para que cada PR siguiente muestre solo su propio commit.

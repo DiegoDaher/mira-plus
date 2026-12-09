@@ -1,7 +1,7 @@
 import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
 import MovieService from '#services/movie_service'
-import { listMoviesValidator, showMovieValidator } from '#validators/movie'
+import { listMoviesValidator, searchMoviesValidator, showMovieValidator } from '#validators/movie'
 
 /**
  * Controllers only coordinate: validate → call service → respond.
@@ -25,6 +25,17 @@ export default class MoviesController {
       data: request.qs(),
     })
     return this.movieService.list({ ...filters, upcoming: true })
+  }
+
+  /**
+   * GET /movies/search?q= — required text, partial match, best matches first.
+   * Accepts the same genre/year/upcoming/page filters as the list.
+   */
+  async search({ request }: HttpContext) {
+    const filters = await request.validateUsing(searchMoviesValidator, {
+      data: request.qs(),
+    })
+    return this.movieService.list({ sort: 'relevance', ...filters })
   }
 
   async show({ request }: HttpContext) {

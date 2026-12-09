@@ -4,6 +4,7 @@ import 'package:mira_plus/core/api/paged_result.dart';
 import 'package:mira_plus/core/utils/view_status.dart';
 import 'package:mira_plus/features/movies/models/genre.dart';
 import 'package:mira_plus/features/movies/models/movie.dart';
+import 'package:mira_plus/features/movies/models/movie_sort.dart';
 import 'package:mira_plus/features/movies/services/movie_service.dart';
 import 'package:mira_plus/features/movies/view_models/catalog_view_model.dart';
 
@@ -15,6 +16,10 @@ class FakeMovieService implements MovieService {
   String? lastQuery;
   String? lastGenre;
   bool? lastUpcoming;
+  MovieSort? lastSort;
+
+  /// `/movies` or `/movies/search`, the endpoint the last request used.
+  String? lastEndpoint;
 
   @override
   Future<PagedResult<Movie>> fetchMovies({
@@ -22,12 +27,37 @@ class FakeMovieService implements MovieService {
     String? genreSlug,
     int? year,
     bool? upcoming,
+    MovieSort? sort,
     int page = 1,
+  }) async {
+    lastEndpoint = '/movies';
+    return _filter(query: query, genreSlug: genreSlug, upcoming: upcoming, sort: sort);
+  }
+
+  @override
+  Future<PagedResult<Movie>> searchMovies({
+    required String query,
+    String? genreSlug,
+    int? year,
+    bool? upcoming,
+    MovieSort? sort,
+    int page = 1,
+  }) async {
+    lastEndpoint = '/movies/search';
+    return _filter(query: query, genreSlug: genreSlug, upcoming: upcoming, sort: sort);
+  }
+
+  Future<PagedResult<Movie>> _filter({
+    String? query,
+    String? genreSlug,
+    bool? upcoming,
+    MovieSort? sort,
   }) async {
     if (failWith != null) throw failWith!;
     lastQuery = query;
     lastGenre = genreSlug;
     lastUpcoming = upcoming;
+    lastSort = sort;
     final items = query == null
         ? movies
         : movies.where((m) => m.title.toLowerCase().contains(query.toLowerCase())).toList();
@@ -105,5 +135,51 @@ void main() {
 
     expect(service.lastGenre, 'animacion');
     expect(vm.hasFilters, isTrue);
+  });
+
+  test('with text the grid uses /movies/search; without text, /movies', () async {
+    await vm.init();
+    expect(service.lastEndpoint, '/movies');
+
+    vm.onQueryChanged('co');
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(service.lastEndpoint, '/movies/search');
+    expect(service.lastQuery, 'co');
+    expect(vm.isSearching, isTrue);
+    expect(vm.status, ViewStatus.ready);
+
+    vm.onQueryChanged('   ');
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(service.lastEndpoint, '/movies');
+    expect(service.lastQuery, isNull);
+  });
+
+  test('sort is forwarded to the service', () async {
+    await vm.init();
+    vm.setSort(MovieSort.rating);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(service.lastSort, MovieSort.rating);
+    expect(vm.hasFilters, isFalse, reason: 'sorting is not a filter');
+  });
+
+  test('clearFilters resets text, genre, year and sort', () async {
+    await vm.init();
+    vm
+      ..onQueryChanged('zzz')
+      ..setGenre('animacion')
+      ..setYear(2017)
+      ..setSort(MovieSort.release);
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(vm.status, ViewStatus.empty);
+    final version = vm.filtersVersion;
+
+    await vm.clearFilters();
+
+    expect(vm.hasFilters, isFalse);
+    expect(vm.sort, isNull);
+    expect(vm.filtersVersion, version + 1);
+    expect(service.lastEndpoint, '/movies');
+    expect(vm.status, ViewStatus.ready);
   });
 }

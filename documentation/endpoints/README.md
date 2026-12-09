@@ -5,7 +5,7 @@
 | Estado | Método | Ruta | Auth | Validación / notas |
 |---|---|---|---|---|
 | ✅ | GET | `/health` | — | 200 `{status, db}` · 503 si la DB no responde |
-| ✅ | GET | `/movies` | — | `q` (1–100), `genre` (slug), `year` (1900–2100), `upcoming`, `page`, `perPage` (≤ 50). `upcoming=true`: solo fechas ≥ hoy, de la más próxima a la más lejana. Cada película trae `trailerUrl` |
+| ✅ | GET | `/movies` | — | `q` (1–100), `genre` (slug), `year` (1900–2100), `upcoming`, `sort` (`relevance`/`release`/`rating`; 422 si es otro), `page`, `perPage` (≤ 50). Sin `sort`: más recientes primero. `upcoming=true`: solo fechas ≥ hoy, de la más próxima a la más lejana. Cada película trae `trailerUrl` |
 | ✅ | GET | `/movies/:id` | — | `id` entero positivo · 404 si no existe |
 | ✅ | GET | `/genres` | — | |
 | ✅ | POST | `/auth/register` | — | `fullName` 2–120, `email` único (422), `password` 8–72 + `passwordConfirmation` · 201 `{data:{user, token}}` |
@@ -17,7 +17,7 @@
 | ✅ | PUT | `/users/me/preferences` | 🔒 | `preferredLanguage` es/en, `preferredClassification` AA/A/B/B15/C/D/null, `notifyReleases`, `notifyEvents`, `favoriteGenreIds` (existen en `genres`, ≤ 20, sin repetir). Campos omitidos no cambian |
 | ✅ | PATCH | `/users/me/password` | 🔒 | `currentPassword` (422 si no coincide), `password` ≥ 8 + confirmación · 204 · cierra las demás sesiones |
 | ✅ | GET | `/movies/upcoming` | — | atajo de `?upcoming=true` (acepta los mismos filtros) |
-| ⬜ | GET | `/movies/search?q=` | — | atajo de `?q=` |
+| ✅ | GET | `/movies/search?q=` | — | `q` obligatorio (1–100, coincidencia parcial; 422 si falta) + los filtros de `/movies`. Por defecto `sort=relevance`: primero los títulos que empiezan con `q` |
 | ✅ | GET | `/events` | — | `type` (festival/premiere/marathon/special_screening), `cinema` (slug), `from`/`to` (ISO 8601), `includePast`, `page`, `perPage` (≤ 50). Por defecto solo eventos que no han terminado, en orden cronológico. Incluye `cinema` y `moviesCount` |
 | ✅ | GET | `/events/:id` | — | incluye `cinema` y `movies` en orden de proyección · 404 si no existe |
 | ✅ | POST | `/events` | 🛡️ | `cinemaId` y `movieIds` deben existir, `startsAt`/`endsAt` ISO 8601 (`endsAt` > `startsAt`), `price` ≥ 0 (2 decimales), `capacity`. Slug automático y único · 201 · 401 sin token · 403 si no es admin |
@@ -38,4 +38,4 @@
 { "message": "Los datos enviados no son válidos", "errors": [{ "field": "year", "rule": "number", "message": "The year field must be a number" }] }
 ```
 
-Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt)
+Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt) · [búsqueda](../evidence/week2-search-http-checks.txt)

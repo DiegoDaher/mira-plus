@@ -21,6 +21,7 @@ AdonisJS: Route /api/v1 → Middleware (auth / role) → Validator (VineJS)
 | Shell responsivo | `frontend/lib/core/layouts/app_shell.dart` |
 | Cliente HTTP | `frontend/lib/core/api/api_client.dart` |
 | Feature de referencia | `frontend/lib/features/movies/` |
+| Búsqueda | `MoviesController.search` → `movie_service.list` → `queries/movie_query.ts` (`MOVIE_SORTS`, relevancia) · `validators/movie.ts` (`searchMoviesValidator`) · Flutter `models/movie_sort.dart`, `CatalogViewModel` (`searchMovies`, `setSort`, `clearFilters`) |
 | Estrenos | `queries/movie_query.ts` (`upcoming`) · Flutter `screens/upcoming_screen.dart`, `widgets/release_countdown.dart`, `widgets/trailer_button.dart` |
 | Auth API | `auth_controller` → `auth_service` (`User.verifyCredentials`, `User.accessTokens`) · `validators/auth.ts` |
 | Perfil y preferencias | `profile_controller` → `profile_service` · `models/user_preference.ts` · `validators/profile.ts` · Flutter `features/profile/` |

@@ -1,11 +1,19 @@
 import { DateTime } from 'luxon'
 import Movie from '#models/movie'
 
+/**
+ * relevance: titles that start with `q` first (only with `q`) · release: newest first
+ * rating: critics' rating (movies.rating) first
+ */
+export const MOVIE_SORTS = ['relevance', 'release', 'rating'] as const
+export type MovieSort = (typeof MOVIE_SORTS)[number]
+
 export interface MovieFilters {
   q?: string
   genre?: string
   year?: number
   upcoming?: boolean
+  sort?: MovieSort
 }
 
 /**
@@ -38,6 +46,18 @@ export default class MovieQuery {
     }
     if (filters.upcoming === false) {
       query.where('is_upcoming', false)
+    }
+
+    switch (filters.sort) {
+      case 'relevance':
+        if (filters.q) {
+          // Prefix matches ("Spi…" → Spider-Verse) before matches in the middle of the title.
+          query.orderByRaw('CASE WHEN title LIKE ? THEN 0 ELSE 1 END', [`${filters.q}%`])
+        }
+        break
+      case 'rating':
+        query.orderByRaw('rating IS NULL').orderBy('rating', 'desc')
+        break
     }
 
     return query.orderBy('release_date', 'desc').orderBy('id', 'desc')
