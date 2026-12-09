@@ -5,6 +5,10 @@ import 'package:provider/provider.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/view_models/session_view_model.dart';
+import '../../features/cinemas/screens/cinema_detail_screen.dart';
+import '../../features/cinemas/screens/cinemas_screen.dart';
+import '../../features/cinemas/services/cinema_service.dart';
+import '../../features/cinemas/view_models/cinemas_view_model.dart';
 import '../../features/events/screens/event_detail_screen.dart';
 import '../../features/events/screens/events_screen.dart';
 import '../../features/events/services/event_service.dart';
@@ -51,7 +55,7 @@ String? sessionRedirect(SessionState state, Uri uri) {
 }
 
 GoRouter createRouter(SessionViewModel session) {
-  final custom = {'/cartelera', '/estrenos', '/eventos', '/favoritos', '/resenas', '/perfil'};
+  final custom = {'/cartelera', '/estrenos', '/eventos', '/cines', '/favoritos', '/resenas', '/perfil'};
   return GoRouter(
     initialLocation: '/cartelera',
     refreshListenable: session,
@@ -111,6 +115,27 @@ GoRouter createRouter(SessionViewModel session) {
                   return ChangeNotifierProvider(
                     create: (ctx) => EventDetailViewModel(ctx.read<EventService>(), id)..load(),
                     child: const EventDetailScreen(),
+                  );
+                },
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/cines',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: ChangeNotifierProvider(
+                create: (ctx) => CinemasViewModel(ctx.read<CinemaService>())..load(),
+                child: const CinemasScreen(),
+              ),
+            ),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (context, state) {
+                  final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+                  return ChangeNotifierProvider(
+                    create: (ctx) => CinemaDetailViewModel(ctx.read<CinemaService>(), id)..load(),
+                    child: const CinemaDetailScreen(),
                   );
                 },
               ),

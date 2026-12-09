@@ -93,12 +93,6 @@ test.group('Events', (group) => {
     response.assertStatus(404)
   })
 
-  test('lists cinemas', async ({ client, assert }) => {
-    const response = await client.get('/api/v1/cinemas')
-    response.assertStatus(200)
-    assert.isAtLeast(response.body().data.length, 3)
-  })
-
   test('creating an event requires a token (401)', async ({ client }) => {
     const response = await client.post('/api/v1/events').json(await validPayload())
     response.assertStatus(401)

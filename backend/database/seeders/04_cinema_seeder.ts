@@ -2,7 +2,7 @@ import { BaseSeeder } from '@adonisjs/lucid/seeders'
 import Cinema from '#models/cinema'
 
 /**
- * Sample venues. Reservations (rooms, seats) will reuse these later.
+ * Sample venues (requirement 13). Their rooms and seats come from 08_room_seat_seeder.
  */
 export default class extends BaseSeeder {
   async run() {

@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mira_plus/core/theme/app_theme.dart';
 import 'package:mira_plus/features/auth/models/auth_user.dart';
 import 'package:mira_plus/features/auth/view_models/session_view_model.dart';
+import 'package:mira_plus/features/cinemas/screens/cinema_detail_screen.dart';
+import 'package:mira_plus/features/cinemas/screens/cinemas_screen.dart';
+import 'package:mira_plus/features/cinemas/view_models/cinemas_view_model.dart';
 import 'package:mira_plus/features/events/screens/event_detail_screen.dart';
 import 'package:mira_plus/features/events/screens/events_screen.dart';
 import 'package:mira_plus/features/events/view_models/events_view_model.dart';
@@ -23,6 +26,7 @@ import 'package:mira_plus/features/reviews/view_models/reviews_feed_view_model.d
 import 'package:provider/provider.dart';
 
 import 'auth/session_view_model_test.dart' show FakeAuthService;
+import 'cinemas/cinemas_test.dart' show FakeCinemaService;
 import 'events/events_test.dart' show FakeEventService;
 import 'favorites/favorites_view_model_test.dart' show FakeFavoriteService, settle, signedIn;
 import 'movies/catalog_view_model_test.dart' show FakeMovieService;
@@ -39,7 +43,12 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(theme: AppTheme.dark, home: Scaffold(body: child)));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: Scaffold(body: child),
+      ),
+    );
     await tester.pump();
   }
 
@@ -108,7 +117,12 @@ void main() {
         final session = await signedIn();
         final favorites = FavoritesViewModel(FakeFavoriteService(), session);
         await settle();
-        final reviews = MovieReviewsViewModel(FakeReviewService(), session, 2, onChanged: detail.refresh);
+        final reviews = MovieReviewsViewModel(
+          FakeReviewService(),
+          session,
+          2,
+          onChanged: detail.refresh,
+        );
         await Future.wait([detail.load(), reviews.load()]);
         return (session, favorites, reviews);
       }))!;
@@ -234,6 +248,34 @@ void main() {
       expect(find.text('Guardar preferencias'), findsOneWidget);
       expect(find.text('Drama'), findsOneWidget);
       expect(const AuthUser(id: 1, email: 'a@b.c', role: 'user').isAdmin, isFalse);
+    });
+
+    testWidgets('Cines renders on ${entry.key}', (tester) async {
+      final vm = CinemasViewModel(FakeCinemaService());
+      await vm.load();
+      await pump(
+        tester,
+        entry.value,
+        ChangeNotifierProvider.value(value: vm, child: const CinemasScreen()),
+      );
+      expect(find.text('Mira+ Centro'), findsOneWidget);
+      expect(find.text('IMAX'), findsNWidgets(2));
+
+      await tester.tap(find.text('Torreón').first);
+      await tester.pump();
+      expect(find.text('Mira+ Centro'), findsNothing);
+    });
+
+    testWidgets('Detalle de cine renders on ${entry.key}', (tester) async {
+      final vm = CinemaDetailViewModel(FakeCinemaService(), 1);
+      await vm.load();
+      await pump(
+        tester,
+        entry.value,
+        ChangeNotifierProvider.value(value: vm, child: const CinemaDetailScreen()),
+      );
+      expect(find.text('Salas'), findsOneWidget);
+      expect(find.text('96 lugares · 24 VIP · 2 accesibles'), findsOneWidget);
     });
   }
 }

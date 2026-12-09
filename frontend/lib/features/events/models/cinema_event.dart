@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../cinemas/models/cinema.dart';
 import '../../movies/models/movie.dart';
+
+export '../../cinemas/models/cinema.dart' show Cinema;
 
 /// The four kinds of event the API knows (`type` column).
 enum EventType {
@@ -17,24 +20,6 @@ enum EventType {
 
   static EventType fromApi(String value) =>
       values.firstWhere((t) => t.apiValue == value, orElse: () => EventType.specialScreening);
-}
-
-class Cinema {
-  const Cinema({required this.id, required this.name, required this.slug, this.address, this.city});
-
-  final int id;
-  final String name;
-  final String slug;
-  final String? address;
-  final String? city;
-
-  factory Cinema.fromJson(Map<String, dynamic> json) => Cinema(
-        id: (json['id'] as num).toInt(),
-        name: json['name'] as String,
-        slug: json['slug'] as String,
-        address: json['address'] as String?,
-        city: json['city'] as String?,
-      );
 }
 
 /// Payload of /events and /events/:id. Dates are converted to local time.

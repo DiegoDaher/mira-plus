@@ -27,7 +27,8 @@ AdonisJS: Route /api/v1 → Middleware (auth / role) → Validator (VineJS)
 | Estrenos | `queries/movie_query.ts` (`upcoming`) · Flutter `screens/upcoming_screen.dart`, `widgets/release_countdown.dart`, `widgets/trailer_button.dart` |
 | Auth API | `auth_controller` → `auth_service` (`User.verifyCredentials`, `User.accessTokens`) · `validators/auth.ts` |
 | Perfil y preferencias | `profile_controller` → `profile_service` · `models/user_preference.ts` · `validators/profile.ts` · Flutter `features/profile/` |
-| Eventos y cines | `events_controller` → `event_service` → `queries/event_query` · `models/event.ts`, `models/cinema.ts` · `validators/event.ts` · Flutter `features/events/` |
+| Eventos | `events_controller` → `event_service` → `queries/event_query` · `models/event.ts` · `validators/event.ts` · Flutter `features/events/` |
+| Cines y salas | `cinemas_controller` → `cinema_service` → `queries/cinema_query` · `models/cinema.ts`, `room.ts`, `seat.ts` · `validators/cinema.ts` · Flutter `features/cinemas/` (`CinemasViewModel`, `CinemaDetailViewModel`, `CinemaCard`, `RoomTile`, `FormatBadge`) |
 | Sesión Flutter + guardas | `features/auth/view_models/session_view_model.dart` · `sessionRedirect()` en `core/router/app_router.dart` |
 
 ## Para agregar un módulo nuevo (patrón)
