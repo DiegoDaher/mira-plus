@@ -28,6 +28,10 @@ import '../../features/reviews/screens/reviews_feed_screen.dart';
 import '../../features/reviews/services/review_service.dart';
 import '../../features/reviews/view_models/movie_reviews_view_model.dart';
 import '../../features/reviews/view_models/reviews_feed_view_model.dart';
+import '../../features/showtimes/screens/movie_showtimes_screen.dart';
+import '../../features/showtimes/services/showtime_service.dart';
+import '../../features/showtimes/view_models/showtimes_view_model.dart';
+import '../../features/showtimes/widgets/showtimes_panel.dart';
 import '../layouts/app_shell.dart';
 import '../widgets/coming_soon_screen.dart';
 import 'app_modules.dart';
@@ -77,6 +81,7 @@ GoRouter createRouter(SessionViewModel session) {
               GoRoute(
                 path: ':id',
                 builder: (context, state) => _movieDetail(session, state, const MovieDetailScreen()),
+                routes: [_movieShowtimes('/cartelera')],
               ),
             ],
           ),
@@ -96,6 +101,7 @@ GoRouter createRouter(SessionViewModel session) {
                   state,
                   const MovieDetailScreen(backPath: '/estrenos', backLabel: 'Volver a estrenos'),
                 ),
+                routes: [_movieShowtimes('/estrenos')],
               ),
             ],
           ),
@@ -133,9 +139,17 @@ GoRouter createRouter(SessionViewModel session) {
                 path: ':id',
                 builder: (context, state) {
                   final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
-                  return ChangeNotifierProvider(
-                    create: (ctx) => CinemaDetailViewModel(ctx.read<CinemaService>(), id)..load(),
-                    child: const CinemaDetailScreen(),
+                  return MultiProvider(
+                    providers: [
+                      ChangeNotifierProvider(
+                        create: (ctx) => CinemaDetailViewModel(ctx.read<CinemaService>(), id)..load(),
+                      ),
+                      ChangeNotifierProvider(
+                        create: (ctx) =>
+                            ShowtimesViewModel(ctx.read<ShowtimeService>(), cinemaId: id)..load(),
+                      ),
+                    ],
+                    child: const CinemaDetailScreen(showtimes: ShowtimesPanel(title: 'Funciones')),
                   );
                 },
               ),
@@ -192,6 +206,25 @@ GoRouter createRouter(SessionViewModel session) {
     ],
   );
 }
+
+/// "Funciones" of a movie, under its detail: /cartelera/:id/funciones (or /estrenos/…).
+GoRoute _movieShowtimes(String base) => GoRoute(
+      path: 'funciones',
+      builder: (context, state) {
+        final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+        return MultiProvider(
+          providers: [
+            ChangeNotifierProvider(
+              create: (ctx) => MovieDetailViewModel(ctx.read<MovieService>(), id)..load(),
+            ),
+            ChangeNotifierProvider(
+              create: (ctx) => ShowtimesViewModel(ctx.read<ShowtimeService>(), movieId: id)..load(),
+            ),
+          ],
+          child: MovieShowtimesScreen(backPath: '$base/$id'),
+        );
+      },
+    );
 
 /// Movie detail (from Cartelera or Estrenos): the movie plus its reviews block.
 /// After a review changes, the detail re-reads the movie to update the community score.

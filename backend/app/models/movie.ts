@@ -3,6 +3,7 @@ import { BaseModel, column, hasMany, manyToMany } from '@adonisjs/lucid/orm'
 import type { HasMany, ManyToMany } from '@adonisjs/lucid/types/relations'
 import Genre from '#models/genre'
 import Review from '#models/review'
+import Showtime from '#models/showtime'
 import User from '#models/user'
 
 export default class Movie extends BaseModel {
@@ -55,6 +56,9 @@ export default class Movie extends BaseModel {
 
   @hasMany(() => Review)
   declare reviews: HasMany<typeof Review>
+
+  @hasMany(() => Showtime)
+  declare showtimes: HasMany<typeof Showtime>
 
   /**
    * Only the extras we compute on purpose: the favorites count (sort=popular),
