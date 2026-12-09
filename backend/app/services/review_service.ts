@@ -10,6 +10,14 @@ export default class ReviewService {
     return ReviewQuery.filtered(rest).paginate(page, perPage)
   }
 
+  /** Requirement 17 (admin): moderation list (deleting uses `delete`). */
+  async adminList(
+    filters: ReviewFilters & { q?: string; rating?: number; page?: number; perPage?: number }
+  ) {
+    const { page = 1, perPage = 30, ...rest } = filters
+    return ReviewQuery.admin(rest).paginate(page, perPage)
+  }
+
   async create(user: User, data: { movieId: number; rating: number; comment: string }) {
     const existing = await Review.query().where({ userId: user.id, movieId: data.movieId }).first()
     if (existing) {

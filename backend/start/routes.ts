@@ -25,6 +25,8 @@ const ReviewsController = () => import('#controllers/reviews_controller')
 const ShowtimesController = () => import('#controllers/showtimes_controller')
 const ReservationsController = () => import('#controllers/reservations_controller')
 const RoomsController = () => import('#controllers/rooms_controller')
+const AdminUsersController = () => import('#controllers/admin_users_controller')
+const AdminStatsController = () => import('#controllers/admin_stats_controller')
 
 router.get('/', async () => ({ app: 'mira-plus-api', docs: '/api/v1/health' }))
 
@@ -94,6 +96,14 @@ router
           .group(() => {
             router.get('rooms/:id', [RoomsController, 'show']).where('id', num)
             router.get('showtimes', [ShowtimesController, 'adminIndex'])
+            router.get('stats', [AdminStatsController, 'show'])
+            router.get('users', [AdminUsersController, 'index'])
+            router.patch('users/:id/role', [AdminUsersController, 'updateRole']).where('id', num)
+            router.get('reservations', [ReservationsController, 'adminIndex'])
+            router
+              .patch('reservations/:id/cancel', [ReservationsController, 'adminCancel'])
+              .where('id', num)
+            router.get('reviews', [ReviewsController, 'adminIndex'])
           })
           .prefix('admin')
       })

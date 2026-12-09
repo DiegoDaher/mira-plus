@@ -8,7 +8,10 @@ import Reservation from '#models/reservation'
 import Seat, { SEAT_SURCHARGE } from '#models/seat'
 import Showtime from '#models/showtime'
 import type User from '#models/user'
-import ReservationQuery, { type ReservationScope } from '#queries/reservation_query'
+import ReservationQuery, {
+  type AdminReservationFilters,
+  type ReservationScope,
+} from '#queries/reservation_query'
 
 /** Ticket alphabet without look-alikes (0/O, 1/I). */
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -102,17 +105,23 @@ export default class ReservationService {
     return reservation
   }
 
+  /** Requirement 17 (admin): every reservation, paginated. */
+  async adminList(filters: AdminReservationFilters & { page?: number; perPage?: number }) {
+    const { page = 1, perPage = 30, ...rest } = filters
+    return ReservationQuery.admin(rest).paginate(page, perPage)
+  }
+
   /**
-   * Only the owner, only before the showtime starts. Frees the seats
-   * (deletes its reservation_seats) and keeps the reservation as "cancelled".
+   * Only the owner (or an admin from the panel, `asAdmin`), only before the showtime
+   * starts. Frees the seats (deletes its reservation_seats) and keeps it as "cancelled".
    */
-  async cancel(user: User, id: number) {
+  async cancel(user: User, id: number, { asAdmin = false } = {}) {
     await db.transaction(async (trx) => {
       const reservation = await Reservation.query({ client: trx })
         .where('id', id)
         .forUpdate()
         .firstOrFail()
-      if (reservation.userId !== user.id) {
+      if (reservation.userId !== user.id && !(asAdmin && user.role === 'admin')) {
         throw new Exception('Solo puedes cancelar tus propias reservas', { status: 403 })
       }
       if (reservation.status === 'cancelled') {
