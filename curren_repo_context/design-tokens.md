@@ -28,6 +28,18 @@ Fuente: `assets/brand/mira-plus-color-palette.png`. En código solo existen en `
 ## Radios (`AppRadius`)
 sm 10 · md 12 · lg 16 (posters) · xl 20 (hero)
 
+## Estados de asiento (mapa de reservas)
+Sin colores nuevos: todo sale del `ColorScheme`. El estado nunca depende solo del color.
+| Estado | Relleno | Borde | Marca |
+|---|---|---|---|
+| Disponible | `surfaceContainerHighest` | `outline` | número |
+| VIP | `surfaceContainerHighest` | `secondary` (acento, 1.5 px) | número en acento · leyenda con precio |
+| Accesible | `surfaceContainerHighest` | `outline` | ícono ♿ |
+| Seleccionado | `primary` | `primary` | número en `onPrimary` |
+| Ocupado | `surface` | `outline` | ✕ atenuada |
+
+Botón de asiento de 32 px, separación 6 px y pasillo de 18 px. Boleto: código en JetBrains Mono 30 con color `secondary`. Funciones: `ShowtimeChip` de 180 px para que «Sala 3 · IMAX · ESP» no se corte.
+
 ## Layout de referencia
 Sección "MOVIES LAB / EXPLORA EL PROYECTO" de la guía del curso:
 - Escritorio: sidebar de 220 px y área principal.

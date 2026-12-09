@@ -24,4 +24,10 @@ export default class ShowtimesController {
     const { params } = await request.validateUsing(showtimeIdValidator)
     return { data: await this.showtimeService.find(params.id) }
   }
+
+  /** Requirement 15: seat map with prices and availability. */
+  async seats({ request }: HttpContext) {
+    const { params } = await request.validateUsing(showtimeIdValidator)
+    return { data: await this.showtimeService.seatMap(params.id) }
+  }
 }

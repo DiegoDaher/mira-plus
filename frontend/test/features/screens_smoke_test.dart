@@ -20,6 +20,12 @@ import 'package:mira_plus/features/movies/view_models/movie_detail_view_model.da
 import 'package:mira_plus/features/movies/view_models/upcoming_view_model.dart';
 import 'package:mira_plus/features/profile/screens/profile_screen.dart';
 import 'package:mira_plus/features/profile/view_models/profile_view_model.dart';
+import 'package:mira_plus/features/reservations/screens/my_reservations_screen.dart';
+import 'package:mira_plus/features/reservations/screens/reservation_detail_screen.dart';
+import 'package:mira_plus/features/reservations/screens/seat_selection_screen.dart';
+import 'package:mira_plus/features/reservations/view_models/reservations_view_model.dart';
+import 'package:mira_plus/features/reservations/view_models/seat_selection_view_model.dart';
+import 'package:mira_plus/features/reservations/widgets/seat_map_view.dart';
 import 'package:mira_plus/features/reviews/screens/reviews_feed_screen.dart';
 import 'package:mira_plus/features/reviews/view_models/movie_reviews_view_model.dart';
 import 'package:mira_plus/features/reviews/view_models/reviews_feed_view_model.dart';
@@ -35,6 +41,7 @@ import 'favorites/favorites_view_model_test.dart' show FakeFavoriteService, sett
 import 'movies/catalog_view_model_test.dart' show FakeMovieService;
 import 'movies/movie_model_test.dart' show movieJson;
 import 'profile/profile_view_model_test.dart' show FakeGenres, FakeProfileService;
+import 'reservations/reservations_test.dart' show FakeReservationService;
 import 'reviews/reviews_test.dart' show FakeReviewService;
 import 'showtimes/showtimes_test.dart' show FakeShowtimeService;
 
@@ -313,6 +320,60 @@ void main() {
       expect(find.text('Mira+ Paseo'), findsOneWidget);
       expect(find.text('MAÑANA'), findsOneWidget);
 
+    });
+
+    testWidgets('Selección de asientos renders on ${entry.key}', (tester) async {
+      final service = FakeReservationService();
+      final vm = SeatSelectionViewModel(service, 1);
+      await vm.load();
+      await pump(tester, entry.value, ChangeNotifierProvider.value(value: vm, child: const SeatSelectionScreen()));
+      expect(find.text('PANTALLA'), findsOneWidget);
+      expect(find.text('ELIGE TUS ASIENTOS'), findsOneWidget);
+
+      Finder seat(String label) =>
+          find.byWidgetPredicate((w) => w is SeatButton && w.seat.label == label);
+      await tester.tap(seat('B1'));
+      await tester.tap(seat('C2'));
+      await tester.pump();
+      expect(vm.selected.map((s) => s.label), ['B1', 'C2']);
+      expect(find.textContaining('\$230'), findsWidgets);
+
+      service.stolen = {'C2'};
+      await tester.tap(find.byType(FilledButton));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(const Key('seat-notice')), findsOneWidget);
+      expect(vm.selected.map((s) => s.label), ['B1']);
+    });
+
+    testWidgets('Boleto recién reservado renders on ${entry.key}', (tester) async {
+      final vm = ReservationDetailViewModel(FakeReservationService(), 7);
+      await vm.load();
+      await pump(
+        tester,
+        entry.value,
+        ChangeNotifierProvider.value(value: vm, child: const ReservationDetailScreen(isNew: true)),
+      );
+      expect(find.text('¡Listo! Tu reserva está confirmada'), findsOneWidget);
+      expect(find.byKey(const Key('ticket-code')), findsOneWidget);
+      expect(find.text('B1, C2'), findsOneWidget);
+    });
+
+    testWidgets('Mis reservas renders and cancels on ${entry.key}', (tester) async {
+      final service = FakeReservationService();
+      final vm = MyReservationsViewModel(service);
+      await vm.load();
+      await pump(tester, entry.value, ChangeNotifierProvider.value(value: vm, child: const MyReservationsScreen()));
+      expect(find.text('MP-7F3K2'), findsOneWidget);
+      expect(find.text('CONFIRMADA'), findsOneWidget);
+
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      expect(find.text('¿Cancelar esta reserva?'), findsOneWidget);
+      await tester.tap(find.text('Sí, cancelar'));
+      await tester.pumpAndSettle();
+      expect(service.cancelled, [7]);
+      expect(find.text('Aún no tienes reservas próximas.'), findsOneWidget);
     });
   }
 }

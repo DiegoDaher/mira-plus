@@ -24,6 +24,12 @@ import '../../features/movies/view_models/upcoming_view_model.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/profile/services/profile_service.dart';
 import '../../features/profile/view_models/profile_view_model.dart';
+import '../../features/reservations/screens/my_reservations_screen.dart';
+import '../../features/reservations/screens/reservation_detail_screen.dart';
+import '../../features/reservations/screens/seat_selection_screen.dart';
+import '../../features/reservations/services/reservation_service.dart';
+import '../../features/reservations/view_models/reservations_view_model.dart';
+import '../../features/reservations/view_models/seat_selection_view_model.dart';
 import '../../features/reviews/screens/reviews_feed_screen.dart';
 import '../../features/reviews/services/review_service.dart';
 import '../../features/reviews/view_models/movie_reviews_view_model.dart';
@@ -59,7 +65,7 @@ String? sessionRedirect(SessionState state, Uri uri) {
 }
 
 GoRouter createRouter(SessionViewModel session) {
-  final custom = {'/cartelera', '/estrenos', '/eventos', '/cines', '/favoritos', '/resenas', '/perfil'};
+  final custom = {'/cartelera', '/estrenos', '/eventos', '/cines', '/reservas', '/favoritos', '/resenas', '/perfil'};
   return GoRouter(
     initialLocation: '/cartelera',
     refreshListenable: session,
@@ -154,6 +160,43 @@ GoRouter createRouter(SessionViewModel session) {
                 },
               ),
             ],
+          ),
+          // Requirement 15. Protected (protectedPaths): a guest goes to /login?from=… and comes back.
+          // Sibling routes on purpose (not children of /reservas): a child would keep the list
+          // page alive underneath, and "Mis reservas" would show it stale after booking.
+          GoRoute(
+            path: '/reservas',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: ChangeNotifierProvider(
+                create: (ctx) => MyReservationsViewModel(ctx.read<ReservationService>())..load(),
+                child: const MyReservationsScreen(),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/reservas/funcion/:showtimeId',
+            pageBuilder: (context, state) {
+              final id = int.tryParse(state.pathParameters['showtimeId'] ?? '') ?? 0;
+              return NoTransitionPage(
+                child: ChangeNotifierProvider(
+                  create: (ctx) => SeatSelectionViewModel(ctx.read<ReservationService>(), id)..load(),
+                  child: const SeatSelectionScreen(),
+                ),
+              );
+            },
+          ),
+          GoRoute(
+            path: '/reservas/:id',
+            pageBuilder: (context, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+              return NoTransitionPage(
+                child: ChangeNotifierProvider(
+                  create: (ctx) =>
+                      ReservationDetailViewModel(ctx.read<ReservationService>(), id)..load(),
+                  child: ReservationDetailScreen(isNew: state.uri.queryParameters['nueva'] == '1'),
+                ),
+              );
+            },
           ),
           // FavoritesViewModel is app-wide (app.dart): the hearts in other screens share it.
           GoRoute(

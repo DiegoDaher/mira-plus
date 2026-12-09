@@ -19,11 +19,7 @@ export default class ShowtimeQuery {
   static withRelations() {
     return Showtime.query()
       .select('showtimes.*')
-      .select(
-        db.raw(
-          '(select count(*) from seats where seats.room_id = showtimes.room_id) as seats_total'
-        )
-      )
+      .select(db.raw(`(${this.seatsTotalSql()}) as seats_total`))
       .select(db.raw(`(${this.seatsTotalSql()}) - (${this.seatsTakenSql()}) as seats_available`))
       .preload('movie', (m) =>
         m.select('id', 'title', 'slug', 'poster_url', 'classification', 'duration_min')
@@ -58,8 +54,8 @@ export default class ShowtimeQuery {
     return 'select count(*) from seats where seats.room_id = showtimes.room_id'
   }
 
-  /** Seats already taken in this showtime (0 until reservations exist). */
+  /** Seats already held by reservations of this showtime. */
   static seatsTakenSql() {
-    return '0'
+    return 'select count(*) from reservation_seats where reservation_seats.showtime_id = showtimes.id'
   }
 }

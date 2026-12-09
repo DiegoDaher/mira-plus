@@ -47,7 +47,7 @@ class ShowtimeChip extends StatelessWidget {
             onTap: s.soldOut ? null : onTap,
             borderRadius: BorderRadius.circular(AppRadius.md),
             child: SizedBox(
-              width: 136,
+              width: 180,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                 child: Column(

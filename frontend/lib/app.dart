@@ -16,6 +16,7 @@ import 'features/favorites/services/favorite_service.dart';
 import 'features/favorites/view_models/favorites_view_model.dart';
 import 'features/movies/services/movie_service.dart';
 import 'features/profile/services/profile_service.dart';
+import 'features/reservations/services/reservation_service.dart';
 import 'features/reviews/services/review_service.dart';
 import 'features/showtimes/services/showtime_service.dart';
 
@@ -56,6 +57,7 @@ class _MiraPlusAppState extends State<MiraPlusApp> {
         Provider<ReviewService>(create: (_) => ReviewService(_api)),
         Provider<CinemaService>(create: (_) => CinemaService(_api)),
         Provider<ShowtimeService>(create: (_) => ShowtimeService(_api)),
+        Provider<ReservationService>(create: (_) => ReservationService(_api)),
         ChangeNotifierProvider<SessionViewModel>.value(value: _session),
         ChangeNotifierProvider<FavoritesViewModel>.value(value: _favorites),
         ChangeNotifierProvider<HealthViewModel>(
