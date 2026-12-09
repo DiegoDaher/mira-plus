@@ -16,6 +16,13 @@ export default class Genre extends BaseModel {
   @manyToMany(() => Movie, { pivotTable: 'movie_genres' })
   declare movies: ManyToMany<typeof Movie>
 
+  /** How many movies use it (admin panel: a genre in use cannot be deleted). */
+  serializeExtras() {
+    return this.$extras.movies_count === undefined
+      ? {}
+      : { moviesCount: Number(this.$extras.movies_count) }
+  }
+
   @column.dateTime({ autoCreate: true, serializeAs: null })
   declare createdAt: DateTime
 

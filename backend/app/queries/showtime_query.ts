@@ -9,6 +9,10 @@ export interface ShowtimeFilters {
   date?: string
 }
 
+export interface AdminShowtimeFilters extends ShowtimeFilters {
+  includePast?: boolean
+}
+
 const sql = (d: DateTime) => d.toUTC().toSQL({ includeOffset: false })!
 
 /**
@@ -29,7 +33,27 @@ export default class ShowtimeQuery {
 
   static filtered(filters: ShowtimeFilters) {
     const query = this.withRelations().where('starts_at', '>=', sql(DateTime.now()))
+    return this.applyFilters(query, filters).orderBy('starts_at').orderBy('id')
+  }
 
+  /**
+   * Requirement 17 (admin): any day, past ones on demand, plus confirmed reservations.
+   * Without a date or includePast only upcoming showtimes are listed.
+   */
+  static admin(filters: AdminShowtimeFilters) {
+    const query = this.withRelations().select(
+      db.raw(
+        "(select count(*) from reservations where reservations.showtime_id = showtimes.id and reservations.status = 'confirmed') as reservations_count"
+      )
+    )
+    if (!filters.includePast && !filters.date) query.where('starts_at', '>=', sql(DateTime.now()))
+    return this.applyFilters(query, filters).orderBy('starts_at').orderBy('id')
+  }
+
+  private static applyFilters(
+    query: ReturnType<typeof ShowtimeQuery.withRelations>,
+    filters: ShowtimeFilters
+  ) {
     if (filters.movieId) query.where('movie_id', filters.movieId)
     if (filters.cinemaId) {
       const cinemaId = filters.cinemaId
@@ -43,7 +67,7 @@ export default class ShowtimeQuery {
         .where('starts_at', '>=', sql(day.startOf('day')))
         .where('starts_at', '<', sql(day.plus({ days: 1 }).startOf('day')))
     }
-    return query.orderBy('starts_at').orderBy('id')
+    return query
   }
 
   static byId(id: number) {

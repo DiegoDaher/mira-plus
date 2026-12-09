@@ -57,6 +57,9 @@ export default class Showtime extends BaseModel {
     if (this.$extras.seats_available !== undefined) {
       extras.seatsAvailable = Number(this.$extras.seats_available)
     }
+    if (this.$extras.reservations_count !== undefined) {
+      extras.reservationsCount = Number(this.$extras.reservations_count)
+    }
     return extras
   }
 }

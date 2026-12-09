@@ -1,10 +1,17 @@
 import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
 import MovieService from '#services/movie_service'
-import { listMoviesValidator, searchMoviesValidator, showMovieValidator } from '#validators/movie'
+import {
+  createMovieValidator,
+  listMoviesValidator,
+  searchMoviesValidator,
+  showMovieValidator,
+  updateMovieValidator,
+} from '#validators/movie'
 
 /**
  * Controllers only coordinate: validate → call service → respond.
+ * Public: index, upcoming, search, show. Admin (auth + role): store, update, destroy.
  */
 @inject()
 export default class MoviesController {
@@ -41,5 +48,22 @@ export default class MoviesController {
   async show({ request }: HttpContext) {
     const { params } = await request.validateUsing(showMovieValidator)
     return { data: await this.movieService.findOrFail(params.id) }
+  }
+
+  async store({ request, response }: HttpContext) {
+    const data = await request.validateUsing(createMovieValidator)
+    return response.created({ data: await this.movieService.create(data) })
+  }
+
+  async update({ request }: HttpContext) {
+    const { params } = await request.validateUsing(showMovieValidator)
+    const data = await request.validateUsing(updateMovieValidator)
+    return { data: await this.movieService.update(params.id, data) }
+  }
+
+  async destroy({ request, response }: HttpContext) {
+    const { params } = await request.validateUsing(showMovieValidator)
+    await this.movieService.delete(params.id)
+    return response.noContent()
   }
 }
