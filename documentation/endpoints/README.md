@@ -34,8 +34,11 @@
 | ✅ | POST | `/reviews` | 🔒 | `movieId` que exista, `rating` entero 1–5, `comment` 3–1000 (422) · 201 `{ data }` · 409 si ya reseñaste esa película |
 | ✅ | PATCH | `/reviews/:id` | 🔒 | `rating` y `comment` opcionales · solo el autor (403) · 404 si no existe |
 | ✅ | DELETE | `/reviews/:id` | 🔒 | el autor o un admin (403 para los demás) · 204 |
-| ⬜ | POST | `/reservations` | 🔒 | transacción · 409 si el asiento está ocupado |
-| ⬜ | GET | `/reservations/me` | 🔒 | |
+| ✅ | GET | `/showtimes/:id/seats` | — | mapa de la función: `showtime`, `rows`, `columns`, `prices` por tipo (`standard`, `vip` +$40, `accessible`) y `seats[]` con `id`, `label`, `type`, `price` y `status` (`available`/`taken`) · 404 si no existe |
+| ✅ | POST | `/reservations` | 🔒 | `showtimeId` que exista y `seatIds` de 1 a 8 ids distintos (422) · transacción con `FOR UPDATE` sobre la función · 422 si la función ya empezó o un asiento es de otra sala · 409 si un asiento ya está ocupado (`errors[]` trae cada asiento: `{ field: 'seatIds', rule: 'taken', message: 'E8', meta: { seatId } }`) · 201 `{ data }` con `code`, `status`, `total`, `seats` y la función completa |
+| ✅ | GET | `/reservations/me` | 🔒 | `scope=upcoming` (por defecto: confirmadas que no han empezado, la más próxima primero) o `past` (ya pasaron o canceladas) · 422 con otro valor |
+| ✅ | GET | `/reservations/:id` | 🔒 | el dueño o un admin (403 para los demás) · 404 si no existe |
+| ✅ | PATCH | `/reservations/:id/cancel` | 🔒 | solo el dueño (403) y antes de la función (422) · libera los asientos y deja `status: cancelled` (los `seats` se conservan para el historial) · 409 si ya estaba cancelada |
 
 ## Formato de error
 
@@ -43,4 +46,4 @@
 { "message": "Los datos enviados no son válidos", "errors": [{ "field": "year", "rule": "number", "message": "The year field must be a number" }] }
 ```
 
-Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt) · [búsqueda](../evidence/week2-search-http-checks.txt) · [favoritos](../evidence/week2-favorites-http-checks.txt) · [reseñas](../evidence/week2-reviews-http-checks.txt) · [cines y salas](../evidence/week2-cinemas-http-checks.txt) · [horarios](../evidence/week2-showtimes-http-checks.txt)
+Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt) · [búsqueda](../evidence/week2-search-http-checks.txt) · [favoritos](../evidence/week2-favorites-http-checks.txt) · [reseñas](../evidence/week2-reviews-http-checks.txt) · [cines y salas](../evidence/week2-cinemas-http-checks.txt) · [horarios](../evidence/week2-showtimes-http-checks.txt) · [reservas](../evidence/week2-reservations-http-checks.txt)

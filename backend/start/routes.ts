@@ -4,7 +4,7 @@
 |--------------------------------------------------------------------------
 |
 | Public:   health, movies, genres, cinemas, showtimes, events, reviews (GET), auth/register, auth/login
-| Private:  .use(middleware.auth())  → auth/logout, auth/me, users/me/*, favorites, POST/PATCH/DELETE reviews
+| Private:  .use(middleware.auth())  → auth/logout, auth/me, users/me/*, favorites, POST/PATCH/DELETE reviews, reservations
 | Admin:    .use([middleware.auth(), middleware.role({ roles: ['admin'] })])  → POST/PATCH/DELETE events
 |
 */
@@ -22,6 +22,7 @@ const CinemasController = () => import('#controllers/cinemas_controller')
 const FavoritesController = () => import('#controllers/favorites_controller')
 const ReviewsController = () => import('#controllers/reviews_controller')
 const ShowtimesController = () => import('#controllers/showtimes_controller')
+const ReservationsController = () => import('#controllers/reservations_controller')
 
 router.get('/', async () => ({ app: 'mira-plus-api', docs: '/api/v1/health' }))
 
@@ -40,6 +41,21 @@ router
 
     router.get('showtimes', [ShowtimesController, 'index'])
     router.get('showtimes/:id', [ShowtimesController, 'show']).where('id', router.matchers.number())
+    router
+      .get('showtimes/:id/seats', [ShowtimesController, 'seats'])
+      .where('id', router.matchers.number())
+
+    router
+      .group(() => {
+        router.post('', [ReservationsController, 'store'])
+        router.get('me', [ReservationsController, 'mine'])
+        router.get(':id', [ReservationsController, 'show']).where('id', router.matchers.number())
+        router
+          .patch(':id/cancel', [ReservationsController, 'cancel'])
+          .where('id', router.matchers.number())
+      })
+      .prefix('reservations')
+      .use(middleware.auth())
 
     router.get('events', [EventsController, 'index'])
     router.get('events/:id', [EventsController, 'show']).where('id', router.matchers.number())

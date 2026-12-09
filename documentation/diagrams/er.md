@@ -134,12 +134,17 @@ erDiagram
     int id PK
     int user_id FK
     int showtime_id FK
-    enum status
+    string code UK "MP-XXXXX"
+    enum status "confirmed | cancelled"
+    decimal total
+    string seat_labels "snapshot: F7, F8"
+    timestamp cancelled_at
   }
   reservation_seats {
-    int reservation_id FK
-    int showtime_id FK
-    int seat_id FK
+    int reservation_id PK,FK
+    int seat_id PK,FK
+    int showtime_id FK "unique con seat_id"
+    decimal price
   }
   notifications {
     int id PK
@@ -158,3 +163,5 @@ Implementadas en la semana 2 (adelanto de la semana 4): ✅ `favorites` (PK comp
 Implementadas en la semana 2 (adelanto de la semana 5, req. 13): ✅ `rooms` (formato de la sala, `unique(cinema_id, name)`) y ✅ `seats` (fila, número y tipo; `unique(room_id, row, number)`). El seed da 2 o 3 salas por cine, con filas A–H: G y H son VIP y las orillas de la fila A son lugares accesibles.
 
 Implementada en la semana 2 (adelanto de la semana 5, req. 14): ✅ `showtimes` (`starts_at` en UTC, `unique(room_id, starts_at)` para no empalmar funciones en una sala, índice `(movie_id, starts_at)`). El precio base sale del formato de la sala (2D $75, 3D $95, IMAX $120). El seed crea 4 funciones diarias por sala, de hoy a 6 días.
+
+Implementadas en la semana 2 (adelanto de la semana 5, req. 15): ✅ `reservations` (código único, total calculado en el servidor, `seat_labels` como copia para el historial) y ✅ `reservation_seats` (`unique(showtime_id, seat_id)`: un asiento no puede quedar en dos reservas de la misma función). Cancelar borra las filas de `reservation_seats` (libera los lugares) y deja la reserva como `cancelled`.
