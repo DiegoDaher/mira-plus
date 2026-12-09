@@ -10,6 +10,7 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/services/auth_service.dart';
 import 'features/auth/view_models/session_view_model.dart';
+import 'features/cinemas/services/cinema_service.dart';
 import 'features/events/services/event_service.dart';
 import 'features/favorites/services/favorite_service.dart';
 import 'features/favorites/view_models/favorites_view_model.dart';
@@ -52,6 +53,7 @@ class _MiraPlusAppState extends State<MiraPlusApp> {
         Provider<ProfileService>(create: (_) => ProfileService(_api)),
         Provider<EventService>(create: (_) => EventService(_api)),
         Provider<ReviewService>(create: (_) => ReviewService(_api)),
+        Provider<CinemaService>(create: (_) => CinemaService(_api)),
         ChangeNotifierProvider<SessionViewModel>.value(value: _session),
         ChangeNotifierProvider<FavoritesViewModel>.value(value: _favorites),
         ChangeNotifierProvider<HealthViewModel>(

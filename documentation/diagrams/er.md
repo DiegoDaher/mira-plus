@@ -111,14 +111,16 @@ erDiagram
   }
   rooms {
     int id PK
-    int cinema_id FK
+    int cinema_id FK "unique con name"
     string name
+    enum format "2D | 3D | IMAX"
   }
   seats {
     int id PK
-    int room_id FK
-    string row
-    int number
+    int room_id FK "unique con row y number"
+    string row "A-H"
+    tinyint number
+    enum type "standard | vip | accessible"
   }
   showtimes {
     int id PK
@@ -151,3 +153,5 @@ Implementadas en la semana 1: ✅ `users`, ✅ `auth_access_tokens`, ✅ `genres
 Implementadas en la semana 2: ✅ `user_preferences`, ✅ `user_favorite_genres` ✅ `cinemas`, ✅ `events`, ✅ `event_movies` y las columnas `users.avatar_url` y `movies.trailer_url`.
 
 Implementadas en la semana 2 (adelanto de la semana 4): ✅ `favorites` (PK compuesta: no hay favoritos repetidos) y ✅ `reviews` (`unique(user_id, movie_id)`: una reseña por usuario y película).
+
+Implementadas en la semana 2 (adelanto de la semana 5, req. 13): ✅ `rooms` (formato de la sala, `unique(cinema_id, name)`) y ✅ `seats` (fila, número y tipo; `unique(room_id, row, number)`). El seed da 2 o 3 salas por cine, con filas A–H: G y H son VIP y las orillas de la fila A son lugares accesibles.

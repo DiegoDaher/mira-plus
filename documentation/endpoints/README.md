@@ -23,7 +23,8 @@
 | ✅ | POST | `/events` | 🛡️ | `cinemaId` y `movieIds` deben existir, `startsAt`/`endsAt` ISO 8601 (`endsAt` > `startsAt`), `price` ≥ 0 (2 decimales), `capacity`. Slug automático y único · 201 · 401 sin token · 403 si no es admin |
 | ✅ | PATCH | `/events/:id` | 🛡️ | campos opcionales; `movieIds` reemplaza el programa |
 | ✅ | DELETE | `/events/:id` | 🛡️ | 204 |
-| ✅ | GET | `/cinemas` | — | |
+| ✅ | GET | `/cinemas` | — | `city` opcional (2–80; 422 si es más corta) · `{ data }` ordenado por ciudad y nombre, cada cine con `rooms` (`id`, `name`, `format` 2D/3D/IMAX) y `roomsCount` |
+| ✅ | GET | `/cinemas/:id` | — | cine con sus salas; cada sala trae `seatsCount`, `vipSeats` y `accessibleSeats` · 404 si no existe |
 | ⬜ | GET | `/showtimes?movieId=&date=` | — | |
 | ✅ | GET | `/favorites` | 🔒 | `{ data: Movie[] }` del usuario del token, el más reciente primero, con `genres` y `favoritedAt` |
 | ✅ | POST | `/favorites` | 🔒 | `movieId` entero que exista (422) · 201 `{ data: Movie }` · 409 si ya es favorito |
@@ -41,4 +42,4 @@
 { "message": "Los datos enviados no son válidos", "errors": [{ "field": "year", "rule": "number", "message": "The year field must be a number" }] }
 ```
 
-Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt) · [búsqueda](../evidence/week2-search-http-checks.txt) · [favoritos](../evidence/week2-favorites-http-checks.txt) · [reseñas](../evidence/week2-reviews-http-checks.txt)
+Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt) · [búsqueda](../evidence/week2-search-http-checks.txt) · [favoritos](../evidence/week2-favorites-http-checks.txt) · [reseñas](../evidence/week2-reviews-http-checks.txt) · [cines y salas](../evidence/week2-cinemas-http-checks.txt)

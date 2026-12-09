@@ -44,6 +44,13 @@ const appModules = <AppModule>[
     week: 3,
   ),
   AppModule(
+    label: 'Cines',
+    path: '/cines',
+    icon: Icons.location_city_outlined,
+    description: 'Sucursales, salas y funciones por fecha.',
+    week: 5,
+  ),
+  AppModule(
     label: 'Favoritos',
     path: '/favoritos',
     icon: Icons.favorite_border,
@@ -61,8 +68,8 @@ const appModules = <AppModule>[
     label: 'Reservas',
     path: '/reservas',
     icon: Icons.event_seat_outlined,
-    description: 'Cines, salas, horarios y selección de asientos.',
-    week: 4,
+    description: 'Selección de asientos, boletos y tus reservas.',
+    week: 5,
   ),
   AppModule(
     label: 'Avisos',

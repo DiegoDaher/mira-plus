@@ -1,0 +1,22 @@
+# Sucursales de cine y salas (req. 13). Lectura pública; cada cine trae sus salas (formato 2D/3D/IMAX) y el detalle desglosa la capacidad por tipo de asiento.
+
+$ GET /api/v1/cinemas (lista con salas y roomsCount)
+{"data":[{"id":1,"name":"Mira+ Centro","slug":"mira-centro","address":"Av. Juárez 120, Centro","city":"Durango","rooms":[{"id":1,"name":"Sala 1","format":"2D"},{"id":2,"name":"Sala 2","format":"3D"},{"id":3,"name":"Sala 3","format":"IMAX"}],"roomsCount":3},{"id":3,"name":"Mira+ Cineteca","slug":"mira-cineteca","address":"Calle Negrete 806, Zona Centro","city":"Durango","rooms":[{"id":6,"name":"Sala 1","format":"2D"},{"id":7,"name":"Sala 2","format":"2D"}],"roomsCount":2},{"id":2,"name":"Mira+ Paseo","slug":"mira-paseo","address":"Blvd. Felipe Pescador 1401, Plaza Paseo","city":"Durango","rooms":[{"id":4,"name":"Sala 1","format":"2D"},{"id":5,"name":"Sala 2","format":"3D"}],"roomsCount":2}]}
+HTTP 200
+
+$ GET /api/v1/cinemas?city=Durango (filtro por ciudad)
+{"data":[{"id":1,"name":"Mira+ Centro","slug":"mira-centro","address":"Av. Juárez 120, Centro","city":"Durango","rooms":[{"id":1,"name":"Sala 1","format":"2D"},{"id":2,"name":"Sala 2","format":"3D"},{"id":3,"name":"Sala 3","format":"IMAX"}],"roomsCount":3},{"id":3,"name":"Mira+ Cineteca","slug":"mira-cineteca","address":"Calle Negrete 806, Zona Centro","city":"Durango","rooms":[{"id":6,"name":"Sala 1","format":"2D"},{"id":7,"name":"Sala 2","format":"2D"}],"roomsCount":2},{"id":2,"name":"Mira+ Paseo","slug":"mira-paseo","address":"Blvd. Felipe Pescador 1401, Plaza Paseo","city":"Durango","rooms":[{"id":4,"name":"Sala 1","format":"2D"},{"id":5,"name":"Sala 2","format":"3D"}],"roomsCount":2}]}
+HTTP 200
+
+$ GET /api/v1/cinemas/1 (detalle: capacidad por sala, VIP y accesibles)
+{"data":{"id":1,"name":"Mira+ Centro","slug":"mira-centro","address":"Av. Juárez 120, Centro","city":"Durango","rooms":[{"id":1,"name":"Sala 1","format":"2D","seatsCount":96,"vipSeats":24,"accessibleSeats":2},{"id":2,"name":"Sala 2","format":"3D","seatsCount":80,"vipSeats":20,"accessibleSeats":2},{"id":3,"name":"Sala 3","format":"IMAX","seatsCount":112,"vipSeats":28,"accessibleSeats":2}],"roomsCount":3}}
+HTTP 200
+
+$ GET /api/v1/cinemas?city=a (ciudad demasiado corta)
+{"message":"Los datos enviados no son válidos","errors":[{"message":"The city field must have at least 2 characters","rule":"minLength","field":"city","meta":{"min":2}}]}
+HTTP 422
+
+$ GET /api/v1/cinemas/999999 (cine inexistente)
+{"message":"Recurso no encontrado","errors":[]}
+HTTP 404
+
