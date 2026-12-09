@@ -25,7 +25,8 @@
 | ✅ | DELETE | `/events/:id` | 🛡️ | 204 |
 | ✅ | GET | `/cinemas` | — | `city` opcional (2–80; 422 si es más corta) · `{ data }` ordenado por ciudad y nombre, cada cine con `rooms` (`id`, `name`, `format` 2D/3D/IMAX) y `roomsCount` |
 | ✅ | GET | `/cinemas/:id` | — | cine con sus salas; cada sala trae `seatsCount`, `vipSeats` y `accessibleSeats` · 404 si no existe |
-| ⬜ | GET | `/showtimes?movieId=&date=` | — | |
+| ✅ | GET | `/showtimes` | — | `movieId` o `cinemaId` (al menos uno; deben existir, 422) y `date` `YYYY-MM-DD`: día local de Durango, de hoy a 14 días (422 si es pasado, lejano o con otro formato). Solo funciones que no han empezado, en orden de hora · `{ data }` con `movie` (título, póster, clasificación, duración), `room` (nombre, formato) y `room.cinema`, `price`, `language` (`sub`/`dub`), `endsAt`, `seatsTotal` y `seatsAvailable` |
+| ✅ | GET | `/showtimes/:id` | — | la función con película, sala y cine · 404 si no existe |
 | ✅ | GET | `/favorites` | 🔒 | `{ data: Movie[] }` del usuario del token, el más reciente primero, con `genres` y `favoritedAt` |
 | ✅ | POST | `/favorites` | 🔒 | `movieId` entero que exista (422) · 201 `{ data: Movie }` · 409 si ya es favorito |
 | ✅ | DELETE | `/favorites/:movieId` | 🔒 | 204 · 404 si no era favorito (también si es favorito de otro usuario) |
@@ -42,4 +43,4 @@
 { "message": "Los datos enviados no son válidos", "errors": [{ "field": "year", "rule": "number", "message": "The year field must be a number" }] }
 ```
 
-Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt) · [búsqueda](../evidence/week2-search-http-checks.txt) · [favoritos](../evidence/week2-favorites-http-checks.txt) · [reseñas](../evidence/week2-reviews-http-checks.txt) · [cines y salas](../evidence/week2-cinemas-http-checks.txt)
+Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt) · [búsqueda](../evidence/week2-search-http-checks.txt) · [favoritos](../evidence/week2-favorites-http-checks.txt) · [reseñas](../evidence/week2-reviews-http-checks.txt) · [cines y salas](../evidence/week2-cinemas-http-checks.txt) · [horarios](../evidence/week2-showtimes-http-checks.txt)

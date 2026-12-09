@@ -20,6 +20,14 @@ abstract final class DateFormatEs {
   static String weekdayDay(DateTime date) =>
       '${_weekdays[date.weekday - 1]} ${date.day} de ${_months[date.month - 1]}';
 
+  /// "SÁB"
+  static String weekdayShort(DateTime date) =>
+      _weekdays[date.weekday - 1].substring(0, 3).toUpperCase();
+
+  /// "2027-01-15" (the API's day format).
+  static String isoDay(DateTime date) =>
+      '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
   /// "19:30"
   static String time(DateTime date) =>
       '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';

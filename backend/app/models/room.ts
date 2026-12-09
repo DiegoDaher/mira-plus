@@ -3,6 +3,7 @@ import { BaseModel, belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import Cinema from '#models/cinema'
 import Seat from '#models/seat'
+import Showtime from '#models/showtime'
 
 export const ROOM_FORMATS = ['2D', '3D', 'IMAX'] as const
 export type RoomFormat = (typeof ROOM_FORMATS)[number]
@@ -26,6 +27,9 @@ export default class Room extends BaseModel {
 
   @hasMany(() => Seat)
   declare seats: HasMany<typeof Seat>
+
+  @hasMany(() => Showtime)
+  declare showtimes: HasMany<typeof Showtime>
 
   @column.dateTime({ autoCreate: true, serializeAs: null })
   declare createdAt: DateTime

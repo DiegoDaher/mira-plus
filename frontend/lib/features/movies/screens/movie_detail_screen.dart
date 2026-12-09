@@ -47,7 +47,7 @@ class MovieDetailScreen extends StatelessWidget {
             builder: (context) => Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _Detail(movie: vm.movie!),
+                _Detail(movie: vm.movie!, showtimesPath: '$backPath/${vm.movie!.id}/funciones'),
                 const SizedBox(height: 40),
                 MovieReviewsSection(movie: vm.movie!),
               ],
@@ -60,9 +60,12 @@ class MovieDetailScreen extends StatelessWidget {
 }
 
 class _Detail extends StatelessWidget {
-  const _Detail({required this.movie});
+  const _Detail({required this.movie, required this.showtimesPath});
 
   final Movie movie;
+
+  /// Where "Ver funciones" goes (requirement 14).
+  final String showtimesPath;
 
   @override
   Widget build(BuildContext context) {
@@ -123,14 +126,17 @@ class _Detail extends StatelessWidget {
           children: [
             TrailerButton(url: movie.trailerUrl),
             FavoriteButton(movie: movie),
-            Tooltip(
-              message: 'Cines, salas y horarios llegan en la semana 4',
-              child: OutlinedButton.icon(
-                onPressed: null,
+            if (movie.isUpcoming && movie.isUnreleased())
+              const Tooltip(
+                message: 'Las funciones abren el día del estreno',
+                child: OutlinedButton(onPressed: null, child: Text('Ver funciones')),
+              )
+            else
+              FilledButton.icon(
+                onPressed: () => context.go(showtimesPath),
                 icon: const Icon(Icons.event_seat_outlined, size: 18),
                 label: const Text('Ver funciones'),
               ),
-            ),
           ],
         ),
       ],

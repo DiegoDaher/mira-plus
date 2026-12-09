@@ -23,6 +23,9 @@ import 'package:mira_plus/features/profile/view_models/profile_view_model.dart';
 import 'package:mira_plus/features/reviews/screens/reviews_feed_screen.dart';
 import 'package:mira_plus/features/reviews/view_models/movie_reviews_view_model.dart';
 import 'package:mira_plus/features/reviews/view_models/reviews_feed_view_model.dart';
+import 'package:mira_plus/features/showtimes/screens/movie_showtimes_screen.dart';
+import 'package:mira_plus/features/showtimes/view_models/showtimes_view_model.dart';
+import 'package:mira_plus/features/showtimes/widgets/showtimes_panel.dart';
 import 'package:provider/provider.dart';
 
 import 'auth/session_view_model_test.dart' show FakeAuthService;
@@ -33,6 +36,7 @@ import 'movies/catalog_view_model_test.dart' show FakeMovieService;
 import 'movies/movie_model_test.dart' show movieJson;
 import 'profile/profile_view_model_test.dart' show FakeGenres, FakeProfileService;
 import 'reviews/reviews_test.dart' show FakeReviewService;
+import 'showtimes/showtimes_test.dart' show FakeShowtimeService;
 
 /// Renders the new screens at phone and desktop widths: any overflow or
 /// build error fails the test.
@@ -269,13 +273,46 @@ void main() {
     testWidgets('Detalle de cine renders on ${entry.key}', (tester) async {
       final vm = CinemaDetailViewModel(FakeCinemaService(), 1);
       await vm.load();
+      final showtimes = ShowtimesViewModel(FakeShowtimeService(), cinemaId: 1);
+      await showtimes.load();
       await pump(
         tester,
         entry.value,
-        ChangeNotifierProvider.value(value: vm, child: const CinemaDetailScreen()),
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: vm),
+            ChangeNotifierProvider.value(value: showtimes),
+          ],
+          child: const CinemaDetailScreen(showtimes: ShowtimesPanel(title: 'Funciones')),
+        ),
       );
       expect(find.text('Salas'), findsOneWidget);
       expect(find.text('96 lugares · 24 VIP · 2 accesibles'), findsOneWidget);
+      expect(find.text('Funciones'), findsOneWidget);
+      expect(find.text('HOY'), findsOneWidget);
+      expect(find.text('Quedan 6'), findsOneWidget);
+    });
+
+    testWidgets('Funciones de una película renders on ${entry.key}', (tester) async {
+      final detail = MovieDetailViewModel(FakeMovieService(), 1);
+      await detail.load();
+      final showtimes = ShowtimesViewModel(FakeShowtimeService(), movieId: 2);
+      await showtimes.load();
+      await pump(
+        tester,
+        entry.value,
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: detail),
+            ChangeNotifierProvider.value(value: showtimes),
+          ],
+          child: const MovieShowtimesScreen(backPath: '/cartelera/1'),
+        ),
+      );
+      expect(find.text('Mira+ Centro'), findsOneWidget);
+      expect(find.text('Mira+ Paseo'), findsOneWidget);
+      expect(find.text('MAÑANA'), findsOneWidget);
+
     });
   }
 }

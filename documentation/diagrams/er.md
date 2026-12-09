@@ -125,9 +125,10 @@ erDiagram
   showtimes {
     int id PK
     int movie_id FK
-    int room_id FK
-    datetime starts_at
+    int room_id FK "unique con starts_at"
+    datetime starts_at "UTC"
     decimal price
+    enum language "dub | sub"
   }
   reservations {
     int id PK
@@ -155,3 +156,5 @@ Implementadas en la semana 2: ✅ `user_preferences`, ✅ `user_favorite_genres`
 Implementadas en la semana 2 (adelanto de la semana 4): ✅ `favorites` (PK compuesta: no hay favoritos repetidos) y ✅ `reviews` (`unique(user_id, movie_id)`: una reseña por usuario y película).
 
 Implementadas en la semana 2 (adelanto de la semana 5, req. 13): ✅ `rooms` (formato de la sala, `unique(cinema_id, name)`) y ✅ `seats` (fila, número y tipo; `unique(room_id, row, number)`). El seed da 2 o 3 salas por cine, con filas A–H: G y H son VIP y las orillas de la fila A son lugares accesibles.
+
+Implementada en la semana 2 (adelanto de la semana 5, req. 14): ✅ `showtimes` (`starts_at` en UTC, `unique(room_id, starts_at)` para no empalmar funciones en una sala, índice `(movie_id, starts_at)`). El precio base sale del formato de la sala (2D $75, 3D $95, IMAX $120). El seed crea 4 funciones diarias por sala, de hoy a 6 días.
