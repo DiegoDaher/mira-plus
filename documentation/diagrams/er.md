@@ -34,6 +34,7 @@ erDiagram
     string email UK
     string password
     enum role "user | admin"
+    datetime last_login_at "nullable"
   }
   movies {
     int id PK
@@ -157,6 +158,8 @@ erDiagram
 Implementadas en la semana 1: ✅ `users`, ✅ `auth_access_tokens`, ✅ `genres`, ✅ `movies` y ✅ `movie_genres`.
 
 Implementadas en la semana 2: ✅ `user_preferences`, ✅ `user_favorite_genres` ✅ `cinemas`, ✅ `events`, ✅ `event_movies` y las columnas `users.avatar_url` y `movies.trailer_url`.
+
+Agregada en la semana 2 (login, req. 7): la columna `users.last_login_at` (nullable; se actualiza en cada login y al registrarse). «Recordarme» no necesitó columna: `auth_access_tokens` ya guarda `name` (`remember` | `session`) y `expires_at` (30 días o 1 día).
 
 Implementadas en la semana 2 (adelanto de la semana 4): ✅ `favorites` (PK compuesta: no hay favoritos repetidos) y ✅ `reviews` (`unique(user_id, movie_id)`: una reseña por usuario y película).
 

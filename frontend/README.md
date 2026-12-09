@@ -60,6 +60,13 @@ Flujo: **Screen → ViewModel → Service → ApiClient → HTTP → API**
 | accent | `#67c7ff` | "+", favoritos, foco |
 | text1 | `#f8fafc` | Texto principal |
 | text2 | `#94a3b8` | Texto secundario |
+| success | `#4ade80` | Campo válido, botón al entrar |
+| warning | `#fbbf24` | Estados intermedios: Bloq Mayús, contraseña «regular» |
+| error | `#f87171` | Campo inválido, errores |
+
+**Gradiente de marca:** primary → accent en diagonal (`BrandTheme.of(context).gradient`). Se usa en el botón principal cuando el formulario está listo y en la línea superior de las tarjetas de acceso.
+
+**Movimiento** (`AppMotion`): 150 ms (íconos), 250 ms (bordes y brillos), 400 ms (banners, sacudida y confirmación), curva `easeOutCubic`. Con «reducir movimiento» del sistema, `AppMotion.of(context)` devuelve cero.
 
 Fuentes (OFL, incluidas en `assets/fonts/`): **Sora** para títulos, **Inter** para el cuerpo y **JetBrains Mono** para las etiquetas. Son fuentes variables, así que `AppTypography` fija el eje `wght` de cada estilo.
 

@@ -14,6 +14,31 @@ Fuente: `assets/brand/mira-plus-color-palette.png`. En código solo existen en `
 | text2 | `#94a3b8` | `onSurfaceVariant` | Cuerpo y metadatos |
 | success | `#4ade80` | `tertiary` | Punto "API conectada" |
 | error | `#f87171` | `error` | Errores, API desconectada |
+| warning | `#fbbf24` | `BrandTheme.warning` (ThemeExtension) | Bloq Mayús, contraseña «regular» |
+
+**Gradiente de marca:** `BrandTheme.gradient` = primary `#7c3aed` → accent `#67c7ff` (topLeft → bottomRight). `BrandTheme.glow(color)` da el brillo (sombra difusa de 14 px) de foco o estado. `BrandTheme` vive en `core/theme/brand_theme.dart`, se registra en `AppTheme.dark.extensions` y `app_theme.dart` lo re-exporta.
+
+## Movimiento (`app_motion.dart`)
+| Token | Valor | Uso |
+|---|---|---|
+| `AppMotion.fast` | 150 ms | Íconos (✓, Bloq Mayús), texto del botón |
+| `AppMotion.base` | 250 ms | Bordes, brillos, gradiente del botón, medidor de fuerza |
+| `AppMotion.slow` | 400 ms | Banner de error, sacudida (`Shake`), pausa de éxito antes de navegar |
+| `AppMotion.curve` | `easeOutCubic` | Todas |
+
+`AppMotion.of(context, d)` devuelve `Duration.zero` con «reducir movimiento» (`MediaQuery.disableAnimations`); `Shake` y `BrandBar` tampoco se animan.
+
+## Estados del formulario de acceso (`AuthField`)
+El estado nunca depende solo del color. La validación en vivo empieza tras el primer blur o el primer envío.
+| Estado | Borde | Brillo | Marca |
+|---|---|---|---|
+| Reposo | `outline` | — | ícono en `onSurfaceVariant` |
+| Foco | `secondary` (acento) | acento 25 % | etiqueta e ícono en acento |
+| Válido | `tertiary` (éxito) | — | ✓ `check_circle` |
+| Advertencia | `warning` | ámbar 20 % | ícono de Bloq Mayús + «Bloq Mayús está activado» |
+| Inválido | `error` | error 20 % | ícono de error + mensaje + sacudida de 6 px |
+
+Botón principal (`BrandSubmitButton`, 52 px): incompleto = `surfaceContainerHighest` con borde (al tocarlo valida y marca los errores) · listo = gradiente de marca con brillo primario · enviando = spinner · éxito = `tertiary` con ✓ «¡Listo!» durante 400 ms. Tarjeta (`AuthCard`): logo, línea de 3 px con el gradiente que avanza mientras se envía y sacudida de 8 px ante un 401. Medidor de fuerza del registro: 4 segmentos; débil `error` · regular `warning` · buena `tertiary` · fuerte `secondary`, siempre con su texto.
 
 ## Tipografía (`app_typography.dart`)
 | Estilo | Fuente | Uso |

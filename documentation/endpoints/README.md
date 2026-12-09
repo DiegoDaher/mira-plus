@@ -8,10 +8,10 @@
 | ✅ | GET | `/movies` | — | `q` (1–100), `genre` (slug), `year` (1900–2100), `upcoming`, `sort` (`relevance`/`release`/`rating`/`popular`; 422 si es otro; `popular` agrega `favoritesCount`), `page`, `perPage` (≤ 50). Sin `sort`: más recientes primero. `upcoming=true`: solo fechas ≥ hoy, de la más próxima a la más lejana. Cada película trae `trailerUrl` |
 | ✅ | GET | `/movies/:id` | — | `id` entero positivo · 404 si no existe · incluye `reviewsCount` y `reviewsAvg` (1–5, un decimal; `null` sin reseñas) |
 | ✅ | GET | `/genres` | — | |
-| ✅ | POST | `/auth/register` | — | `fullName` 2–120, `email` único (422), `password` 8–72 + `passwordConfirmation` · 201 `{data:{user, token}}` |
-| ✅ | POST | `/auth/login` | — | 200 `{data:{user, token}}` · 401 credenciales inválidas |
+| ✅ | POST | `/auth/register` | — | `fullName` 2–120, `email` único (422), `password` 8–72 + `passwordConfirmation` · 201 `{data:{user, token, previousLoginAt: null}}` · token de 30 días · fija `user.lastLoginAt` |
+| ✅ | POST | `/auth/login` | — | `email`, `password`, `remember` (booleano opcional; 422 si es otra cosa): `true` u omitido = token de 30 días (`name: remember`), `false` = 1 día (`name: session`) · 200 `{data:{user, token:{type, value, expiresAt}, previousLoginAt}}` (`previousLoginAt` = acceso anterior, `null` en el primero) · actualiza `users.last_login_at` · 401 credenciales inválidas |
 | ✅ | POST | `/auth/logout` | 🔒 | revoca solo el token actual · 204 |
-| ✅ | GET | `/auth/me` | 🔒 | usuario del token · 401 sin token o revocado |
+| ✅ | GET | `/auth/me` | 🔒 | usuario del token (incluye `lastLoginAt`) · 401 sin token, revocado o vencido |
 | ✅ | GET | `/users/me` | 🔒 | cuenta + `preferences` (idioma, clasificación, avisos, `favoriteGenres`) |
 | ✅ | PATCH | `/users/me` | 🔒 | `fullName` 2–120, `avatarUrl` URL http(s) o null |
 | ✅ | PUT | `/users/me/preferences` | 🔒 | `preferredLanguage` es/en, `preferredClassification` AA/A/B/B15/C/D/null, `notifyReleases`, `notifyEvents`, `favoriteGenreIds` (existen en `genres`, ≤ 20, sin repetir). Campos omitidos no cambian |
@@ -46,4 +46,4 @@
 { "message": "Los datos enviados no son válidos", "errors": [{ "field": "year", "rule": "number", "message": "The year field must be a number" }] }
 ```
 
-Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt) · [búsqueda](../evidence/week2-search-http-checks.txt) · [favoritos](../evidence/week2-favorites-http-checks.txt) · [reseñas](../evidence/week2-reviews-http-checks.txt) · [cines y salas](../evidence/week2-cinemas-http-checks.txt) · [horarios](../evidence/week2-showtimes-http-checks.txt) · [reservas](../evidence/week2-reservations-http-checks.txt)
+Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [login: Recordarme y último acceso](../evidence/week2-login-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt) · [búsqueda](../evidence/week2-search-http-checks.txt) · [favoritos](../evidence/week2-favorites-http-checks.txt) · [reseñas](../evidence/week2-reviews-http-checks.txt) · [cines y salas](../evidence/week2-cinemas-http-checks.txt) · [horarios](../evidence/week2-showtimes-http-checks.txt) · [reservas](../evidence/week2-reservations-http-checks.txt)
