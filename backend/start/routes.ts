@@ -4,7 +4,7 @@
 |--------------------------------------------------------------------------
 |
 | Public:   health, movies, genres, cinemas, events, auth/register, auth/login
-| Private:  .use(middleware.auth())  → auth/logout, auth/me, users/me/*
+| Private:  .use(middleware.auth())  → auth/logout, auth/me, users/me/*, favorites
 | Admin:    .use([middleware.auth(), middleware.role({ roles: ['admin'] })])  → POST/PATCH/DELETE events
 |
 */
@@ -19,6 +19,7 @@ const AuthController = () => import('#controllers/auth_controller')
 const ProfileController = () => import('#controllers/profile_controller')
 const EventsController = () => import('#controllers/events_controller')
 const CinemasController = () => import('#controllers/cinemas_controller')
+const FavoritesController = () => import('#controllers/favorites_controller')
 
 router.get('/', async () => ({ app: 'mira-plus-api', docs: '/api/v1/health' }))
 
@@ -47,6 +48,16 @@ router
           .where('id', router.matchers.number())
       })
       .use([middleware.auth(), middleware.role({ roles: ['admin'] })])
+
+    router
+      .group(() => {
+        router.get('favorites', [FavoritesController, 'index'])
+        router.post('favorites', [FavoritesController, 'store'])
+        router
+          .delete('favorites/:movieId', [FavoritesController, 'destroy'])
+          .where('movieId', router.matchers.number())
+      })
+      .use(middleware.auth())
 
     router
       .group(() => {

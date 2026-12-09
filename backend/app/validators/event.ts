@@ -1,13 +1,8 @@
 import vine from '@vinejs/vine'
-import type { Database } from '@adonisjs/lucid/database'
 import { EVENT_TYPES } from '#models/event'
+import { existsIn } from '#validators/helpers'
 
 const isoDate = () => vine.date({ formats: ['iso8601'] })
-
-const existsIn = (table: string) => async (db: Database, value: number) => {
-  const row = await db.from(table).where('id', value).first()
-  return !!row
-}
 
 /**
  * GET /api/v1/events?type=&cinema=&from=&to=&includePast=&page=&perPage=

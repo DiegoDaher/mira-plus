@@ -2,6 +2,7 @@ import { DateTime } from 'luxon'
 import { BaseModel, column, manyToMany } from '@adonisjs/lucid/orm'
 import type { ManyToMany } from '@adonisjs/lucid/types/relations'
 import Genre from '#models/genre'
+import User from '#models/user'
 
 export default class Movie extends BaseModel {
   @column({ isPrimary: true })
@@ -46,6 +47,25 @@ export default class Movie extends BaseModel {
 
   @manyToMany(() => Genre, { pivotTable: 'movie_genres' })
   declare genres: ManyToMany<typeof Genre>
+
+  /** Users that saved this movie (pivot `favorites`); used for `sort=popular`. */
+  @manyToMany(() => User, { pivotTable: 'favorites' })
+  declare favoritedBy: ManyToMany<typeof User>
+
+  /**
+   * Only the extras we compute on purpose: the favorites count (sort=popular)
+   * and the date it was saved (GET /favorites).
+   */
+  serializeExtras() {
+    const extras: Record<string, unknown> = {}
+    if (this.$extras.favorites_count !== undefined) {
+      extras.favoritesCount = Number(this.$extras.favorites_count)
+    }
+    if (this.$extras.pivot_created_at !== undefined) {
+      extras.favoritedAt = new Date(this.$extras.pivot_created_at).toISOString()
+    }
+    return extras
+  }
 
   @column.dateTime({ autoCreate: true, serializeAs: null })
   declare createdAt: DateTime

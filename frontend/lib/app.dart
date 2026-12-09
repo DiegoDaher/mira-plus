@@ -11,6 +11,8 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/services/auth_service.dart';
 import 'features/auth/view_models/session_view_model.dart';
 import 'features/events/services/event_service.dart';
+import 'features/favorites/services/favorite_service.dart';
+import 'features/favorites/view_models/favorites_view_model.dart';
 import 'features/movies/services/movie_service.dart';
 import 'features/profile/services/profile_service.dart';
 
@@ -29,11 +31,13 @@ class _MiraPlusAppState extends State<MiraPlusApp> {
   final TokenStorage _tokens = TokenStorage();
   late final ApiClient _api = widget.apiClient ?? ApiClient(tokenStorage: _tokens);
   late final SessionViewModel _session = SessionViewModel(AuthService(_api, _tokens))..restore();
+  late final FavoritesViewModel _favorites = FavoritesViewModel(FavoriteService(_api), _session);
   late final GoRouter _router = createRouter(_session);
 
   @override
   void dispose() {
     _router.dispose();
+    _favorites.dispose();
     _session.dispose();
     super.dispose();
   }
@@ -47,6 +51,7 @@ class _MiraPlusAppState extends State<MiraPlusApp> {
         Provider<ProfileService>(create: (_) => ProfileService(_api)),
         Provider<EventService>(create: (_) => EventService(_api)),
         ChangeNotifierProvider<SessionViewModel>.value(value: _session),
+        ChangeNotifierProvider<FavoritesViewModel>.value(value: _favorites),
         ChangeNotifierProvider<HealthViewModel>(
           create: (_) => HealthViewModel(HealthService(_api))..check(),
         ),

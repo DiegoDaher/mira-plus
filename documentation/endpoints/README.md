@@ -5,7 +5,7 @@
 | Estado | Método | Ruta | Auth | Validación / notas |
 |---|---|---|---|---|
 | ✅ | GET | `/health` | — | 200 `{status, db}` · 503 si la DB no responde |
-| ✅ | GET | `/movies` | — | `q` (1–100), `genre` (slug), `year` (1900–2100), `upcoming`, `sort` (`relevance`/`release`/`rating`; 422 si es otro), `page`, `perPage` (≤ 50). Sin `sort`: más recientes primero. `upcoming=true`: solo fechas ≥ hoy, de la más próxima a la más lejana. Cada película trae `trailerUrl` |
+| ✅ | GET | `/movies` | — | `q` (1–100), `genre` (slug), `year` (1900–2100), `upcoming`, `sort` (`relevance`/`release`/`rating`/`popular`; 422 si es otro; `popular` agrega `favoritesCount`), `page`, `perPage` (≤ 50). Sin `sort`: más recientes primero. `upcoming=true`: solo fechas ≥ hoy, de la más próxima a la más lejana. Cada película trae `trailerUrl` |
 | ✅ | GET | `/movies/:id` | — | `id` entero positivo · 404 si no existe |
 | ✅ | GET | `/genres` | — | |
 | ✅ | POST | `/auth/register` | — | `fullName` 2–120, `email` único (422), `password` 8–72 + `passwordConfirmation` · 201 `{data:{user, token}}` |
@@ -25,9 +25,9 @@
 | ✅ | DELETE | `/events/:id` | 🛡️ | 204 |
 | ✅ | GET | `/cinemas` | — | |
 | ⬜ | GET | `/showtimes?movieId=&date=` | — | |
-| ⬜ | GET | `/favorites` | 🔒 | |
-| ⬜ | POST | `/favorites` | 🔒 | 409 si ya existe |
-| ⬜ | DELETE | `/favorites/:movieId` | 🔒 | |
+| ✅ | GET | `/favorites` | 🔒 | `{ data: Movie[] }` del usuario del token, el más reciente primero, con `genres` y `favoritedAt` |
+| ✅ | POST | `/favorites` | 🔒 | `movieId` entero que exista (422) · 201 `{ data: Movie }` · 409 si ya es favorito |
+| ✅ | DELETE | `/favorites/:movieId` | 🔒 | 204 · 404 si no era favorito (también si es favorito de otro usuario) |
 | ⬜ | POST | `/reviews` | 🔒 | rating 1–5 |
 | ⬜ | POST | `/reservations` | 🔒 | transacción · 409 si el asiento está ocupado |
 | ⬜ | GET | `/reservations/me` | 🔒 | |
@@ -38,4 +38,4 @@
 { "message": "Los datos enviados no son válidos", "errors": [{ "field": "year", "rule": "number", "message": "The year field must be a number" }] }
 ```
 
-Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt) · [búsqueda](../evidence/week2-search-http-checks.txt)
+Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt) · [búsqueda](../evidence/week2-search-http-checks.txt) · [favoritos](../evidence/week2-favorites-http-checks.txt)

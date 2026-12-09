@@ -3,9 +3,9 @@ import Movie from '#models/movie'
 
 /**
  * relevance: titles that start with `q` first (only with `q`) · release: newest first
- * rating: critics' rating (movies.rating) first
+ * rating: critics' rating (movies.rating) first · popular: most favorited first
  */
-export const MOVIE_SORTS = ['relevance', 'release', 'rating'] as const
+export const MOVIE_SORTS = ['relevance', 'release', 'rating', 'popular'] as const
 export type MovieSort = (typeof MOVIE_SORTS)[number]
 
 export interface MovieFilters {
@@ -57,6 +57,11 @@ export default class MovieQuery {
         break
       case 'rating':
         query.orderByRaw('rating IS NULL').orderBy('rating', 'desc')
+        break
+      case 'popular':
+        query
+          .withCount('favoritedBy', (f) => f.as('favorites_count'))
+          .orderBy('favorites_count', 'desc')
         break
     }
 

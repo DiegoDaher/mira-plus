@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../../../core/layouts/app_shell.dart';
 import '../../../core/utils/view_status.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../favorites/view_models/favorites_view_model.dart';
+import '../../favorites/widgets/favorite_actions.dart';
 import '../models/movie.dart';
 import '../view_models/catalog_view_model.dart';
 import '../widgets/catalog_filters.dart';
@@ -18,6 +20,7 @@ class CatalogScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<CatalogViewModel>();
+    final favorites = context.watch<FavoritesViewModel>();
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -84,7 +87,8 @@ class CatalogScreen extends StatelessWidget {
                     return MoviePosterCard(
                       movie: movie,
                       onTap: () => _openMovie(context, movie),
-                      onFavorite: () => _favoriteSoon(context),
+                      isFavorite: favorites.isFavorite(movie.id),
+                      onFavorite: () => toggleFavorite(context, movie),
                     );
                   },
                 ),
@@ -119,14 +123,6 @@ class CatalogScreen extends StatelessWidget {
   }
 
   void _openMovie(BuildContext context, Movie movie) => context.go('/cartelera/${movie.id}');
-
-  void _favoriteSoon(BuildContext context) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Inicia sesión para guardar favoritos (disponible pronto).')),
-      );
-  }
 }
 
 class _SectionHeader extends StatelessWidget {

@@ -2,7 +2,8 @@
 /// (relevancia al buscar, más recientes sin texto).
 enum MovieSort {
   release('release', 'Más recientes'),
-  rating('rating', 'Mejor calificadas');
+  rating('rating', 'Mejor calificadas'),
+  popular('popular', 'Más populares');
 
   const MovieSort(this.apiValue, this.label);
 

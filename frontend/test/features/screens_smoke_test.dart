@@ -6,6 +6,8 @@ import 'package:mira_plus/features/auth/view_models/session_view_model.dart';
 import 'package:mira_plus/features/events/screens/event_detail_screen.dart';
 import 'package:mira_plus/features/events/screens/events_screen.dart';
 import 'package:mira_plus/features/events/view_models/events_view_model.dart';
+import 'package:mira_plus/features/favorites/screens/favorites_screen.dart';
+import 'package:mira_plus/features/favorites/view_models/favorites_view_model.dart';
 import 'package:mira_plus/features/movies/models/movie.dart';
 import 'package:mira_plus/features/movies/screens/catalog_screen.dart';
 import 'package:mira_plus/features/movies/screens/upcoming_screen.dart';
@@ -17,6 +19,7 @@ import 'package:provider/provider.dart';
 
 import 'auth/session_view_model_test.dart' show FakeAuthService;
 import 'events/events_test.dart' show FakeEventService;
+import 'favorites/favorites_view_model_test.dart' show FakeFavoriteService, settle, signedIn;
 import 'movies/catalog_view_model_test.dart' show FakeMovieService;
 import 'movies/movie_model_test.dart' show movieJson;
 import 'profile/profile_view_model_test.dart' show FakeGenres, FakeProfileService;
@@ -38,12 +41,24 @@ void main() {
     testWidgets('Cartelera con búsqueda renders on ${entry.key}', (tester) async {
       final vm = CatalogViewModel(FakeMovieService(), debounce: Duration.zero);
       await vm.init();
+      final favorites = await tester.runAsync(() async {
+        final f = FavoritesViewModel(FakeFavoriteService(), await signedIn());
+        await settle();
+        return f;
+      });
       await pump(
         tester,
         entry.value,
-        ChangeNotifierProvider.value(value: vm, child: const CatalogScreen()),
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: vm),
+            ChangeNotifierProvider.value(value: favorites!),
+          ],
+          child: const CatalogScreen(),
+        ),
       );
       expect(find.text('Orden: predeterminado'), findsOneWidget);
+      expect(find.byTooltip('Quitar de favoritos'), findsOneWidget, reason: 'Coco is a favorite');
 
       vm.onQueryChanged('zzz');
       await tester.pump(const Duration(milliseconds: 10));
@@ -56,6 +71,28 @@ void main() {
       await tester.pump();
       expect(find.byKey(const Key('catalog-no-results')), findsNothing);
       expect(vm.query, isEmpty);
+    });
+
+    testWidgets('Favoritos renders on ${entry.key}', (tester) async {
+      final service = FakeFavoriteService();
+      final vm = await tester.runAsync(() async {
+        final f = FavoritesViewModel(service, await signedIn());
+        await settle();
+        return f;
+      });
+      await pump(
+        tester,
+        entry.value,
+        ChangeNotifierProvider.value(value: vm!, child: const FavoritesScreen()),
+      );
+      expect(find.text('Mis favoritos'), findsOneWidget);
+      expect(find.text('Coco'), findsWidgets);
+      expect(find.text('1 película'), findsOneWidget);
+
+      service.stored = [];
+      await tester.runAsync(vm.load);
+      await tester.pump();
+      expect(find.text('Ir a la cartelera'), findsOneWidget);
     });
 
     testWidgets('Estrenos renders on ${entry.key}', (tester) async {

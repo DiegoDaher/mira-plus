@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/mono_label.dart';
+import '../../favorites/widgets/favorite_actions.dart';
 import '../models/movie.dart';
 import '../view_models/movie_detail_view_model.dart';
 import '../widgets/movie_image.dart';
@@ -113,6 +114,7 @@ class _Detail extends StatelessWidget {
           runSpacing: 10,
           children: [
             TrailerButton(url: movie.trailerUrl),
+            FavoriteButton(movie: movie),
             Tooltip(
               message: 'Cines, salas y horarios llegan en la semana 4',
               child: OutlinedButton.icon(

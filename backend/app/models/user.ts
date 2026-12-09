@@ -6,6 +6,7 @@ import type { HasOne, ManyToMany } from '@adonisjs/lucid/types/relations'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import { DbAccessTokensProvider } from '@adonisjs/auth/access_tokens'
 import Genre from '#models/genre'
+import Movie from '#models/movie'
 import UserPreference from '#models/user_preference'
 
 export type UserRole = 'user' | 'admin'
@@ -50,6 +51,13 @@ export default class User extends compose(BaseModel, AuthFinder) {
 
   @manyToMany(() => Genre, { pivotTable: 'user_favorite_genres' })
   declare favoriteGenres: ManyToMany<typeof Genre>
+
+  /** Requirement 10: movies the user saved. */
+  @manyToMany(() => Movie, {
+    pivotTable: 'favorites',
+    pivotTimestamps: { createdAt: 'created_at', updatedAt: false },
+  })
+  declare favoriteMovies: ManyToMany<typeof Movie>
 
   static accessTokens = DbAccessTokensProvider.forModel(User)
 }

@@ -8,6 +8,7 @@ import '../../features/events/screens/event_detail_screen.dart';
 import '../../features/events/screens/events_screen.dart';
 import '../../features/events/services/event_service.dart';
 import '../../features/events/view_models/events_view_model.dart';
+import '../../features/favorites/screens/favorites_screen.dart';
 import '../../features/movies/screens/catalog_screen.dart';
 import '../../features/movies/screens/movie_detail_screen.dart';
 import '../../features/movies/screens/upcoming_screen.dart';
@@ -45,7 +46,7 @@ String? sessionRedirect(SessionState state, Uri uri) {
 }
 
 GoRouter createRouter(SessionViewModel session) {
-  final custom = {'/cartelera', '/estrenos', '/eventos', '/perfil'};
+  final custom = {'/cartelera', '/estrenos', '/eventos', '/favoritos', '/perfil'};
   return GoRouter(
     initialLocation: '/cartelera',
     refreshListenable: session,
@@ -120,6 +121,11 @@ GoRouter createRouter(SessionViewModel session) {
                 },
               ),
             ],
+          ),
+          // FavoritesViewModel is app-wide (app.dart): the hearts in other screens share it.
+          GoRoute(
+            path: '/favoritos',
+            pageBuilder: (context, state) => const NoTransitionPage(child: FavoritesScreen()),
           ),
           GoRoute(
             path: '/login',
