@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 import 'app_typography.dart';
+import 'brand_theme.dart';
+
+export 'brand_theme.dart';
 
 abstract final class AppRadius {
   static const sm = 10.0;
@@ -24,6 +27,7 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: AppColors.background,
       fontFamily: AppTypography.inter,
       textTheme: text,
+      extensions: const [BrandTheme.mira],
       colorScheme: const ColorScheme.dark(
         primary: AppColors.primary,
         onPrimary: AppColors.onPrimary,
@@ -51,6 +55,12 @@ abstract final class AppTheme {
         enabledBorder: outline,
         focusedBorder: outline.copyWith(
           borderSide: const BorderSide(color: AppColors.accent, width: 1.2),
+        ),
+        errorBorder: outline.copyWith(
+          borderSide: const BorderSide(color: AppColors.error, width: 1.2),
+        ),
+        focusedErrorBorder: outline.copyWith(
+          borderSide: const BorderSide(color: AppColors.error, width: 1.6),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(

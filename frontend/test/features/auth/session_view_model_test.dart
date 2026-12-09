@@ -12,6 +12,9 @@ class FakeAuthService implements AuthService {
   ApiException? failWith;
   bool cleared = false;
   bool loggedOut = false;
+  bool? lastRemember;
+  DateTime? previousLoginAt;
+  int loginCalls = 0;
 
   @override
   Future<AuthUser?> currentUser() async {
@@ -20,9 +23,15 @@ class FakeAuthService implements AuthService {
   }
 
   @override
-  Future<AuthUser> login({required String email, required String password}) async {
+  Future<LoginResult> login({
+    required String email,
+    required String password,
+    bool remember = true,
+  }) async {
+    loginCalls++;
+    lastRemember = remember;
     if (failWith != null) throw failWith!;
-    return stored = _user;
+    return LoginResult(user: stored = _user, previousLoginAt: previousLoginAt);
   }
 
   @override
@@ -94,6 +103,53 @@ void main() {
     expect(vm.fieldErrors['email'], 'Correo inválido');
   });
 
+  test('login sends "remember" and keeps the previous access', () async {
+    final previous = DateTime(2026, 12, 1, 20, 30);
+    service.previousLoginAt = previous;
+    await vm.login(email: 'a@b.c', password: 'x', remember: false);
+    expect(service.lastRemember, isFalse);
+    expect(vm.previousLoginAt, previous);
+
+    await vm.login(email: 'a@b.c', password: 'x');
+    expect(service.lastRemember, isTrue, reason: 'Recordarme está activo por defecto');
+  });
+
+  test('successDelay shows "succeeded" before authenticating', () async {
+    final states = <(bool, SessionState)>[];
+    vm.addListener(() => states.add((vm.succeeded, vm.state)));
+    final ok = await vm.login(
+      email: 'a@b.c',
+      password: 'x',
+      successDelay: const Duration(milliseconds: 5),
+    );
+    expect(ok, isTrue);
+    expect(states, contains((true, SessionState.unknown)),
+        reason: 'success phase happens while the router still sees no session');
+    expect(states.last, (false, SessionState.authenticated));
+  });
+
+  test('logout and resetForm forget the previous access', () async {
+    service.previousLoginAt = DateTime(2026, 12, 1);
+    await vm.login(email: 'a@b.c', password: 'x');
+    vm.resetForm();
+    expect(vm.previousLoginAt, isNull);
+
+    await vm.login(email: 'a@b.c', password: 'x');
+    await vm.logout();
+    expect(vm.previousLoginAt, isNull);
+  });
+
+  test('AuthUser parses lastLoginAt to local time', () {
+    final user = AuthUser.fromJson({
+      'id': 1,
+      'email': 'a@b.c',
+      'role': 'user',
+      'lastLoginAt': '2026-12-09T18:00:00.000+00:00',
+    });
+    expect(user.lastLoginAt, DateTime.utc(2026, 12, 9, 18).toLocal());
+    expect(AuthUser.fromJson({'id': 1, 'email': 'a@b.c'}).lastLoginAt, isNull);
+  });
+
   test('logout returns to guest', () async {
     await vm.login(email: 'a@b.c', password: 'x');
     await vm.logout();
@@ -104,10 +160,7 @@ void main() {
 
   group('sessionRedirect', () {
     test('guests are sent to login from protected routes', () {
-      expect(
-        sessionRedirect(SessionState.guest, Uri.parse('/perfil')),
-        '/login?from=%2Fperfil',
-      );
+      expect(sessionRedirect(SessionState.guest, Uri.parse('/perfil')), '/login?from=%2Fperfil');
     });
 
     test('public routes stay open for guests', () {

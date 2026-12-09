@@ -20,6 +20,13 @@ class SessionViewModel extends ChangeNotifier {
   String? errorMessage;
   Map<String, String> fieldErrors = const {};
 
+  /// Acceso anterior al login más reciente, para el saludo «Último acceso».
+  DateTime? previousLoginAt;
+
+  /// True during the short «success» pause after a valid login/register,
+  /// before the session becomes authenticated (and the router leaves /login).
+  bool succeeded = false;
+
   bool get isAuthenticated => state == SessionState.authenticated;
 
   /// Restores the session from the stored token on app start.
@@ -34,16 +41,29 @@ class SessionViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> login({required String email, required String password}) =>
-      _submit(() => _service.login(email: email.trim(), password: password));
+  /// [successDelay]: how long to stay in [succeeded] before authenticating,
+  /// so the form can show its success state before the router redirects.
+  Future<bool> login({
+    required String email,
+    required String password,
+    bool remember = true,
+    Duration successDelay = Duration.zero,
+  }) =>
+      _submit(successDelay, () async {
+        final result =
+            await _service.login(email: email.trim(), password: password, remember: remember);
+        previousLoginAt = result.previousLoginAt;
+        return result.user;
+      });
 
   Future<bool> register({
     required String fullName,
     required String email,
     required String password,
     required String passwordConfirmation,
+    Duration successDelay = Duration.zero,
   }) =>
-      _submit(() => _service.register(
+      _submit(successDelay, () => _service.register(
             fullName: fullName.trim(),
             email: email.trim(),
             password: password,
@@ -57,6 +77,7 @@ class SessionViewModel extends ChangeNotifier {
       // The token is already gone locally; nothing else to do.
     }
     user = null;
+    previousLoginAt = null;
     state = SessionState.guest;
     notifyListeners();
   }
@@ -72,16 +93,24 @@ class SessionViewModel extends ChangeNotifier {
   void resetForm() {
     errorMessage = null;
     fieldErrors = const {};
+    previousLoginAt = null;
     notifyListeners();
   }
 
-  Future<bool> _submit(Future<AuthUser> Function() action) async {
+  Future<bool> _submit(Duration successDelay, Future<AuthUser> Function() action) async {
     submitting = true;
+    previousLoginAt = null;
     errorMessage = null;
     fieldErrors = const {};
     notifyListeners();
     try {
       user = await action();
+      if (successDelay > Duration.zero) {
+        submitting = false;
+        succeeded = true;
+        notifyListeners();
+        await Future<void>.delayed(successDelay);
+      }
       state = SessionState.authenticated;
       return true;
     } on ApiException catch (e) {
@@ -93,6 +122,7 @@ class SessionViewModel extends ChangeNotifier {
       return false;
     } finally {
       submitting = false;
+      succeeded = false;
       notifyListeners();
     }
   }

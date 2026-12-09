@@ -2,10 +2,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme/app_motion.dart';
 import '../view_models/session_view_model.dart';
 import '../widgets/auth_card.dart';
+import '../widgets/auth_field.dart';
+import '../widgets/brand_submit_button.dart';
+import '../widgets/password_strength_meter.dart';
 
 /// POST /auth/register. Logs the user in on success.
+/// Usa los mismos campos interactivos que el login, más el medidor de fuerza.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key, this.from});
 
@@ -21,6 +26,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirmation = TextEditingController();
+  late final _fields = Listenable.merge([_name, _email, _password, _confirmation]);
+  int _shakes = 0;
 
   @override
   void dispose() {
@@ -31,15 +38,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
+  String? _matches(String? v) => v != _password.text ? 'Las contraseñas no coinciden' : null;
+
+  bool get _ready =>
+      AuthValidators.required(_name.text, '') == null &&
+      AuthValidators.email(_email.text) == null &&
+      AuthValidators.newPassword(_password.text) == null &&
+      _confirmation.text.isNotEmpty &&
+      _matches(_confirmation.text) == null;
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final ok = await context.read<SessionViewModel>().register(
-          fullName: _name.text,
-          email: _email.text,
-          password: _password.text,
-          passwordConfirmation: _confirmation.text,
-        );
-    if (ok && mounted) context.go(widget.from ?? '/perfil');
+      fullName: _name.text,
+      email: _email.text,
+      password: _password.text,
+      passwordConfirmation: _confirmation.text,
+      successDelay: AppMotion.of(context, AppMotion.slow),
+    );
+    if (!mounted) return;
+    if (!ok) {
+      setState(() => _shakes++);
+      return;
+    }
+    context.go(widget.from ?? '/perfil');
   }
 
   @override
@@ -52,70 +74,85 @@ class _RegisterScreenState extends State<RegisterScreen> {
         eyebrow: 'Nueva cuenta',
         title: 'Crea tu cuenta',
         subtitle: 'Solo te pedimos lo necesario para guardar tus preferencias.',
+        busy: session.submitting,
+        shakeTrigger: _shakes,
         children: [
-          if (session.errorMessage != null && errors.isEmpty) AuthErrorBanner(session.errorMessage!),
-          TextFormField(
+          AuthErrorBanner(errors.isEmpty ? session.errorMessage : null),
+          AuthField(
+            key: const ValueKey('register-name'),
             controller: _name,
+            label: 'Nombre completo',
+            icon: Icons.badge_outlined,
             textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.name],
-            decoration: InputDecoration(
-              labelText: 'Nombre completo',
-              prefixIcon: const Icon(Icons.badge_outlined),
-              errorText: errors['fullName'],
-            ),
+            serverError: errors['fullName'],
             validator: (v) => AuthValidators.required(v, 'Escribe tu nombre'),
           ),
           const SizedBox(height: 14),
-          TextFormField(
+          AuthField(
+            key: const ValueKey('register-email'),
             controller: _email,
+            label: 'Correo',
+            icon: Icons.mail_outline,
             keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.email],
-            decoration: InputDecoration(
-              labelText: 'Correo',
-              prefixIcon: const Icon(Icons.mail_outline),
-              errorText: errors['email'],
-            ),
+            serverError: errors['email'],
             validator: AuthValidators.email,
           ),
           const SizedBox(height: 14),
-          TextFormField(
+          AuthField(
+            key: const ValueKey('register-password'),
             controller: _password,
-            obscureText: true,
+            label: 'Contraseña',
+            icon: Icons.lock_outline,
+            helperText: 'Mínimo 8 caracteres',
+            obscurable: true,
+            detectCapsLock: true,
+            textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.newPassword],
-            decoration: InputDecoration(
-              labelText: 'Contraseña',
-              helperText: 'Mínimo 8 caracteres',
-              prefixIcon: const Icon(Icons.lock_outline),
-              errorText: errors['password'],
-            ),
+            serverError: errors['password'],
             validator: AuthValidators.newPassword,
           ),
+          ListenableBuilder(
+            listenable: _password,
+            builder: (context, _) => PasswordStrengthMeter(password: _password.text),
+          ),
           const SizedBox(height: 14),
-          TextFormField(
+          AuthField(
+            key: const ValueKey('register-confirmation'),
             controller: _confirmation,
-            obscureText: true,
-            onFieldSubmitted: (_) => _submit(),
-            decoration: const InputDecoration(
-              labelText: 'Confirma la contraseña',
-              prefixIcon: Icon(Icons.lock_outline),
-            ),
-            validator: (v) => v != _password.text ? 'Las contraseñas no coinciden' : null,
+            label: 'Confirma la contraseña',
+            icon: Icons.lock_reset_outlined,
+            obscurable: true,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _submit(),
+            extraValidationListenable: _password,
+            validator: (v) => AuthValidators.required(v, 'Confirma tu contraseña') ?? _matches(v),
           ),
           const SizedBox(height: 22),
-          FilledButton(
-            onPressed: session.submitting ? null : _submit,
-            child: session.submitting
-                ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Crear cuenta'),
+          ListenableBuilder(
+            listenable: _fields,
+            builder: (context, _) => BrandSubmitButton(
+              key: const ValueKey('auth-submit'),
+              label: 'Crear cuenta',
+              ready: _ready,
+              loading: session.submitting,
+              success: session.succeeded,
+              onPressed: _submit,
+            ),
           ),
           const SizedBox(height: 12),
           TextButton(
             onPressed: () {
               session.resetForm();
-              context.go(Uri(
-                path: '/login',
-                queryParameters: widget.from == null ? null : {'from': widget.from},
-              ).toString());
+              context.go(
+                Uri(
+                  path: '/login',
+                  queryParameters: widget.from == null ? null : {'from': widget.from},
+                ).toString(),
+              );
             },
             child: const Text('¿Ya tienes cuenta? Inicia sesión'),
           ),

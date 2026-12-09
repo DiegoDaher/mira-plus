@@ -24,10 +24,21 @@ class AuthService {
     return _storeSession(json);
   }
 
-  Future<AuthUser> login({required String email, required String password}) async {
-    final json = await _api.post('/auth/login', body: {'email': email, 'password': password})
-        as Map<String, dynamic>;
-    return _storeSession(json);
+  /// [remember] = «Recordarme»: token de 30 días guardado en el dispositivo;
+  /// sin él, token de 1 día que solo vive en memoria.
+  Future<LoginResult> login({
+    required String email,
+    required String password,
+    bool remember = true,
+  }) async {
+    final json = await _api.post('/auth/login', body: {
+      'email': email,
+      'password': password,
+      'remember': remember,
+    }) as Map<String, dynamic>;
+    final user = await _storeSession(json, persist: remember);
+    final data = json['data'] as Map<String, dynamic>;
+    return LoginResult(user: user, previousLoginAt: AuthUser.parseLocal(data['previousLoginAt']));
   }
 
   /// Returns the user behind the stored token, or null when there is no token.
@@ -49,10 +60,10 @@ class AuthService {
 
   Future<void> clearToken() => _tokens.clear();
 
-  Future<AuthUser> _storeSession(Map<String, dynamic> json) async {
+  Future<AuthUser> _storeSession(Map<String, dynamic> json, {bool persist = true}) async {
     final data = json['data'] as Map<String, dynamic>;
     final token = data['token'] as Map<String, dynamic>;
-    await _tokens.write(token['value'] as String);
+    await _tokens.write(token['value'] as String, persist: persist);
     return AuthUser.fromJson(data['user'] as Map<String, dynamic>);
   }
 }

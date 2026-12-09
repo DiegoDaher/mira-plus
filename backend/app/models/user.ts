@@ -40,6 +40,10 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @column()
   declare role: UserRole
 
+  /** Último inicio de sesión (UTC). Null si nunca ha entrado. */
+  @column.dateTime()
+  declare lastLoginAt: DateTime | null
+
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 

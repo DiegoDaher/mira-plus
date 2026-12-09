@@ -14,8 +14,8 @@ export default class AuthController {
   }
 
   async login({ request }: HttpContext) {
-    const { email, password } = await request.validateUsing(loginValidator)
-    return { data: await this.authService.login(email, password) }
+    const { email, password, remember } = await request.validateUsing(loginValidator)
+    return { data: await this.authService.login(email, password, remember ?? true) }
   }
 
   async logout({ auth, response }: HttpContext) {
