@@ -6,13 +6,15 @@ import '../../../core/utils/view_status.dart';
 import '../models/admin_models.dart';
 import '../services/admin_people_service.dart';
 
-/// What a list asks the API for: page, search text and one filter value.
+/// What a list asks the API for: page, search text and its filters (e.g. cinemaId, date).
 class AdminListQuery {
-  const AdminListQuery({this.page = 1, this.text, this.filter});
+  const AdminListQuery({this.page = 1, this.text, this.filters = const {}});
 
   final int page;
   final String? text;
-  final String? filter;
+  final Map<String, String> filters;
+
+  String? operator [](String key) => filters[key];
 }
 
 /// Base of every disposable admin ViewModel: never notifies after dispose.
@@ -31,9 +33,9 @@ abstract class _AdminNotifier extends ChangeNotifier {
 }
 
 /// Requirement 17: any paginated admin list (movies, showtimes, users, reservations…)
-/// with a search box, a filter, "load more" and row actions (delete, cancel, role).
+/// with a search box, filters, "load more" and row actions (delete, cancel, role).
 class AdminListViewModel<T> extends _AdminNotifier {
-  AdminListViewModel(this._fetch, {this.filter});
+  AdminListViewModel(this._fetch, {Map<String, String>? filters}) : filters = {...?filters};
 
   final Future<PagedResult<T>> Function(AdminListQuery query) _fetch;
 
@@ -42,7 +44,7 @@ class AdminListViewModel<T> extends _AdminNotifier {
   List<T> items = const [];
   int total = 0;
   String text = '';
-  String? filter;
+  final Map<String, String> filters;
   bool loadingMore = false;
   int _page = 1;
   bool _hasMore = false;
@@ -56,7 +58,7 @@ class AdminListViewModel<T> extends _AdminNotifier {
     status = ViewStatus.loading;
     notify();
     try {
-      final result = await _fetch(AdminListQuery(text: _clean(text), filter: filter));
+      final result = await _fetch(AdminListQuery(text: _clean(text), filters: Map.of(filters)));
       _apply(result, append: false);
       errorMessage = null;
       status = items.isEmpty ? ViewStatus.empty : ViewStatus.ready;
@@ -73,7 +75,7 @@ class AdminListViewModel<T> extends _AdminNotifier {
     notify();
     try {
       final result = await _fetch(
-        AdminListQuery(page: _page + 1, text: _clean(text), filter: filter),
+        AdminListQuery(page: _page + 1, text: _clean(text), filters: Map.of(filters)),
       );
       _apply(result, append: true);
     } on ApiException catch (e) {
@@ -89,8 +91,14 @@ class AdminListViewModel<T> extends _AdminNotifier {
     await load();
   }
 
-  Future<void> setFilter(String? value) async {
-    filter = value;
+  /// Sets (or with null removes) one filter and reloads from the first page.
+  Future<void> setFilter(String key, String? value) async {
+    if (filters[key] == value) return;
+    if (value == null) {
+      filters.remove(key);
+    } else {
+      filters[key] = value;
+    }
     await load();
   }
 

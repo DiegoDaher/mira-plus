@@ -143,12 +143,13 @@ class AdminSectionCard extends StatelessWidget {
                 ],
               ),
             ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surface,
+          Material(
+            color: theme.colorScheme.surface,
+            shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.xl),
-              border: Border.all(color: theme.colorScheme.outline),
+              side: BorderSide(color: theme.colorScheme.outline),
             ),
+            clipBehavior: Clip.antiAlias,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.xl),
               child: Padding(
