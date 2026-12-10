@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mira_plus/core/theme/app_theme.dart';
 import 'package:mira_plus/features/auth/models/auth_user.dart';
+import 'package:mira_plus/features/auth/screens/login_screen.dart';
+import 'package:mira_plus/features/auth/screens/register_screen.dart';
 import 'package:mira_plus/features/auth/view_models/session_view_model.dart';
 import 'package:mira_plus/features/cinemas/screens/cinema_detail_screen.dart';
 import 'package:mira_plus/features/cinemas/screens/cinemas_screen.dart';
@@ -240,6 +242,30 @@ void main() {
       await tester.pumpWidget(const SizedBox()); // stop the countdown timer
     });
 
+    testWidgets('Login renders on ${entry.key}', (tester) async {
+      final session = SessionViewModel(FakeAuthService());
+      await pump(
+        tester,
+        entry.value,
+        ChangeNotifierProvider.value(value: session, child: const LoginScreen()),
+      );
+      expect(find.text('Inicia sesión'), findsOneWidget);
+      expect(find.textContaining('Recordarme', findRichText: true), findsOneWidget);
+    });
+
+    testWidgets('Registro renders on ${entry.key}', (tester) async {
+      final session = SessionViewModel(FakeAuthService());
+      await pump(
+        tester,
+        entry.value,
+        ChangeNotifierProvider.value(value: session, child: const RegisterScreen()),
+      );
+      await tester.enterText(find.byKey(const ValueKey('register-password')), 'Secreta123!');
+      await tester.pump();
+      expect(find.text('Crea tu cuenta'), findsOneWidget);
+      expect(find.text('FUERTE'), findsOneWidget);
+    });
+
     testWidgets('Perfil renders on ${entry.key}', (tester) async {
       final session = SessionViewModel(FakeAuthService()..stored = null);
       final vm = ProfileViewModel(FakeProfileService(), FakeGenres());
@@ -319,14 +345,17 @@ void main() {
       expect(find.text('Mira+ Centro'), findsOneWidget);
       expect(find.text('Mira+ Paseo'), findsOneWidget);
       expect(find.text('MAÑANA'), findsOneWidget);
-
     });
 
     testWidgets('Selección de asientos renders on ${entry.key}', (tester) async {
       final service = FakeReservationService();
       final vm = SeatSelectionViewModel(service, 1);
       await vm.load();
-      await pump(tester, entry.value, ChangeNotifierProvider.value(value: vm, child: const SeatSelectionScreen()));
+      await pump(
+        tester,
+        entry.value,
+        ChangeNotifierProvider.value(value: vm, child: const SeatSelectionScreen()),
+      );
       expect(find.text('PANTALLA'), findsOneWidget);
       expect(find.text('ELIGE TUS ASIENTOS'), findsOneWidget);
 
@@ -363,7 +392,11 @@ void main() {
       final service = FakeReservationService();
       final vm = MyReservationsViewModel(service);
       await vm.load();
-      await pump(tester, entry.value, ChangeNotifierProvider.value(value: vm, child: const MyReservationsScreen()));
+      await pump(
+        tester,
+        entry.value,
+        ChangeNotifierProvider.value(value: vm, child: const MyReservationsScreen()),
+      );
       expect(find.text('MP-7F3K2'), findsOneWidget);
       expect(find.text('CONFIRMADA'), findsOneWidget);
 

@@ -29,5 +29,7 @@ export const loginValidator = vine.compile(
   vine.object({
     email: vine.string().trim().email().normalizeEmail({ all_lowercase: true }),
     password: vine.string().minLength(1).maxLength(72),
+    /** Recordarme: true (por defecto) = token de 30 días; false = 1 día. */
+    remember: vine.boolean({ strict: true }).optional(),
   })
 )

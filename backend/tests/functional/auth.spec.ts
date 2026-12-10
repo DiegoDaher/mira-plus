@@ -12,6 +12,8 @@ const newAccount = () => ({
   passwordConfirmation: 'Secreta123!',
 })
 
+const daysUntil = (iso: string) => (new Date(iso).getTime() - Date.now()) / 86_400_000
+
 test.group('Auth', (group) => {
   group.teardown(async () => {
     await User.query().where('email', 'like', '%@auth.test').delete()
@@ -86,5 +88,66 @@ test.group('Auth', (group) => {
 
     const after = await client.get('/api/v1/auth/me').bearerToken(token)
     after.assertStatus(401)
+  })
+
+  test('login without remember issues a 30-day token', async ({ client, assert }) => {
+    const response = await client
+      .post('/api/v1/auth/login')
+      .json({ email: 'user@miraplus.test', password: 'User123!' })
+
+    response.assertStatus(200)
+    const days = daysUntil(response.body().data.token.expiresAt)
+    assert.closeTo(days, 30, 0.1)
+  })
+
+  test('login with remember=false issues a 1-day token', async ({ client, assert }) => {
+    const response = await client
+      .post('/api/v1/auth/login')
+      .json({ email: 'user@miraplus.test', password: 'User123!', remember: false })
+
+    response.assertStatus(200)
+    const days = daysUntil(response.body().data.token.expiresAt)
+    assert.closeTo(days, 1, 0.01)
+  })
+
+  test('login rejects a non-boolean remember with 422', async ({ client, assert }) => {
+    const response = await client
+      .post('/api/v1/auth/login')
+      .json({ email: 'user@miraplus.test', password: 'User123!', remember: 'x' })
+
+    response.assertStatus(422)
+    assert.equal(response.body().errors[0].field, 'remember')
+  })
+
+  test('login records the last access and returns the previous one', async ({ client, assert }) => {
+    const account = newAccount()
+    await User.create({
+      fullName: account.fullName,
+      email: account.email,
+      password: account.password,
+    })
+    const credentials = { email: account.email, password: account.password }
+
+    const first = await client.post('/api/v1/auth/login').json(credentials)
+    first.assertStatus(200)
+    assert.isNull(first.body().data.previousLoginAt)
+    const firstAccess = first.body().data.user.lastLoginAt as string
+    assert.isString(firstAccess)
+
+    const second = await client.post('/api/v1/auth/login').json(credentials)
+    second.assertStatus(200)
+    assert.equal(second.body().data.previousLoginAt, firstAccess)
+
+    const me = await client.get('/api/v1/auth/me').bearerToken(second.body().data.token.value)
+    me.assertStatus(200)
+    assert.equal(me.body().data.lastLoginAt, second.body().data.user.lastLoginAt)
+  })
+
+  test('register sets the last access', async ({ client, assert }) => {
+    const response = await client.post('/api/v1/auth/register').json(newAccount())
+
+    response.assertStatus(201)
+    assert.isString(response.body().data.user.lastLoginAt)
+    assert.isNull(response.body().data.previousLoginAt)
   })
 })
