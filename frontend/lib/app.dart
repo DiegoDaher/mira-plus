@@ -8,6 +8,7 @@ import 'core/health/health_service.dart';
 import 'core/health/health_view_model.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/splash_gate.dart';
 import 'features/admin/services/admin_catalog_service.dart';
 import 'features/admin/services/admin_people_service.dart';
 import 'features/admin/services/admin_schedule_service.dart';
@@ -80,6 +81,8 @@ class _MiraPlusAppState extends State<MiraPlusApp> {
         darkTheme: AppTheme.dark,
         themeMode: ThemeMode.dark,
         routerConfig: _router,
+        // Bienvenida animada mientras restore() resuelve la sesión.
+        builder: (context, child) => SplashGate(child: child ?? const SizedBox.shrink()),
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../utils/view_status.dart';
+import 'brand_loader.dart';
 
 /// Renders the loading / empty / error states consistently.
 /// [builder] is only called when [status] is [ViewStatus.ready].
@@ -31,7 +32,7 @@ class AsyncView extends StatelessWidget {
       case ViewStatus.loading:
         return const _Centered(
           key: ValueKey('async-loading'),
-          child: CircularProgressIndicator(strokeWidth: 2.5),
+          child: BrandLoader(size: 56),
         );
       case ViewStatus.empty:
         return _Message(

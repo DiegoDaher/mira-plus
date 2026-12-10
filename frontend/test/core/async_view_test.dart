@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mira_plus/core/theme/app_theme.dart';
 import 'package:mira_plus/core/utils/view_status.dart';
 import 'package:mira_plus/core/widgets/async_view.dart';
+import 'package:mira_plus/core/widgets/brand_loader.dart';
 
 Widget _wrap(Widget child) => MaterialApp(theme: AppTheme.dark, home: Scaffold(body: child));
 
@@ -12,7 +13,7 @@ void main() {
       status: ViewStatus.loading,
       builder: (_) => const Text('contenido'),
     )));
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(BrandLoader), findsOneWidget);
 
     await tester.pumpWidget(_wrap(AsyncView(
       status: ViewStatus.empty,

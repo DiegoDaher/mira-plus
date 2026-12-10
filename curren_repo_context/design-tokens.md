@@ -40,6 +40,19 @@ El estado nunca depende solo del color. La validación en vivo empieza tras el p
 
 Botón principal (`BrandSubmitButton`, 52 px): incompleto = `surfaceContainerHighest` con borde (al tocarlo valida y marca los errores) · listo = gradiente de marca con brillo primario · enviando = spinner · éxito = `tertiary` con ✓ «¡Listo!» durante 400 ms. Tarjeta (`AuthCard`): logo, línea de 3 px con el gradiente que avanza mientras se envía y sacudida de 8 px ante un 401. Medidor de fuerza del registro: 4 segmentos; débil `error` · regular `warning` · buena `tertiary` · fuerte `secondary`, siempre con su texto.
 
+## Loader de marca y bienvenida (`core/widgets/brand_loader.dart`, `splash_gate.dart`)
+Sin colores nuevos. El logo es `assets/brand/mira-plus-logo-sm.png` (360 px, copia ligera del original; el logo no cambia).
+| Pieza | Detalle |
+|---|---|
+| Halo (`BrandLoader`) | anillo base `border` 60 % · estela de 270° con `SweepGradient` transparente → primary 70 % → accent · pasada difusa (blur) para el brillo · «cabeza» `text1` con halo acento · 1 vuelta = **1.4 s** lineal |
+| Logo | 52 % del diámetro, «respira» 0.95 ↔ 1.0 en **1.6 s** `easeInOut`; brillo radial primary 28 % detrás; entra con fundido al decodificarse |
+| Tamaños | **56** en `AsyncView` (todas las cargas de pantalla) · **132** en la bienvenida |
+| Bienvenida (`SplashScreen`) | fondo `background` + radial primary 16 % · halo 132 · wordmark «MIRA +» `headlineMedium` (el «+» en acento) · «PREPARANDO TU FUNCIÓN» en `labelSmall` mono `text2`; entra con fade + desliz de 12 px (800 ms) |
+| Salida | fundido + zoom 1 → 1.08 en **450 ms** `easeOutCubic` cuando `restore()` terminó **y** pasaron 1.4 s; tope de 8 s |
+| Reducir movimiento | halo completo y estático, sin respiración; salida sin animación |
+| Nativo / web | Android/iOS: `flutter_native_splash` (fondo `#0b0b10` + isotipo). Web: splash HTML/CSS en `web/index.html` con la misma composición (`conic-gradient` + máscara), se retira en `flutter-first-frame` |
+| No usar | en botones o acciones en línea (16–20 px): ahí sigue el `CircularProgressIndicator` pequeño |
+
 ## Tipografía (`app_typography.dart`)
 | Estilo | Fuente | Uso |
 |---|---|---|
