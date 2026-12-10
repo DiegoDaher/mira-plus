@@ -8,6 +8,10 @@ import 'core/health/health_service.dart';
 import 'core/health/health_view_model.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/admin/services/admin_catalog_service.dart';
+import 'features/admin/services/admin_people_service.dart';
+import 'features/admin/services/admin_schedule_service.dart';
+import 'features/admin/services/admin_venue_service.dart';
 import 'features/auth/services/auth_service.dart';
 import 'features/auth/view_models/session_view_model.dart';
 import 'features/cinemas/services/cinema_service.dart';
@@ -58,6 +62,11 @@ class _MiraPlusAppState extends State<MiraPlusApp> {
         Provider<CinemaService>(create: (_) => CinemaService(_api)),
         Provider<ShowtimeService>(create: (_) => ShowtimeService(_api)),
         Provider<ReservationService>(create: (_) => ReservationService(_api)),
+        // Requirement 17: admin panel (writes need the admin role).
+        Provider<AdminCatalogService>(create: (_) => AdminCatalogService(_api)),
+        Provider<AdminVenueService>(create: (_) => AdminVenueService(_api)),
+        Provider<AdminScheduleService>(create: (_) => AdminScheduleService(_api)),
+        Provider<AdminPeopleService>(create: (_) => AdminPeopleService(_api)),
         ChangeNotifierProvider<SessionViewModel>.value(value: _session),
         ChangeNotifierProvider<FavoritesViewModel>.value(value: _favorites),
         ChangeNotifierProvider<HealthViewModel>(

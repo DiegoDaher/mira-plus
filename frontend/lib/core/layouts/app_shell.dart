@@ -65,6 +65,10 @@ class AppShell extends StatelessWidget {
   }
 }
 
+/// "Administración" only appears for admins.
+List<AppModule> _modulesFor(BuildContext context) =>
+    visibleModules(isAdmin: context.watch<SessionViewModel>().user?.isAdmin ?? false);
+
 class _Sidebar extends StatelessWidget {
   const _Sidebar({required this.active});
 
@@ -72,6 +76,7 @@ class _Sidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final modules = _modulesFor(context);
     return SizedBox(
       width: 220,
       child: Padding(
@@ -85,11 +90,11 @@ class _Sidebar extends StatelessWidget {
             const SizedBox(height: 12),
             Expanded(
               child: ListView.separated(
-                itemCount: appModules.length,
+                itemCount: modules.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 4),
                 itemBuilder: (context, i) => _NavItem(
-                  module: appModules[i],
-                  selected: appModules[i] == active,
+                  module: modules[i],
+                  selected: modules[i] == active,
                 ),
               ),
             ),
@@ -191,6 +196,7 @@ class _MobileNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final modules = _modulesFor(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 0, 12),
       child: Column(
@@ -203,10 +209,10 @@ class _MobileNav extends StatelessWidget {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.only(right: 16),
-              itemCount: appModules.length,
+              itemCount: modules.length,
               separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, i) {
-                final module = appModules[i];
+                final module = modules[i];
                 final selected = module == active;
                 return ChoiceChip(
                   label: Text(module.label),

@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../features/admin/admin_routes.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/view_models/session_view_model.dart';
@@ -51,12 +52,18 @@ const guestOnlyPaths = ['/login', '/registro'];
 bool _matches(String location, List<String> paths) =>
     paths.any((p) => location == p || location.startsWith('$p/'));
 
+/// Routes only for admins (requirement 17): anyone else is sent to the billboard.
+const adminPaths = ['/admin'];
+
 /// Pure redirect rule, kept apart from GoRouter so it can be unit tested.
-String? sessionRedirect(SessionState state, Uri uri) {
+String? sessionRedirect(SessionState state, Uri uri, {bool isAdmin = false}) {
   final path = uri.path;
   if (state == SessionState.unknown) return null; // wait for restore()
   if (state == SessionState.guest && _matches(path, protectedPaths)) {
     return Uri(path: '/login', queryParameters: {'from': uri.toString()}).toString();
+  }
+  if (state == SessionState.authenticated && !isAdmin && _matches(path, adminPaths)) {
+    return '/cartelera';
   }
   if (state == SessionState.authenticated && _matches(path, guestOnlyPaths)) {
     return uri.queryParameters['from'] ?? '/perfil';
@@ -65,13 +72,18 @@ String? sessionRedirect(SessionState state, Uri uri) {
 }
 
 GoRouter createRouter(SessionViewModel session) {
-  final custom = {'/cartelera', '/estrenos', '/eventos', '/cines', '/reservas', '/favoritos', '/resenas', '/perfil'};
+  final custom = {
+    '/cartelera', '/estrenos', '/eventos', '/cines', '/reservas', '/favoritos', '/resenas', '/perfil',
+    '/admin',
+  };
   return GoRouter(
     initialLocation: '/cartelera',
     refreshListenable: session,
-    redirect: (context, state) => sessionRedirect(session.state, state.uri),
+    redirect: (context, state) =>
+        sessionRedirect(session.state, state.uri, isAdmin: session.user?.isAdmin ?? false),
     routes: [
       GoRoute(path: '/', redirect: (_, _) => '/cartelera'),
+      adminShellRoute(),
       ShellRoute(
         builder: (context, state, child) => AppShell(location: state.uri.path, child: child),
         routes: [

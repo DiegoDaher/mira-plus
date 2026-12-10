@@ -89,7 +89,7 @@ const appModules = <AppModule>[
     label: 'Administración',
     path: '/admin',
     icon: Icons.admin_panel_settings_outlined,
-    description: 'Gestión de películas, funciones y eventos (solo admin).',
+    description: 'Catálogo, cines y salas, funciones, eventos, usuarios, reservas y reseñas.',
     week: 5,
   ),
   AppModule(
@@ -100,3 +100,7 @@ const appModules = <AppModule>[
     week: 5,
   ),
 ];
+
+/// The modules a user sees: "Administración" only for admins (requirement 17).
+List<AppModule> visibleModules({required bool isAdmin}) =>
+    appModules.where((m) => isAdmin || m.path != '/admin').toList();
