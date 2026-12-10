@@ -43,8 +43,71 @@
 
   <title>Mira+</title>
   <link rel="manifest" href="manifest.json">
+  <!-- Bienvenida mientras carga Flutter: misma composición que SplashScreen (Dart). -->
+  <style>
+    html, body { margin: 0; height: 100%; background: #0B0B10; }
+    #mira-splash {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(circle at center, rgba(124, 58, 237, 0.16), rgba(11, 11, 16, 0) 60%), #0B0B10;
+      transition: opacity 300ms ease-out;
+    }
+    #mira-splash.out { opacity: 0; pointer-events: none; }
+    .ms-loader { position: relative; width: 132px; height: 132px; display: grid; place-items: center; }
+    .ms-glow {
+      position: absolute; width: 92px; height: 92px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.28), rgba(124, 58, 237, 0) 70%);
+    }
+    .ms-track {
+      position: absolute; width: 113px; height: 113px; border-radius: 50%;
+      border: 2px solid rgba(42, 42, 60, 0.6); box-sizing: border-box;
+    }
+    .ms-halo { position: absolute; width: 119px; height: 119px; animation: ms-spin 1.4s linear infinite; }
+    .ms-arc {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(from 90deg, rgba(124, 58, 237, 0) 0deg, rgba(124, 58, 237, 0.7) 162deg, #67C7FF 270deg, transparent 270deg);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 6px));
+              mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 6px));
+    }
+    .ms-arc.blur { filter: blur(6px); transform: scale(1.04); opacity: 0.9; }
+    .ms-head {
+      position: absolute; top: 0; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%;
+      background: #F8FAFC; box-shadow: 0 0 10px 4px rgba(103, 199, 255, 0.6);
+    }
+    .ms-logo { position: relative; width: 69px; animation: ms-breathe 1.6s ease-in-out infinite alternate; }
+    .ms-space { height: 92px; }
+    @keyframes ms-spin { to { transform: rotate(360deg); } }
+    @keyframes ms-breathe { from { transform: scale(0.95); } to { transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) {
+      .ms-halo, .ms-logo { animation: none; }
+      .ms-arc { background: conic-gradient(#7C3AED, #67C7FF, #7C3AED); }
+      .ms-head { display: none; }
+    }
+  </style>
 </head>
 <body>
+  <div id="mira-splash" role="progressbar" aria-label="Cargando Mira+">
+    <div class="ms-loader">
+      <div class="ms-glow"></div>
+      <div class="ms-track"></div>
+      <div class="ms-halo">
+        <div class="ms-arc blur"></div>
+        <div class="ms-arc"></div>
+        <div class="ms-head"></div>
+      </div>
+      <img class="ms-logo" src="splash/logo.png" alt="">
+    </div>
+    <!-- Reserva el alto del wordmark de la splash Flutter para que el loader no salte. -->
+    <div class="ms-space"></div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('mira-splash');
+      if (!el) return;
+      el.classList.add('out');
+      setTimeout(function () { el.remove(); }, 320);
+    });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
