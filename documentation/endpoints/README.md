@@ -38,6 +38,30 @@
 | ✅ | POST | `/reservations` | 🔒 | `showtimeId` que exista y `seatIds` de 1 a 8 ids distintos (422) · transacción con `FOR UPDATE` sobre la función · 422 si la función ya empezó o un asiento es de otra sala · 409 si un asiento ya está ocupado (`errors[]` trae cada asiento: `{ field: 'seatIds', rule: 'taken', message: 'E8', meta: { seatId } }`) · 201 `{ data }` con `code`, `status`, `total`, `seats` y la función completa |
 | ✅ | GET | `/reservations/me` | 🔒 | `scope=upcoming` (por defecto: confirmadas que no han empezado, la más próxima primero) o `past` (ya pasaron o canceladas) · 422 con otro valor |
 | ✅ | GET | `/reservations/:id` | 🔒 | el dueño o un admin (403 para los demás) · 404 si no existe |
+| ✅ | POST | `/movies` | 🛡️ | `title`, `synopsis` (≥ 10), `year` 1900–2100, `durationMin` 30–400, `classification`, `rating` 0–10, `posterUrl`/`backdropUrl`/`trailerUrl` (http/https), `releaseDate`, `isUpcoming`, `genreIds` (existen, ≤ 8). Slug automático y único · 201 · 422 por campo |
+| ✅ | PATCH | `/movies/:id` | 🛡️ | campos opcionales; `genreIds` reemplaza los géneros; el slug se conserva |
+| ✅ | DELETE | `/movies/:id` | 🛡️ | 204 · 409 si tiene reservas confirmadas en funciones próximas; si no, borra en cascada |
+| ✅ | POST | `/genres` | 🛡️ | `name` · 201 · 409 si el nombre ya existe |
+| ✅ | PATCH | `/genres/:id` | 🛡️ | `name` · 409 si choca con otro |
+| ✅ | DELETE | `/genres/:id` | 🛡️ | 204 · 409 si alguna película lo usa |
+| ✅ | POST | `/cinemas` | 🛡️ | `name` (3–120), `address` (5–255), `city` (2–80) · slug automático · 201 |
+| ✅ | PATCH | `/cinemas/:id` | 🛡️ | campos opcionales |
+| ✅ | DELETE | `/cinemas/:id` | 🛡️ | 204 · 409 con reservas próximas en alguna sala; si no, borra salas, asientos y funciones |
+| ✅ | POST | `/cinemas/:id/rooms` | 🛡️ | `name`, `format` (2D/3D/IMAX), `rows` 1–26, `seatsPerRow` 1–30, `vipRows` (`["E"]`), `accessibleSeats` (`["A1"]`): genera los asientos · 201 · 422 si una fila o asiento queda fuera del mapa · 409 si el nombre ya existe en el cine |
+| ✅ | PATCH | `/rooms/:id` | 🛡️ | `name`, `format` |
+| ✅ | PUT | `/rooms/:id/seats` | 🛡️ | mismo mapa que al crear; reemplaza los asientos · 409 si la sala tiene funciones próximas |
+| ✅ | DELETE | `/rooms/:id` | 🛡️ | 204 · 409 con reservas próximas |
+| ✅ | POST | `/showtimes` | 🛡️ | `movieId`, `roomId`, `startsAt` (ISO 8601, futuro), `price` 0–9999, `language` sub/dub · 201 · 422 `overlap` si choca con otra función de la sala (duración + 15 min de limpieza) |
+| ✅ | PATCH | `/showtimes/:id` | 🛡️ | campos opcionales · 409 si tiene reservas y cambia película, sala u hora (el precio y el idioma sí se pueden cambiar) |
+| ✅ | DELETE | `/showtimes/:id` | 🛡️ | 204 · 409 si tiene reservas confirmadas y aún no empieza |
+| ✅ | GET | `/admin/stats` | 🛡️ | `totals`, `today` (funciones, reservas, ingresos), `occupancy` (7 días), `salesByDay` (7 días, día local) y `topMovies` (30 días) |
+| ✅ | GET | `/admin/showtimes` | 🛡️ | `movieId`, `cinemaId`, `date`, `includePast`, `page`, `perPage` (≤ 100) · `{ meta, data }` con `reservationsCount` |
+| ✅ | GET | `/admin/rooms/:id` | 🛡️ | la sala con su mapa (`rows`, `seatsPerRow`, `vipRows`, `accessibleSeats`) y `upcomingShowtimes` |
+| ✅ | GET | `/admin/users` | 🛡️ | `q` (nombre o email), `role`, `page`, `perPage` · con `reservationsCount` y `reviewsCount` |
+| ✅ | PATCH | `/admin/users/:id/role` | 🛡️ | `role` user/admin · 422 si es tu propia cuenta |
+| ✅ | GET | `/admin/reservations` | 🛡️ | `q` (código o email), `status`, `cinemaId`, `date`, `page`, `perPage` · con usuario y función |
+| ✅ | PATCH | `/admin/reservations/:id/cancel` | 🛡️ | cancela la reserva de cualquier usuario (libera los asientos) · 409 si ya estaba cancelada |
+| ✅ | GET | `/admin/reviews` | 🛡️ | `q` (texto), `movieId`, `rating` 1–5, `page`, `perPage` · incluye el email del autor (se borra con `DELETE /reviews/:id`) |
 | ✅ | PATCH | `/reservations/:id/cancel` | 🔒 | solo el dueño (403) y antes de la función (422) · libera los asientos y deja `status: cancelled` (los `seats` se conservan para el historial) · 409 si ya estaba cancelada |
 
 ## Formato de error
@@ -46,4 +70,4 @@
 { "message": "Los datos enviados no son válidos", "errors": [{ "field": "year", "rule": "number", "message": "The year field must be a number" }] }
 ```
 
-Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [login: Recordarme y último acceso](../evidence/week2-login-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt) · [búsqueda](../evidence/week2-search-http-checks.txt) · [favoritos](../evidence/week2-favorites-http-checks.txt) · [reseñas](../evidence/week2-reviews-http-checks.txt) · [cines y salas](../evidence/week2-cinemas-http-checks.txt) · [horarios](../evidence/week2-showtimes-http-checks.txt) · [reservas](../evidence/week2-reservations-http-checks.txt)
+Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [login: Recordarme y último acceso](../evidence/week2-login-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt) · [búsqueda](../evidence/week2-search-http-checks.txt) · [favoritos](../evidence/week2-favorites-http-checks.txt) · [reseñas](../evidence/week2-reviews-http-checks.txt) · [cines y salas](../evidence/week2-cinemas-http-checks.txt) · [horarios](../evidence/week2-showtimes-http-checks.txt) · [reservas](../evidence/week2-reservations-http-checks.txt) · [panel de administración](../evidence/week5-admin-http-checks.txt)

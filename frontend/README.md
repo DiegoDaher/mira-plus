@@ -36,7 +36,9 @@ lib/
    └─ widgets/       piezas visuales del feature
 ```
 
-Features: `auth`, `movies`, `events`, `cinemas`, `showtimes`, `reservations`, `favorites`, `reviews`, `profile`, `admin` y `plus`. Implementados: **auth**, **movies** (cartelera, búsqueda, estrenos y detalle), **events**, **favorites**, **reviews** y **profile**; los demás módulos (reservas, avisos, admin y PLUS) muestran `ComingSoonScreen`.
+Features: `auth`, `movies`, `events`, `cinemas`, `showtimes`, `reservations`, `favorites`, `reviews`, `profile`, `admin` y `plus`. Implementados: **auth**, **movies** (cartelera, búsqueda, estrenos y detalle), **events**, **cinemas**, **showtimes**, **reservations**, **favorites**, **reviews**, **profile** y **admin**; avisos y PLUS muestran `ComingSoonScreen`.
+
+**Admin** (`/admin/*`, solo rol admin): `admin_routes.dart` arma un `ShellRoute` propio con `AdminShell` (sidebar de 240 px agrupado y contenido de 960 px, como una página de configuración de cuenta). Secciones: Resumen, Películas, Géneros, Eventos, Cines (con salas y editor del mapa), Funciones, Reservas, Usuarios y Reseñas. Las listas usan `AdminListViewModel<T>` y los formularios `AdminEditorViewModel<T>` + `AdminEditorState` (una subpágina por registro, 422 por campo, 409 en un `SnackBar`).
 
 Flujo: **Screen → ViewModel → Service → ApiClient → HTTP → API**
 

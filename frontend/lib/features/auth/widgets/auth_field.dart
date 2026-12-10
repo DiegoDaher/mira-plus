@@ -32,6 +32,8 @@ class AuthField extends StatefulWidget {
     this.autofillHints,
     this.onSubmitted,
     this.extraValidationListenable,
+    this.maxLines = 1,
+    this.inputFormatters,
   });
 
   final TextEditingController controller;
@@ -56,6 +58,10 @@ class AuthField extends StatefulWidget {
 
   /// Otro valor del que depende la validación (p. ej. la contraseña para su confirmación).
   final Listenable? extraValidationListenable;
+
+  /// Más de una línea (p. ej. la sinopsis en el panel de administración).
+  final int maxLines;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   State<AuthField> createState() => _AuthFieldState();
@@ -199,7 +205,7 @@ class _AuthFieldState extends State<AuthField> {
                 left: 0,
                 right: 0,
                 top: 0,
-                height: 48,
+                height: widget.maxLines == 1 ? 48 : 24.0 * widget.maxLines + 24,
                 child: AnimatedContainer(
                   duration: duration,
                   curve: AppMotion.curve,
@@ -218,6 +224,8 @@ class _AuthFieldState extends State<AuthField> {
                 textCapitalization: widget.textCapitalization,
                 autofillHints: widget.autofillHints,
                 onFieldSubmitted: widget.onSubmitted,
+                maxLines: widget.maxLines,
+                inputFormatters: widget.inputFormatters,
                 autovalidateMode: _touched ? AutovalidateMode.always : AutovalidateMode.disabled,
                 validator: _validate,
                 decoration: InputDecoration(

@@ -22,6 +22,17 @@ export default class ReviewQuery {
     return query.orderBy('created_at', 'desc').orderBy('id', 'desc')
   }
 
+  /** Requirement 17 (admin): moderation list, with the author's email. */
+  static admin(filters: ReviewFilters & { q?: string; rating?: number }) {
+    const query = Review.query()
+      .preload('user', (u) => u.select('id', 'full_name', 'avatar_url', 'email'))
+      .preload('movie', (m) => m.select('id', 'title', 'slug', 'poster_url'))
+    if (filters.movieId) query.where('movie_id', filters.movieId)
+    if (filters.rating) query.where('rating', filters.rating)
+    if (filters.q) query.whereILike('comment', `%${filters.q}%`)
+    return query.orderBy('created_at', 'desc').orderBy('id', 'desc')
+  }
+
   static byId(id: number) {
     return this.withRelations().where('id', id)
   }
