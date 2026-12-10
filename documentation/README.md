@@ -12,7 +12,7 @@
 | 4 | Casos de uso | `diagrams/use-cases.md` | ⬜ |
 | 5 | Prototipos (Figma) | _enlace pendiente_ | ⬜ |
 | 6 | Migraciones | [../backend/database/migrations/](../backend/database/migrations/) | 🟡 users (+avatar_url), tokens, genres, movies (+trailer_url), movie_genres, user_preferences, user_favorite_genres, cinemas, events, event_movies |
-| 7 | Endpoints documentados + evidencias HTTP | [endpoints/](endpoints/README.md), [evidence/](evidence/) | 🟡 movies, estrenos, genres, auth, perfil, eventos, cines |
+| 7 | Endpoints documentados + evidencias HTTP | [endpoints/](endpoints/README.md), [evidence/](evidence/) | 🟡 movies, estrenos, genres, auth, perfil, eventos, cines, panel de administración |
 | 8 | Capturas de validadores y middleware | [evidence/](evidence/) | 🟡 validación 422, middleware `auth` 401, middleware `role` 403 |
 | 9 | Demo del PLUS | _PLUS por asignar_ | ⬜ |
 | 10 | Pruebas funcionales | [../backend/tests/functional/](../backend/tests/functional/), [../frontend/test/](../frontend/test/) | 🟡 |

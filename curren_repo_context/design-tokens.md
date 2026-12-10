@@ -70,3 +70,17 @@ Sección "MOVIES LAB / EXPLORA EL PROYECTO" de la guía del curso:
 - Escritorio: sidebar de 220 px y área principal.
 - Celular (< 900 px): chips horizontales.
 - Grilla de posters con `maxCrossAxisExtent` de 250 y relación 0.52.
+
+## Panel admin (`features/admin/widgets/`)
+Estructura de una página de configuración de cuenta, con los tokens de Mira+ (sin colores nuevos).
+| Pieza | Medidas y tokens |
+|---|---|
+| Sidebar (≥ 900 px) | 240 px, `BrandLogo` + `MonoLabel('ADMINISTRACIÓN')`, «← Volver a Mira+» en acento; grupos CONTENIDO · OPERACIÓN · COMUNIDAD en mono; ítem activo con relleno `primary`, radio md y `BrandTheme.glow`; hover `surfaceHigh` |
+| Celular (< 900 px) | barra superior con ← y la lista de secciones como pantalla raíz |
+| Contenido | centrado, máx. 960 px; encabezado = etiqueta mono + título Sora + descripción + acción principal (`FilledButton` «Nueva …») |
+| Tarjeta (`AdminSectionCard`, `AdminFormCard`) | `Material` `surface`, radio xl, borde `border`; filas separadas por divisores |
+| Fila (`AdminRowTile`) | icono o póster · título · subtítulo `text2` · insignias (`AdminBadge`, mono) · `›`; hover `AppMotion.fast` |
+| Resumen | `StatTile` con icono en contenedor tintado; barras de ventas de 7 días en `primary` (hoy con el gradiente de marca) |
+| Editor de sala | celdas como `SeatButton`: tocar la letra de una fila alterna VIP, tocar un asiento alterna accesible; candado ámbar (`warning`) si hay funciones próximas |
+| Transición | `AnimatedSwitcher` fade + desliz de 8 px, `AppMotion.base`, `easeOutCubic`; respeta reducir movimiento |
+| Errores | 422 → borde `error` en el campo + sacudida de la tarjeta; 409 → `SnackBar` con el motivo del servidor |

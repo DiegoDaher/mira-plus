@@ -1,0 +1,130 @@
+# Panel administrativo (req. 17), rama feature/admin. Escrituras con middleware auth + role admin (401 sin token, 403 con rol user); 422 por campo; 409 al borrar o mover lo que tiene reservas confirmadas en funciones próximas.
+# Generado 2026-12-10T03:09:13.809Z contra la API local. Los tokens se omiten (oat_******). La cuenta de evidencia se elimina al final.
+
+$ GET /api/v1/admin/stats (sin token)
+{"message":"No autenticado","errors":[]}
+HTTP 401
+
+$ GET /api/v1/admin/stats (con rol user)
+{"message":"No tienes permisos para realizar esta acción","errors":[]}
+HTTP 403
+
+$ GET /api/v1/admin/stats (admin: resumen del panel)
+{"data":{"generatedAt":"2026-12-09T21:09:08.996-06:00","totals":{"movies":12,"upcomingMovies":5,"cinemas":3,"rooms":7,"users":3,"admins":1,"upcomingShowtimes":144},"today":{"showtimes":28,"reservations":0,"revenue":0},"occupancy":{"seatsOffered":12848,"seatsTaken":0,"rate":0},"salesByDay":[{"date":"2026-12-03","reservations":0,"revenue":0},{"date":"2026-12-04","reservations":0,"revenue":0},{"date":"2026-12-05","reservations":0,"revenue":0},{"date":"2026-12-06","reservations":0,"revenue":0},{"date":"2026-12-07","reservations":0,"revenue":0},{"date":"2026-12-08","reservations":3,"revenue":600},{"date":"2026-12-09","reservations":0,"revenue":0}],"topMovies":[{"id":2,"title":"Coco","posterUrl":"https://image.tmdb.org/t/p/w500/gGEsBPAijhVUFoiNpgZXqRVWJt2.jpg","seats":8}]}}
+HTTP 200
+
+$ POST /api/v1/movies (admin crea película con géneros)
+{"data":{"id":22,"title":"Evidencia Panel Película","slug":"evidencia-panel-pelicula","synopsis":"Película creada para la evidencia del panel administrativo.","year":2026,"durationMin":120,"classification":"B","rating":7.5,"posterUrl":"https://image.tmdb.org/t/p/w500/gGEsBPAijhVUFoiNpgZXqRVWJt2.jpg","backdropUrl":null,"trailerUrl":null,"releaseDate":null,"isUpcoming":false,"genres":[{"id":1,"name":"Acción","slug":"accion"}],"reviewsCount":0,"reviewsAvg":null}}
+HTTP 201
+
+$ POST /api/v1/movies (datos inválidos → 422 por campo)
+{"message":"Los datos enviados no son válidos","errors":[{"message":"The title field must be defined","rule":"required","field":"title"},{"message":"The synopsis field must have at least 10 characters","rule":"minLength","field":"synopsis","meta":{"min":10}},{"message":"The year field must be between 1900 and 2100","rule":"range","field":"year","meta":{"min":1900,"max":2100}},{"message":"The durationMin field must be between 30 and 400","rule":"range","field":"durationMin","meta":{"min":30,"max":400}},{"message":"The posterUrl field must be a valid URL","rule":"url","field":"posterUrl"}]}
+HTTP 422
+
+$ PATCH /api/v1/movies/22 (admin edita título (el slug se conserva))
+{"data":{"id":22,"title":"Evidencia Panel Película (editada)","slug":"evidencia-panel-pelicula","synopsis":"Película creada para la evidencia del panel administrativo.","year":2026,"durationMin":120,"classification":"B","rating":7.5,"posterUrl":"https://image.tmdb.org/t/p/w500/gGEsBPAijhVUFoiNpgZXqRVWJt2.jpg","backdropUrl":null,"trailerUrl":null,"releaseDate":null,"isUpcoming":false,"genres":[{"id":1,"name":"Acción","slug":"accion"}],"reviewsCount":0,"reviewsAvg":null}}
+HTTP 200
+
+$ POST /api/v1/genres (admin crea género)
+{"data":{"id":11,"name":"Evidencia género","slug":"evidencia-genero","moviesCount":0}}
+HTTP 201
+
+$ POST /api/v1/genres (nombre repetido → 409)
+{"message":"Ya existe el género «Evidencia género»","errors":[]}
+HTTP 409
+
+$ DELETE /api/v1/genres/1 (género en uso → 409)
+{"message":"No se puede eliminar «Acción»: 4 películas lo usan","errors":[{"rule":"in_use","message":"4","meta":{"movies":4}}]}
+HTTP 409
+
+$ DELETE /api/v1/genres/11 (género sin películas)
+(sin cuerpo)
+HTTP 204
+
+$ POST /api/v1/cinemas (admin crea cine)
+{"data":{"id":16,"name":"Evidencia Cine Panel","slug":"evidencia-cine-panel","address":"Av. de las Pruebas 123","city":"Durango","rooms":[],"roomsCount":0}}
+HTTP 201
+
+$ POST /api/v1/cinemas/16/rooms (sala con mapa generado (5×8, fila E VIP, A1 y A8 accesibles))
+{"data":{"id":21,"name":"Sala 1","format":"IMAX","cinema":{"id":16,"name":"Evidencia Cine Panel","slug":"evidencia-cine-panel","address":"Av. de las Pruebas 123","city":"Durango"},"seats":"[40 asientos]","upcomingShowtimes":0,"layout":{"rows":5,"seatsPerRow":8,"vipRows":["E"],"accessibleSeats":["A1","A8"]}}}
+HTTP 201
+
+$ POST /api/v1/cinemas/16/rooms (fila VIP fuera del mapa → 422)
+{"message":"Los datos enviados no son válidos","errors":[{"field":"vipRows","rule":"in_layout","message":"Las filas H no existen en la sala"}]}
+HTTP 422
+
+$ POST /api/v1/showtimes (admin programa función)
+{"data":{"id":226,"movieId":22,"roomId":21,"startsAt":"2026-12-13T18:00:00.000+00:00","price":85,"language":"sub","movie":{"id":22,"title":"Evidencia Panel Película (editada)","slug":"evidencia-panel-pelicula","posterUrl":"https://image.tmdb.org/t/p/w500/gGEsBPAijhVUFoiNpgZXqRVWJt2.jpg","classification":"B","durationMin":120},"room":{"id":21,"name":"Sala 1","format":"IMAX","cinema":{"id":16,"name":"Evidencia Cine Panel","slug":"evidencia-cine-panel","address":"Av. de las Pruebas 123","city":"Durango"}},"endsAt":"2026-12-13T20:00:00.000+00:00","seatsTotal":40,"seatsAvailable":40}}
+HTTP 201
+
+$ POST /api/v1/showtimes (choca con otra función de la sala → 422)
+{"message":"Los datos enviados no son válidos","errors":[{"field":"startsAt","rule":"overlap","message":"La sala ya tiene «Evidencia Panel Película (editada)» a las 13/12 12:00; deja 15 min de limpieza entre funciones"}]}
+HTTP 422
+
+$ GET /api/v1/admin/showtimes?cinemaId=16 (funciones del cine con reservas confirmadas)
+{"meta":{"total":1,"perPage":50,"currentPage":1,"lastPage":1,"firstPage":1,"firstPageUrl":"/?page=1","lastPageUrl":"/?page=1","nextPageUrl":null,"previousPageUrl":null},"data":[{"id":226,"movieId":22,"roomId":21,"startsAt":"2026-12-13T18:00:00.000+00:00","price":85,"language":"sub","movie":{"id":22,"title":"Evidencia Panel Película (editada)","slug":"evidencia-panel-pelicula","posterUrl":"https://image.tmdb.org/t/p/w500/gGEsBPAijhVUFoiNpgZXqRVWJt2.jpg","classification":"B","durationMin":120},"room":{"id":21,"name":"Sala 1","format":"IMAX","cinema":{"id":16,"name":"Evidencia Cine Panel","slug":"evidencia-cine-panel","address":"Av. de las Pruebas 123","city":"Durango"}},"endsAt":"2026-12-13T20:00:00.000+00:00","seatsTotal":40,"seatsAvailable":40,"reservationsCount":0}]}
+HTTP 200
+
+$ POST /api/v1/reservations (un usuario reserva A2)
+{"data":{"id":70,"code":"MP-UDNRP","status":"confirmed","seats":["A2"]}}
+HTTP 201
+
+$ DELETE /api/v1/movies/22 (película con reservas próximas → 409)
+{"message":"No se puede eliminar «Evidencia Panel Película (editada)»: tiene 1 reserva confirmada en funciones próximas","errors":[{"rule":"active_reservations","message":"1","meta":{"reservations":1}}]}
+HTTP 409
+
+$ DELETE /api/v1/cinemas/16 (cine con reservas próximas → 409)
+{"message":"No se puede eliminar «Evidencia Cine Panel»: tiene 1 reserva confirmada en funciones próximas","errors":[{"rule":"active_reservations","message":"1","meta":{"reservations":1}}]}
+HTTP 409
+
+$ PUT /api/v1/rooms/21/seats (cambiar mapa con funciones próximas → 409)
+{"message":"No se puede cambiar el mapa de «Sala 1»: tiene 1 función próxima","errors":[{"rule":"upcoming_showtimes","message":"1","meta":{"showtimes":1}}]}
+HTTP 409
+
+$ PATCH /api/v1/showtimes/226 (mover función con reservas → 409)
+{"message":"Esta función ya tiene reservas confirmadas: solo puedes cambiar el precio o el idioma","errors":[{"rule":"active_reservations","message":"1","meta":{"reservations":1}}]}
+HTTP 409
+
+$ PATCH /api/v1/showtimes/226 (cambiar solo el precio sí se permite)
+{"data":{"id":226,"price":90}}
+HTTP 200
+
+$ GET /api/v1/admin/reservations?q=MP-UDNRP (buscar reserva por código)
+{"meta":{"total":1,"perPage":30,"currentPage":1,"lastPage":1,"firstPage":1,"firstPageUrl":"/?page=1","lastPageUrl":"/?page=1","nextPageUrl":null,"previousPageUrl":null},"data":[{"id":70,"code":"MP-UDNRP","status":"confirmed","user":{"id":418,"fullName":"Evidencia Panel","email":"evidencia-1796872148538@miraplus.test"},"movie":"Evidencia Panel Película (editada)"}]}
+HTTP 200
+
+$ PATCH /api/v1/reservations/70/cancel (ruta de usuario: el admin no es dueño → 403)
+{"message":"Solo puedes cancelar tus propias reservas","errors":[]}
+HTTP 403
+
+$ PATCH /api/v1/admin/reservations/70/cancel (admin cancela la reserva)
+{"data":{"id":70,"code":"MP-UDNRP","status":"cancelled"}}
+HTTP 200
+
+$ DELETE /api/v1/cinemas/16 (sin reservas activas el cine se borra en cascada)
+(sin cuerpo)
+HTTP 204
+
+$ DELETE /api/v1/movies/22 (película sin reservas activas)
+(sin cuerpo)
+HTTP 204
+
+$ GET /api/v1/admin/users?q=evidencia-1796872148538@miraplus.test (buscar usuario)
+{"meta":{"total":1,"perPage":30,"currentPage":1,"lastPage":1,"firstPage":1,"firstPageUrl":"/?page=1","lastPageUrl":"/?page=1","nextPageUrl":null,"previousPageUrl":null},"data":[{"id":418,"fullName":"Evidencia Panel","avatarUrl":null,"email":"evidencia-1796872148538@miraplus.test","role":"user","lastLoginAt":"2026-12-10T03:09:08.000+00:00","createdAt":"2026-12-10T03:09:08.000+00:00","updatedAt":"2026-12-10T03:09:08.000+00:00","reservationsCount":0,"reviewsCount":0}]}
+HTTP 200
+
+$ PATCH /api/v1/admin/users/418/role (promover a admin)
+{"data":{"id":418,"email":"evidencia-1796872148538@miraplus.test","role":"admin"}}
+HTTP 200
+
+$ PATCH /api/v1/admin/users/1/role (cambiar el rol propio → 422)
+{"message":"Los datos enviados no son válidos","errors":[{"field":"role","rule":"not_self","message":"No puedes cambiar tu propio rol"}]}
+HTTP 422
+
+$ PATCH /api/v1/admin/users/418/role (regresar a user)
+{"data":{"id":418,"role":"user"}}
+HTTP 200
+
+$ GET /api/v1/admin/reviews?perPage=2 (moderación de reseñas (con email del autor))
+{"meta":{"total":6},"data":[{"id":6,"rating":5,"comment":"La animación más creativa de la década.","user":{"id":1,"fullName":"Admin Mira+","avatarUrl":null,"email":"admin@miraplus.test"},"movie":"Spider-Man: Into the Spider-Verse"},{"id":5,"rating":5,"comment":"Cada reestreno la disfruto más. La escena del muelle sigue doliendo.","user":{"id":1,"fullName":"Admin Mira+","avatarUrl":null,"email":"admin@miraplus.test"},"movie":"Interstellar"}]}
+HTTP 200
