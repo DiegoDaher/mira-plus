@@ -25,13 +25,18 @@ final genres = [
 ];
 
 AdminRoom roomJson({int upcoming = 0}) => AdminRoom.fromJson({
-      'id': 11,
-      'name': 'Sala 1',
-      'format': 'IMAX',
-      'cinema': cinemaJson(),
-      'upcomingShowtimes': upcoming,
-      'layout': {'rows': 5, 'seatsPerRow': 8, 'vipRows': ['E'], 'accessibleSeats': ['A1']},
-    });
+  'id': 11,
+  'name': 'Sala 1',
+  'format': 'IMAX',
+  'cinema': cinemaJson(),
+  'upcomingShowtimes': upcoming,
+  'layout': {
+    'rows': 5,
+    'seatsPerRow': 8,
+    'vipRows': ['E'],
+    'accessibleSeats': ['A1'],
+  },
+});
 
 class FakeAdminCatalogService extends Fake implements AdminCatalogService {
   Map<String, dynamic>? lastBody;
@@ -77,7 +82,10 @@ Future<void> pumpPage(WidgetTester tester, Size size, Widget child) async {
         Provider<AdminVenueService>.value(value: FakeAdminVenueService()),
         Provider<AdminScheduleService>.value(value: FakeAdminScheduleService()),
       ],
-      child: MaterialApp(theme: AppTheme.dark, home: Scaffold(body: child)),
+      child: MaterialApp(
+        theme: AppTheme.dark,
+        home: Scaffold(body: child),
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -110,8 +118,9 @@ void main() {
       expect(find.text('Eliminar'), findsOneWidget);
     });
 
-    testWidgets('room editor previews the layout and locks it with showtimes at $w px',
-        (tester) async {
+    testWidgets('room editor previews the layout and locks it with showtimes at $w px', (
+      tester,
+    ) async {
       final room = roomJson(upcoming: 3);
       await pumpPage(
         tester,
@@ -130,14 +139,18 @@ void main() {
     testWidgets('showtimes list renders with reservations badge at $w px', (tester) async {
       final list = AdminListViewModel<AdminShowtime>(
         (q) async => PagedResult(
-          items: [AdminShowtime.fromJson({...showtimeJson(), 'reservationsCount': 2})],
+          items: [
+            AdminShowtime.fromJson({...showtimeJson(), 'reservationsCount': 2}),
+          ],
           total: 1,
           currentPage: 1,
           lastPage: 1,
         ),
       );
       await list.load();
-      final cinemas = AdminEditorViewModel<List<Cinema>>(() async => [Cinema.fromJson(cinemaJson())]);
+      final cinemas = AdminEditorViewModel<List<Cinema>>(
+        () async => [Cinema.fromJson(cinemaJson())],
+      );
       await cinemas.load();
       await pumpPage(
         tester,
@@ -165,9 +178,8 @@ void main() {
       tester,
       const Size(1280, 1600),
       ChangeNotifierProvider(
-        create: (_) => AdminEditorViewModel<MovieEditorData>(
-          () async => (Movie.fromJson(movieJson), genres),
-        ),
+        create: (_) =>
+            AdminEditorViewModel<MovieEditorData>(() async => (Movie.fromJson(movieJson), genres)),
         child: const AdminMovieFormScreen(movieId: 1),
       ),
     );
@@ -179,8 +191,10 @@ void main() {
   });
 
   testWidgets('deleting a genre in use shows the 409 reason', (tester) async {
-    catalog.failWith = const ApiException('No se puede eliminar «Drama»: 3 películas lo usan',
-        statusCode: 409);
+    catalog.failWith = const ApiException(
+      'No se puede eliminar «Drama»: 3 películas lo usan',
+      statusCode: 409,
+    );
     final list = AdminListViewModel<AdminGenre>(
       (q) async => PagedResult(items: genres, total: 2, currentPage: 1, lastPage: 1),
     );

@@ -5,10 +5,12 @@ import 'package:provider/provider.dart';
 import '../../core/api/paged_result.dart';
 import '../events/models/cinema_event.dart';
 import '../movies/models/movie.dart';
+import '../reservations/models/reservation.dart';
 import 'models/admin_models.dart';
 import 'screens/admin_cinemas_screens.dart';
 import 'screens/admin_movies_screens.dart';
 import 'screens/admin_overview_screen.dart';
+import 'screens/admin_people_screens.dart';
 import 'screens/admin_schedule_screens.dart';
 import 'services/admin_catalog_service.dart';
 import 'services/admin_people_service.dart';
@@ -118,6 +120,56 @@ ShellRoute adminShellRoute() => ShellRoute(
     ),
     _page('/admin/funciones/nueva', (s) => _showtimeEditor(null)),
     _page('/admin/funciones/:id', (s) => _showtimeEditor(_id(s, 'id'))),
+    _page(
+      '/admin/reservas',
+      (s) => ChangeNotifierProvider(
+        create: (ctx) {
+          final service = ctx.read<AdminPeopleService>();
+          return AdminListViewModel<AdminReservation>(
+            (q) => service.fetchReservations(
+              query: q.text,
+              status: switch (q['status']) {
+                'confirmed' => ReservationStatus.confirmed,
+                'cancelled' => ReservationStatus.cancelled,
+                _ => null,
+              },
+              page: q.page,
+            ),
+          )..load();
+        },
+        child: const AdminReservationsScreen(),
+      ),
+    ),
+
+    // Comunidad
+    _page(
+      '/admin/usuarios',
+      (s) => ChangeNotifierProvider(
+        create: (ctx) {
+          final service = ctx.read<AdminPeopleService>();
+          return AdminListViewModel<AdminUser>(
+            (q) => service.fetchUsers(query: q.text, role: q['role'], page: q.page),
+          )..load();
+        },
+        child: const AdminUsersScreen(),
+      ),
+    ),
+    _page(
+      '/admin/resenas',
+      (s) => ChangeNotifierProvider(
+        create: (ctx) {
+          final service = ctx.read<AdminPeopleService>();
+          return AdminListViewModel<AdminReview>(
+            (q) => service.fetchReviews(
+              query: q.text,
+              rating: int.tryParse(q['rating'] ?? ''),
+              page: q.page,
+            ),
+          )..load();
+        },
+        child: const AdminReviewsScreen(),
+      ),
+    ),
   ],
 );
 
