@@ -21,9 +21,11 @@ import 'features/favorites/services/favorite_service.dart';
 import 'features/favorites/view_models/favorites_view_model.dart';
 import 'features/movies/services/movie_service.dart';
 import 'features/plus/services/brightness_booster.dart';
+import 'features/plus/services/door_service.dart';
 import 'features/plus/services/ticket_service.dart';
 import 'features/plus/services/ticket_wallet_store.dart';
 import 'features/plus/view_models/ticket_wallet_view_model.dart';
+import 'features/plus/widgets/door_scanner.dart';
 import 'features/profile/services/profile_service.dart';
 import 'features/reservations/services/reservation_service.dart';
 import 'features/reviews/services/review_service.dart';
@@ -80,6 +82,8 @@ class _MiraPlusAppState extends State<MiraPlusApp> {
         // PLUS · boleto digital con QR.
         Provider<TicketService>.value(value: _tickets),
         Provider<BrightnessBooster>(create: (_) => DeviceBrightnessBooster()),
+        Provider<DoorService>(create: (_) => DoorService(_api)),
+        Provider<DoorScanner>(create: (_) => CameraDoorScanner()),
         ChangeNotifierProvider<SessionViewModel>.value(value: _session),
         ChangeNotifierProvider<FavoritesViewModel>.value(value: _favorites),
         ChangeNotifierProvider<TicketWalletViewModel>.value(value: _wallet),

@@ -22,9 +22,11 @@ import '../../features/movies/services/movie_service.dart';
 import '../../features/movies/view_models/catalog_view_model.dart';
 import '../../features/movies/view_models/movie_detail_view_model.dart';
 import '../../features/movies/view_models/upcoming_view_model.dart';
-import '../../features/plus/screens/digital_tickets_screen.dart';
+import '../../features/plus/screens/plus_screen.dart';
 import '../../features/plus/screens/ticket_qr_screen.dart';
+import '../../features/plus/services/door_service.dart';
 import '../../features/plus/services/ticket_service.dart';
+import '../../features/plus/view_models/door_check_view_model.dart';
 import '../../features/plus/view_models/ticket_qr_view_model.dart';
 import '../../features/plus/view_models/ticket_wallet_view_model.dart';
 import '../../features/profile/screens/profile_screen.dart';
@@ -216,9 +218,15 @@ GoRouter createRouter(SessionViewModel session) {
             },
           ),
           // PLUS · boleto digital con QR. TicketWalletViewModel is app-wide (app.dart).
+          // Admins also get «Validar entrada» (the API answers 403 to anyone else).
           GoRoute(
             path: '/plus',
-            pageBuilder: (context, state) => const NoTransitionPage(child: DigitalTicketsScreen()),
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: ChangeNotifierProvider(
+                create: (ctx) => DoorCheckViewModel(ctx.read<DoorService>()),
+                child: const PlusScreen(),
+              ),
+            ),
           ),
           GoRoute(
             path: '/plus/boleto/:id',
