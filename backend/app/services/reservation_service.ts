@@ -127,6 +127,10 @@ export default class ReservationService {
       if (reservation.status === 'cancelled') {
         throw new ConflictException('Esta reserva ya estaba cancelada')
       }
+      // PLUS: once the ticket entered the room the booking can no longer be undone.
+      if (reservation.checkedInAt) {
+        throw new ConflictException('Este boleto ya se usó para entrar; no se puede cancelar')
+      }
       const showtime = await Showtime.findOrFail(reservation.showtimeId, { client: trx })
       if (showtime.startsAt <= DateTime.now()) {
         throw unprocessable('La función ya comenzó; esta reserva ya no se puede cancelar')
