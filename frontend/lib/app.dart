@@ -20,6 +20,10 @@ import 'features/events/services/event_service.dart';
 import 'features/favorites/services/favorite_service.dart';
 import 'features/favorites/view_models/favorites_view_model.dart';
 import 'features/movies/services/movie_service.dart';
+import 'features/plus/services/brightness_booster.dart';
+import 'features/plus/services/ticket_service.dart';
+import 'features/plus/services/ticket_wallet_store.dart';
+import 'features/plus/view_models/ticket_wallet_view_model.dart';
 import 'features/profile/services/profile_service.dart';
 import 'features/reservations/services/reservation_service.dart';
 import 'features/reviews/services/review_service.dart';
@@ -41,12 +45,17 @@ class _MiraPlusAppState extends State<MiraPlusApp> {
   late final ApiClient _api = widget.apiClient ?? ApiClient(tokenStorage: _tokens);
   late final SessionViewModel _session = SessionViewModel(AuthService(_api, _tokens))..restore();
   late final FavoritesViewModel _favorites = FavoritesViewModel(FavoriteService(_api), _session);
+  late final TicketService _tickets = TicketService(_api);
+  // PLUS: the wallet follows the session and keeps the tickets on the device (offline QR).
+  late final TicketWalletViewModel _wallet =
+      TicketWalletViewModel(_tickets, PrefsTicketWalletStore(), _session);
   late final GoRouter _router = createRouter(_session);
 
   @override
   void dispose() {
     _router.dispose();
     _favorites.dispose();
+    _wallet.dispose();
     _session.dispose();
     super.dispose();
   }
@@ -68,8 +77,12 @@ class _MiraPlusAppState extends State<MiraPlusApp> {
         Provider<AdminVenueService>(create: (_) => AdminVenueService(_api)),
         Provider<AdminScheduleService>(create: (_) => AdminScheduleService(_api)),
         Provider<AdminPeopleService>(create: (_) => AdminPeopleService(_api)),
+        // PLUS · boleto digital con QR.
+        Provider<TicketService>.value(value: _tickets),
+        Provider<BrightnessBooster>(create: (_) => DeviceBrightnessBooster()),
         ChangeNotifierProvider<SessionViewModel>.value(value: _session),
         ChangeNotifierProvider<FavoritesViewModel>.value(value: _favorites),
+        ChangeNotifierProvider<TicketWalletViewModel>.value(value: _wallet),
         ChangeNotifierProvider<HealthViewModel>(
           create: (_) => HealthViewModel(HealthService(_api))..check(),
         ),

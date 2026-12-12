@@ -22,6 +22,11 @@ import '../../features/movies/services/movie_service.dart';
 import '../../features/movies/view_models/catalog_view_model.dart';
 import '../../features/movies/view_models/movie_detail_view_model.dart';
 import '../../features/movies/view_models/upcoming_view_model.dart';
+import '../../features/plus/screens/digital_tickets_screen.dart';
+import '../../features/plus/screens/ticket_qr_screen.dart';
+import '../../features/plus/services/ticket_service.dart';
+import '../../features/plus/view_models/ticket_qr_view_model.dart';
+import '../../features/plus/view_models/ticket_wallet_view_model.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/profile/services/profile_service.dart';
 import '../../features/profile/view_models/profile_view_model.dart';
@@ -44,7 +49,7 @@ import '../widgets/coming_soon_screen.dart';
 import 'app_modules.dart';
 
 /// Routes that need a logged-in user.
-const protectedPaths = ['/perfil', '/favoritos', '/reservas', '/avisos', '/admin'];
+const protectedPaths = ['/perfil', '/favoritos', '/reservas', '/avisos', '/admin', '/plus'];
 
 /// Routes only for guests (a logged-in user is sent to the profile).
 const guestOnlyPaths = ['/login', '/registro'];
@@ -74,7 +79,7 @@ String? sessionRedirect(SessionState state, Uri uri, {bool isAdmin = false}) {
 GoRouter createRouter(SessionViewModel session) {
   final custom = {
     '/cartelera', '/estrenos', '/eventos', '/cines', '/reservas', '/favoritos', '/resenas', '/perfil',
-    '/admin',
+    '/admin', '/plus',
   };
   return GoRouter(
     initialLocation: '/cartelera',
@@ -206,6 +211,30 @@ GoRouter createRouter(SessionViewModel session) {
                   create: (ctx) =>
                       ReservationDetailViewModel(ctx.read<ReservationService>(), id)..load(),
                   child: ReservationDetailScreen(isNew: state.uri.queryParameters['nueva'] == '1'),
+                ),
+              );
+            },
+          ),
+          // PLUS · boleto digital con QR. TicketWalletViewModel is app-wide (app.dart).
+          GoRoute(
+            path: '/plus',
+            pageBuilder: (context, state) => const NoTransitionPage(child: DigitalTicketsScreen()),
+          ),
+          GoRoute(
+            path: '/plus/boleto/:id',
+            pageBuilder: (context, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+              final from = state.uri.queryParameters['from'];
+              return NoTransitionPage(
+                child: ChangeNotifierProvider(
+                  create: (ctx) => TicketQrViewModel(
+                    ctx.read<TicketService>(),
+                    ctx.read<TicketWalletViewModel>(),
+                    id,
+                  )..load(),
+                  child: from == null
+                      ? const TicketQrScreen()
+                      : TicketQrScreen(backPath: from, backLabel: 'Volver al boleto'),
                 ),
               );
             },

@@ -93,11 +93,11 @@ const appModules = <AppModule>[
     week: 5,
   ),
   AppModule(
-    label: 'PLUS',
+    label: 'Boleto QR',
     path: '/plus',
-    icon: Icons.add_circle_outline,
-    description: 'Módulo exclusivo del equipo. Pendiente de asignación por el docente.',
-    week: 5,
+    icon: Icons.qr_code_2,
+    description: 'PLUS · boleto digital con QR firmado, sin conexión y validación en la entrada.',
+    week: 6,
   ),
 ];
 
