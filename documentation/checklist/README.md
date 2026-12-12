@@ -2,7 +2,7 @@
 
 Registro del avance del proyecto contra lo que piden el documento [*UTD Unit III · Movies App · Formato Final*](https://smart-device-study-guide.vercel.app/materiales/UTD_Unit_III_Movies_App_Formato_Final.docx) y la [página del proyecto](https://smart-device-study-guide.vercel.app/partial-3/project/).
 
-**Última actualización:** 2026-12-09 · **Semana en curso:** 2
+**Última actualización:** 2026-12-11 · **Semana en curso:** 6
 
 ## Cómo se usa
 
@@ -17,8 +17,8 @@ Registro del avance del proyecto contra lo que piden el documento [*UTD Unit III
 |---|---|
 | Requisitos esenciales | ✅ 16 · 🟡 3 · ⬜ 1 (de 20) |
 | Actividades semanales | 🟡 01 · 🟡 02 · 🟡 03 · 🟡 04 · 🟡 05 · ⬜ 06 |
-| PLUS | ⬜ sin asignar |
-| Tablas de la BD | 13 de 14 sugeridas migradas (más 4 propias) |
+| PLUS | ✅ Boleto digital con QR ([sección 8](#8-plus-exclusivo)) |
+| Tablas de la BD | 13 de 14 sugeridas migradas (más 5 propias) |
 | Endpoints de referencia | 20 de 20 |
 
 ## 1. Ruta de trabajo por semana
@@ -32,7 +32,7 @@ Las seis actividades de la página del proyecto, con su punto de revisión. Las 
 | 3 | **03 · Crear API y base de datos** | AdonisJS 6, migraciones, modelos Lucid, controladores, middleware, validadores VineJS, diagrama ER, endpoints probados | API propia, migraciones, diagrama ER y consultas | _por asignar_ | 🟡 | [routes.ts](../../backend/start/routes.ts) · [migraciones](../../backend/database/migrations/) · [validadores](../../backend/app/validators/) · [middleware](../../backend/app/middleware/) · [diagrama ER](../diagrams/er.md) · [tests Japa](../../backend/tests/functional/) · `favorites` con 409 reutilizable ([conflict_exception.ts](../../backend/app/exceptions/conflict_exception.ts)) · `reviews` con joins y agregados · `rooms` y `seats` con capacidad por tipo ([cinemas.spec.ts](../../backend/tests/functional/cinemas.spec.ts)) · `showtimes` con filtro por día local ([showtimes.spec.ts](../../backend/tests/functional/showtimes.spec.ts)) · `reservations` y `reservation_seats` con transacción ([reservations.spec.ts](../../backend/tests/functional/reservations.spec.ts)) · Pendiente: tabla de avisos |
 | 4 | **04 · Conectar el catálogo** | Integrar por HTTP cartelera, estrenos, búsqueda, categorías y detalle | Contenido dinámico | _por asignar_ | 🟡 | [movie_service.dart](../../frontend/lib/features/movies/services/movie_service.dart) · [catalog_view_model_test.dart](../../frontend/test/features/movies/catalog_view_model_test.dart) · [upcoming_test.dart](../../frontend/test/features/movies/upcoming_test.dart) · [movies.spec.ts](../../backend/tests/functional/movies.spec.ts) · [week1-http-checks.txt](../evidence/week1-http-checks.txt) · Búsqueda: `GET /movies/search` y orden en Cartelera ([week2-search-http-checks.txt](../evidence/week2-search-http-checks.txt)) · Favoritos ([week2-favorites-http-checks.txt](../evidence/week2-favorites-http-checks.txt)) · Reseñas ([week2-reviews-http-checks.txt](../evidence/week2-reviews-http-checks.txt)) |
 | 5 | **05 · Integrar reservas y seguridad** | Eventos, cines, salas, horarios y asientos; cuentas y reservas simuladas; permisos; sin doble reserva | Sistema integrado | _por asignar_ | 🟡 | Adelantado: eventos ([events.spec.ts](../../backend/tests/functional/events.spec.ts)), cuentas ([auth.spec.ts](../../backend/tests/functional/auth.spec.ts)), rol admin ([week2-events-http-checks.txt](../evidence/week2-events-http-checks.txt)), cines con salas y asientos ([week2-cinemas-http-checks.txt](../evidence/week2-cinemas-http-checks.txt)), horarios ([week2-showtimes-http-checks.txt](../evidence/week2-showtimes-http-checks.txt)), reservas con transacción, 409 concurrente y cancelación ([week2-reservations-http-checks.txt](../evidence/week2-reservations-http-checks.txt)), panel de administración con permisos y reglas de borrado ([week5-admin-http-checks.txt](../evidence/week5-admin-http-checks.txt)) · Pendiente: avisos |
-| 6 | **06 · Demostrar el proyecto y el PLUS** | Terminar el PLUS, pruebas de extremo a extremo, correcciones, documentación, repositorio y defensa | Demostración final | _por asignar_ | ⬜ | Pendiente: módulo PLUS, pruebas E2E, manual, presentación |
+| 6 | **06 · Demostrar el proyecto y el PLUS** | Terminar el PLUS, pruebas de extremo a extremo, correcciones, documentación, repositorio y defensa | Demostración final | Michelle (PLUS) | 🟡 | PLUS completo: [plus/](../plus/README.md) (propuesta y guion de la demo), [plus_tickets.spec.ts](../../backend/tests/functional/plus_tickets.spec.ts), [test/features/plus/](../../frontend/test/features/plus/), [week6-plus-http-checks.txt](../evidence/week6-plus-http-checks.txt), rama `feature/plus-qr` · Pendiente: pruebas E2E, manual, presentación |
 
 ## 2. Los 20 requisitos esenciales
 
@@ -56,7 +56,7 @@ Las seis actividades de la página del proyecto, con su punto de revisión. Las 
 | 16 | Notificaciones internas | Experiencia | _por asignar_ | 5 | ⬜ | Avisos de estrenos y eventos dentro de la app | Pendiente: tabla `notifications`, endpoint, pantalla `/avisos`; respetar `notifyReleases`/`notifyEvents` del perfil |
 | 17 | Panel administrativo | Integración | _por asignar_ | 5 | ✅ | Gestionar películas, eventos, funciones y salas con permisos de admin | API 🛡️ (401 sin token, 403 con rol user): CRUD de películas, géneros, cines, salas (mapa generado con VIP y accesibles), funciones (422 si se empalman) y eventos; usuarios (rol), reservas (cancelar) y reseñas; `GET /admin/stats` · borrar o mover lo que tiene reservas próximas = 409 · [admin_catalog.spec.ts](../../backend/tests/functional/admin_catalog.spec.ts), [admin_venues.spec.ts](../../backend/tests/functional/admin_venues.spec.ts), [admin_management.spec.ts](../../backend/tests/functional/admin_management.spec.ts) · [week5-admin-http-checks.txt](../evidence/week5-admin-http-checks.txt) · pantalla `/admin` (solo admins; layout propio tipo configuración de cuenta) con Resumen, Películas, Géneros, Eventos, Cines y salas, Funciones, Reservas, Usuarios y Reseñas: [features/admin/](../../frontend/lib/features/admin/) · [admin_panel_test.dart](../../frontend/test/features/admin/admin_panel_test.dart), [admin_crud_test.dart](../../frontend/test/features/admin/admin_crud_test.dart), [admin_people_test.dart](../../frontend/test/features/admin/admin_people_test.dart) · capturas: [resumen](../evidence/week5-admin-overview.jpg), [películas](../evidence/week5-admin-movies.jpg), [formulario](../evidence/week5-admin-movie-form.jpg), [editor de sala](../evidence/week5-admin-room-editor.jpg) · rama `feature/admin` |
 | 18 | Protección y validación | Seguridad | _por asignar_ | 2–5 | 🟡 | Rutas protegidas, contraseñas con hash, permisos y validación de entradas | [auth_middleware.ts](../../backend/app/middleware/auth_middleware.ts) (401) · [role_middleware.ts](../../backend/app/middleware/role_middleware.ts) (403) · [validators](../../backend/app/validators/) (422) · rutas protegidas en [app_router.dart](../../frontend/lib/core/router/app_router.dart) · favoritos: 401 sin token y cada usuario solo ve los suyos ([week2-favorites-http-checks.txt](../evidence/week2-favorites-http-checks.txt)) · reseñas: 401 sin token, 403 al editar la de otro, 422 en rating ([week2-reviews-http-checks.txt](../evidence/week2-reviews-http-checks.txt)) · reservas: 401 sin token, 403 al ver o cancelar la de otro, 409 por asiento ocupado, 422 en asientos ([week2-reservations-http-checks.txt](../evidence/week2-reservations-http-checks.txt)) · login: 422 si `remember` no es booleano, tokens de 1 día sin «Recordarme» ([week2-login-http-checks.txt](../evidence/week2-login-http-checks.txt)) · admin: 401/403 en todas las escrituras, 422 por campo, 409 por dependencias, guardia de rol en `/admin` ([week5-admin-http-checks.txt](../evidence/week5-admin-http-checks.txt)) · Falta: capturas de pantalla para el expediente |
-| 19 | Colaboración en GitHub | Entrega | _por asignar_ | 1–6 | 🟡 | Ramas y commits que identifican a cada integrante | GitFlow en [CONTRIBUTING.md](../../CONTRIBUTING.md) · ramas `feature/*` · [plantilla de PR](../../.github/pull_request_template.md) · rama `feature/admin` con commits de un segundo integrante (Emanuel) · Falta: commits y PRs del resto del equipo |
+| 19 | Colaboración en GitHub | Entrega | _por asignar_ | 1–6 | 🟡 | Ramas y commits que identifican a cada integrante | GitFlow en [CONTRIBUTING.md](../../CONTRIBUTING.md) · ramas `feature/*` · [plantilla de PR](../../.github/pull_request_template.md) · rama `feature/admin` con commits de un segundo integrante (Manuel) · Falta: commits y PRs del resto del equipo |
 | 20 | Documentación y evidencias | Entrega | _por asignar_ | 1–6 | 🟡 | Diagramas, documentación de API y BD, manual y evidencias | [diagrams/](../diagrams/) · [endpoints/](../endpoints/README.md) · [evidence/](../evidence/) · Falta: casos de uso, ER completo, manual de usuario |
 
 ## 3. Pantallas mínimas
@@ -69,7 +69,7 @@ Las seis actividades de la página del proyecto, con su punto de revisión. Las 
 | Cines, salas y horarios | `/cines`, `/cines/:id`, `/cartelera/:id/funciones` | _por asignar_ | ✅ |
 | Selección de asientos y confirmación de reserva | `/reservas/funcion/:id`, `/reservas/:id`, `/reservas` | _por asignar_ | ✅ |
 | Favoritos, reseñas y perfil | `/favoritos`, `/resenas`, `/perfil` (+ reseñas y favorito en `/cartelera/:id`) | _por asignar_ | ✅ |
-| Administración y pantalla del PLUS | `/admin`, `/plus` | _por asignar_ | 🟡 `/admin` ✅ ([features/admin/](../../frontend/lib/features/admin/)) · `/plus` ⬜ |
+| Administración y pantalla del PLUS | `/admin`, `/admin/accesos`, `/plus`, `/plus/boleto/:id` | Michelle (PLUS) | ✅ `/admin` ([features/admin/](../../frontend/lib/features/admin/)) · `/plus`, `/plus/boleto/:id` y `/admin/accesos` ([features/plus/](../../frontend/lib/features/plus/)) |
 
 Cada pantalla debe mostrar estados de **carga, vacío y error** (ver [async_view_test.dart](../../frontend/test/core/async_view_test.dart)).
 
@@ -106,7 +106,7 @@ Diagrama en [diagrams/er.md](../diagrams/er.md) · migraciones en [backend/datab
 | `reviews` | ✅ | `reservation_seats` | ✅ |
 | `events` | ✅ | `notifications` | ⬜ |
 
-Tablas propias además de las sugeridas: `auth_access_tokens`, `user_preferences`, `user_favorite_genres`, `event_movies` (todas ✅). Columnas agregadas: `users.avatar_url`, `users.last_login_at`, `movies.trailer_url`.
+Tablas propias además de las sugeridas: `auth_access_tokens`, `user_preferences`, `user_favorite_genres`, `event_movies` y `ticket_scans` (PLUS) (todas ✅). Columnas agregadas: `users.avatar_url`, `users.last_login_at`, `movies.trailer_url`, `reservations.checked_in_at` y `reservations.checked_in_by` (PLUS).
 
 ## 6. Consultas que se deben demostrar
 
@@ -140,12 +140,12 @@ Tablas propias además de las sugeridas: `auth_access_tokens`, `user_preferences
 
 | Punto | Estado | Responsable | Evidencia esperada |
 |---|---|---|---|
-| PLUS asignado por el docente | ⬜ | _por asignar_ | Nombre del PLUS en el [README raíz](../../README.md#plus-asignado) |
-| Funcionalidad completa (5 pts) | ⬜ | _por asignar_ | Pantalla `/plus` funcionando con datos reales |
-| Integración frontend/backend (4 pts) | ⬜ | _por asignar_ | Endpoints propios del PLUS documentados en [endpoints/](../endpoints/README.md) |
-| Complejidad técnica (3 pts) | ⬜ | _por asignar_ | Lógica, validación, manejo de errores y persistencia |
-| Experiencia de usuario (2 pts) | ⬜ | _por asignar_ | Capturas con estados de carga, vacío y error |
-| Demostración y explicación (1 pt) | ⬜ | _por asignar_ | Tests del PLUS y guion de la demostración |
+| PLUS asignado por el docente | ✅ | Michelle | **Boleto digital con QR** en el [README raíz](../../README.md#plus-asignado) · propuesta en [plus/](../plus/README.md) |
+| Funcionalidad completa (5 pts) | ✅ | Michelle | QR firmado por reserva, cartera sin conexión con brillo al máximo, validación en la entrada con cámara o código, uso único, asistencia y bitácora · pantallas `/plus`, `/plus/boleto/:id` y `/admin/accesos` |
+| Integración frontend/backend (4 pts) | ✅ | Michelle | 6 endpoints propios documentados en [endpoints/](../endpoints/README.md#plus--boleto-digital-con-qr) · [week6-plus-http-checks.txt](../evidence/week6-plus-http-checks.txt) |
+| Complejidad técnica (3 pts) | ✅ | Michelle | HMAC-SHA256 con comparación de tiempo constante, ventana de acceso, transacción con `FOR UPDATE` (dos lecturas simultáneas: 200 + 409), tabla `ticket_scans`, 200/401/403/404/409/422 · [ticket_qr_service.ts](../../backend/app/services/ticket_qr_service.ts) |
+| Experiencia de usuario (2 pts) | ✅ | Michelle | Estados de carga, vacío, error y sin conexión; tarjeta de resultado por color; anti-rebote del escáner · capturas: [boletos](../evidence/week6-plus-wallet.jpg), [QR](../evidence/week6-plus-qr.jpg), [validar entrada](../evidence/week6-plus-door.jpg), [accesos](../evidence/week6-plus-access.jpg) |
+| Demostración y explicación (1 pt) | ✅ | Michelle | 11 tests Japa ([plus_tickets.spec.ts](../../backend/tests/functional/plus_tickets.spec.ts)), tests Flutter ([test/features/plus/](../../frontend/test/features/plus/)) y [guion de la demo](../plus/README.md#guion-de-la-demostración-5-min) |
 
 Un cambio cosmético, una pantalla decorativa o un requisito obligatorio con otro nombre **no cuenta** como PLUS.
 
@@ -171,7 +171,7 @@ Un cambio cosmético, una pantalla decorativa o un requisito obligatorio con otr
 | Migraciones, datos de prueba y diagrama ER | _por asignar_ | 🟡 | [migrations](../../backend/database/migrations/) · seeders · [er.md](../diagrams/er.md) |
 | Endpoints documentados y evidencias HTTP | _por asignar_ | 🟡 | [endpoints/](../endpoints/README.md) · [evidence/](../evidence/) |
 | Capturas de validadores y middleware | _por asignar_ | 🟡 | 422, 401 y 403 en los `week2-*-http-checks.txt` |
-| Demostración del PLUS y resultados de pruebas | _por asignar_ | ⬜ | — |
+| Demostración del PLUS y resultados de pruebas | Michelle | 🟡 | [guion](../plus/README.md#guion-de-la-demostración-5-min) · tests del PLUS · falta ensayar la demo |
 | Historial de commits individuales y guía de instalación | _por asignar_ | 🟡 | [README raíz](../../README.md#instalación-paso-a-paso) · faltan commits de todo el equipo |
 | Presentación final y defensa individual | _por asignar_ | ⬜ | — |
 
@@ -182,7 +182,7 @@ Un cambio cosmético, una pantalla decorativa o un requisito obligatorio con otr
 | 3 | Equipo, identidad y problema | _por asignar_ | ⬜ |
 | 5 | Funciones principales de MOVIES APP | _por asignar_ | ⬜ |
 | 4 | Flutter, AdonisJS, endpoints, validadores y base de datos | _por asignar_ | ⬜ |
-| 5 | PLUS exclusivo y casos de uso | _por asignar_ | ⬜ |
+| 5 | PLUS exclusivo y casos de uso | Michelle | ⬜ |
 | 3 | Preguntas y defensa técnica individual | Todos | ⬜ |
 
 ## Bitácora semanal
@@ -194,4 +194,4 @@ Un cambio cosmético, una pantalla decorativa o un requisito obligatorio con otr
 | 3 | | | |
 | 4 | | | |
 | 5 | Panel de administración completo (req. 17): API 🛡️ de catálogo, cines, salas, funciones, usuarios, reservas, reseñas y estadísticas; pantalla `/admin` con layout propio | `feature/admin` (`2ede89d`, `a99ed5e`, `6420486`, `e3c473d`, `86268f4`) | `week5-admin-http-checks.txt`, capturas `week5-admin-*.jpg` |
-| 6 | | | |
+| 6 | PLUS: boleto digital con QR (API con firma HMAC y check-in, cartera sin conexión, escáner y bitácora) | `feature/plus-qr` | `week6-plus-http-checks.txt`, capturas `week6-plus-*.jpg` |

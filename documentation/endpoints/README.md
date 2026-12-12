@@ -62,7 +62,20 @@
 | ✅ | GET | `/admin/reservations` | 🛡️ | `q` (código o email), `status`, `cinemaId`, `date`, `page`, `perPage` · con usuario y función |
 | ✅ | PATCH | `/admin/reservations/:id/cancel` | 🛡️ | cancela la reserva de cualquier usuario (libera los asientos) · 409 si ya estaba cancelada |
 | ✅ | GET | `/admin/reviews` | 🛡️ | `q` (texto), `movieId`, `rating` 1–5, `page`, `perPage` · incluye el email del autor (se borra con `DELETE /reviews/:id`) |
-| ✅ | PATCH | `/reservations/:id/cancel` | 🔒 | solo el dueño (403) y antes de la función (422) · libera los asientos y deja `status: cancelled` (los `seats` se conservan para el historial) · 409 si ya estaba cancelada |
+| ✅ | PATCH | `/reservations/:id/cancel` | 🔒 | solo el dueño (403) y antes de la función (422) · libera los asientos y deja `status: cancelled` (los `seats` se conservan para el historial) · 409 si ya estaba cancelada · 409 si el boleto ya entró a la sala (PLUS) |
+
+### PLUS · Boleto digital con QR
+
+Detalle y guion de la demostración en [plus/](../plus/README.md). El QR es `MP1.<id>.<código>.<firma HMAC-SHA256>`; la entrada abre 2 h antes de la función y cierra al terminar la película.
+
+| Estado | Método | Ruta | Auth | Validación / notas |
+|---|---|---|---|---|
+| ✅ | GET | `/reservations/:id/ticket` | 🔒 | solo el dueño (403) · 422 si está cancelada · 404 si no existe · `{ data }` = la reserva + `ticket: { qrToken, validFrom, validUntil }` |
+| ✅ | GET | `/reservations/me/tickets` | 🔒 | boletos confirmados cuya película no ha terminado, el más próximo primero, cada uno con `ticket` (la app los guarda para mostrarlos sin conexión) |
+| ✅ | POST | `/admin/tickets/verify` | 🛡️ | `token` (lo que leyó la cámara) o `code` `MP-XXXXX` (uno de los dos; 422 si faltan) · vista previa: **no registra nada** · `{ data: { result, message, checkedInAt, checkedInByName, validFrom, validUntil, reservation (con user.fullName) } }` · 422 `invalid` si la firma no coincide · 404 si el código no existe |
+| ✅ | POST | `/admin/tickets/check-in` | 🛡️ | igual que `verify`, pero registra la entrada en una transacción con `FOR UPDATE` · 200 `valid` · **409 `already_used`** (`errors[0].meta`: `checkedInAt`, `checkedInBy`) · 422 con `errors[0].rule` = `invalid`, `cancelled`, `too_early` o `expired` · 404 código desconocido · cada intento queda en `ticket_scans` |
+| ✅ | GET | `/admin/tickets/attendance` | 🛡️ | `date` `YYYY-MM-DD` (día local; hoy por defecto) · funciones de ese día con reservas, cada una con `reservationsCount`, `checkedInCount`, `seatsSold` y `seatsCheckedIn` |
+| ✅ | GET | `/admin/ticket-scans` | 🛡️ | `showtimeId`, `result` (`valid`/`already_used`/`cancelled`/`too_early`/`expired`/`invalid`; 422 con otro), `date`, `page`, `perPage` (≤ 100) · `{ meta, data }`, lo más reciente primero, con `scanner` y la reserva (función, película, sala, comprador) |
 
 ## Formato de error
 
@@ -70,4 +83,4 @@
 { "message": "Los datos enviados no son válidos", "errors": [{ "field": "year", "rule": "number", "message": "The year field must be a number" }] }
 ```
 
-Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [login: Recordarme y último acceso](../evidence/week2-login-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt) · [búsqueda](../evidence/week2-search-http-checks.txt) · [favoritos](../evidence/week2-favorites-http-checks.txt) · [reseñas](../evidence/week2-reviews-http-checks.txt) · [cines y salas](../evidence/week2-cinemas-http-checks.txt) · [horarios](../evidence/week2-showtimes-http-checks.txt) · [reservas](../evidence/week2-reservations-http-checks.txt) · [panel de administración](../evidence/week5-admin-http-checks.txt)
+Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [login: Recordarme y último acceso](../evidence/week2-login-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt) · [búsqueda](../evidence/week2-search-http-checks.txt) · [favoritos](../evidence/week2-favorites-http-checks.txt) · [reseñas](../evidence/week2-reviews-http-checks.txt) · [cines y salas](../evidence/week2-cinemas-http-checks.txt) · [horarios](../evidence/week2-showtimes-http-checks.txt) · [reservas](../evidence/week2-reservations-http-checks.txt) · [panel de administración](../evidence/week5-admin-http-checks.txt) · [PLUS: boleto digital con QR](../evidence/week6-plus-http-checks.txt)
