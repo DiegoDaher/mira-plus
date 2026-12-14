@@ -51,6 +51,14 @@ enum AdminSection {
     'Boletos vendidos y cancelaciones',
     'Operación',
   ),
+  // PLUS · boleto digital con QR.
+  access(
+    'Accesos',
+    '/admin/accesos',
+    Icons.qr_code_scanner,
+    'Entradas validadas con QR y bitácora',
+    'Operación',
+  ),
   users(
     'Usuarios',
     '/admin/usuarios',

@@ -14,7 +14,7 @@
 | 6 | Migraciones | [../backend/database/migrations/](../backend/database/migrations/) | 🟡 users (+avatar_url), tokens, genres, movies (+trailer_url), movie_genres, user_preferences, user_favorite_genres, cinemas, events, event_movies |
 | 7 | Endpoints documentados + evidencias HTTP | [endpoints/](endpoints/README.md), [evidence/](evidence/) | 🟡 movies, estrenos, genres, auth, perfil, eventos, cines, panel de administración |
 | 8 | Capturas de validadores y middleware | [evidence/](evidence/) | 🟡 validación 422, middleware `auth` 401, middleware `role` 403 |
-| 9 | Demo del PLUS | _PLUS por asignar_ | ⬜ |
+| 9 | Demo del PLUS (boleto digital con QR) | [plus/](plus/README.md) · [evidencia HTTP](evidence/week6-plus-http-checks.txt) | ✅ |
 | 10 | Pruebas funcionales | [../backend/tests/functional/](../backend/tests/functional/), [../frontend/test/](../frontend/test/) | 🟡 |
 | 11 | Manual de usuario | [manual/](manual/) | ⬜ |
 | 12 | Checklist de avance (20 requisitos, actividades por semana, responsables y evidencias) | [checklist/](checklist/README.md) | 🟡 se actualiza en cada PR |
@@ -25,4 +25,5 @@
 - `endpoints/`: tabla de endpoints. Aquí también van las colecciones de Postman o Bruno.
 - `evidence/`: capturas y respuestas HTTP. Nombre sugerido: `semanaN-<tema>.png|txt`.
 - `manual/`: manual de usuario con capturas.
+- `plus/`: propuesta, reglas y guion de la demostración del PLUS.
 - `checklist/`: avance del proyecto contra el documento y la página del docente. Cada ítem tiene responsable, estado y evidencia.

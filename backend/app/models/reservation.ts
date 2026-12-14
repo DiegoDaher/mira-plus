@@ -38,6 +38,14 @@ export default class Reservation extends BaseModel {
   @column.dateTime()
   declare cancelledAt: DateTime | null
 
+  /** PLUS: when the ticket was validated at the door (once). */
+  @column.dateTime()
+  declare checkedInAt: DateTime | null
+
+  /** PLUS: the admin who validated it. */
+  @column({ serializeAs: null })
+  declare checkedInBy: number | null
+
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 

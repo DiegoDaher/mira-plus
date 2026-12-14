@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- PLUS: la cámara lee el QR de los boletos en «Validar entrada» (solo admins). -->
+    <uses-permission android:name="android.permission.CAMERA" />
     <application
         android:label="Mira+"
         android:name="${applicationName}"

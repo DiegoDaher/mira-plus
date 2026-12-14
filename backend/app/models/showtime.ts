@@ -60,6 +60,16 @@ export default class Showtime extends BaseModel {
     if (this.$extras.reservations_count !== undefined) {
       extras.reservationsCount = Number(this.$extras.reservations_count)
     }
+    // PLUS: attendance of the access control (GET /admin/tickets/attendance).
+    if (this.$extras.checked_in_count !== undefined) {
+      extras.checkedInCount = Number(this.$extras.checked_in_count)
+    }
+    if (this.$extras.seats_sold !== undefined) {
+      extras.seatsSold = Number(this.$extras.seats_sold)
+    }
+    if (this.$extras.seats_checked_in !== undefined) {
+      extras.seatsCheckedIn = Number(this.$extras.seats_checked_in)
+    }
     return extras
   }
 }

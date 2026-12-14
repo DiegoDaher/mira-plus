@@ -26,6 +26,8 @@ erDiagram
   reservations ||--o{ reservation_seats : incluye
   seats ||--o{ reservation_seats : ""
   showtimes ||--o{ reservation_seats : "unique(showtime_id, seat_id)"
+  reservations ||--o{ ticket_scans : "PLUS: intentos de entrada"
+  users ||--o{ ticket_scans : "valida (admin)"
 
   users {
     int id PK
@@ -140,6 +142,16 @@ erDiagram
     decimal total
     string seat_labels "snapshot: F7, F8"
     timestamp cancelled_at
+    timestamp checked_in_at "PLUS: entró a la sala"
+    int checked_in_by FK "PLUS: admin que lo validó"
+  }
+  ticket_scans {
+    int id PK
+    int reservation_id FK "nullable: QR o código desconocido"
+    int scanned_by FK "admin"
+    enum result "valid | already_used | cancelled | too_early | expired | invalid"
+    enum method "qr | code"
+    timestamp created_at
   }
   reservation_seats {
     int reservation_id PK,FK
@@ -170,3 +182,5 @@ Implementada en la semana 2 (adelanto de la semana 5, req. 14): ✅ `showtimes` 
 Implementadas en la semana 2 (adelanto de la semana 5, req. 15): ✅ `reservations` (código único, total calculado en el servidor, `seat_labels` como copia para el historial) y ✅ `reservation_seats` (`unique(showtime_id, seat_id)`: un asiento no puede quedar en dos reservas de la misma función). Cancelar borra las filas de `reservation_seats` (libera los lugares) y deja la reserva como `cancelled`.
 
 Semana 5 (panel de administración, req. 17): **sin cambios de esquema**. Las reglas de borrado viven en los services: si hay reservas confirmadas en funciones que aún no empiezan, borrar una película, cine, sala o función responde 409; si no las hay, las llaves foráneas en cascada se llevan salas, asientos, funciones y reservas pasadas. Un género en uso no se borra (409). El mapa de asientos de una sala solo se regenera si no tiene funciones próximas.
+
+Semana 6 (PLUS · boleto digital con QR): ✅ columnas `reservations.checked_in_at` y `reservations.checked_in_by` (FK a `users`, `SET NULL`) y ✅ tabla `ticket_scans` (bitácora de cada intento de entrada; `reservation_id` en cascada y nulo cuando el QR o el código no corresponden a ninguna reserva). El QR no se guarda: se recalcula con HMAC-SHA256 y la `APP_KEY`. Detalle en [plus/](../plus/README.md).

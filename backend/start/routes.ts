@@ -6,7 +6,8 @@
 | Public:   health, movies, genres, cinemas, showtimes, events, reviews (GET), auth/register, auth/login
 | Private:  .use(middleware.auth())  → auth/logout, auth/me, users/me/*, favorites, POST/PATCH/DELETE reviews, reservations
 | Admin:    .use([middleware.auth(), middleware.role({ roles: ['admin'] })])  → writes of movies, genres,
-|           cinemas, rooms (+ seats), showtimes and events; reads under /admin (panel, req. 17)
+|           cinemas, rooms (+ seats), showtimes and events; reads under /admin (panel, req. 17);
+|           PLUS: tickets/verify, tickets/check-in, tickets/attendance and ticket-scans
 |
 */
 
@@ -27,6 +28,7 @@ const ReservationsController = () => import('#controllers/reservations_controlle
 const RoomsController = () => import('#controllers/rooms_controller')
 const AdminUsersController = () => import('#controllers/admin_users_controller')
 const AdminStatsController = () => import('#controllers/admin_stats_controller')
+const TicketsController = () => import('#controllers/tickets_controller')
 
 router.get('/', async () => ({ app: 'mira-plus-api', docs: '/api/v1/health' }))
 
@@ -53,7 +55,10 @@ router
       .group(() => {
         router.post('', [ReservationsController, 'store'])
         router.get('me', [ReservationsController, 'mine'])
+        // PLUS · boleto digital con QR (only the owner).
+        router.get('me/tickets', [TicketsController, 'wallet'])
         router.get(':id', [ReservationsController, 'show']).where('id', router.matchers.number())
+        router.get(':id/ticket', [TicketsController, 'show']).where('id', router.matchers.number())
         router
           .patch(':id/cancel', [ReservationsController, 'cancel'])
           .where('id', router.matchers.number())
@@ -104,6 +109,12 @@ router
               .patch('reservations/:id/cancel', [ReservationsController, 'adminCancel'])
               .where('id', num)
             router.get('reviews', [ReviewsController, 'adminIndex'])
+
+            // PLUS · control de acceso con QR: validate at the door and the access log.
+            router.post('tickets/verify', [TicketsController, 'verify'])
+            router.post('tickets/check-in', [TicketsController, 'checkIn'])
+            router.get('tickets/attendance', [TicketsController, 'attendance'])
+            router.get('ticket-scans', [TicketsController, 'scans'])
           })
           .prefix('admin')
       })

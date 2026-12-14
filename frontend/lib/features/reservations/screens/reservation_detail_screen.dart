@@ -148,7 +148,9 @@ class _Ticket extends StatelessWidget {
                 Text(
                   r.isCancelled
                       ? 'Esta reserva fue cancelada y sus asientos se liberaron.'
-                      : 'Muéstralo en taquilla. Es una reserva simulada: no hubo cobro.',
+                      : r.isCheckedIn
+                      ? 'Entrada registrada. ¡Disfruta la función!'
+                      : 'Muestra tu QR en la entrada de la sala. Es una reserva simulada: no hubo cobro.',
                   style: theme.textTheme.bodySmall,
                 ),
                 const SizedBox(height: 20),
@@ -184,7 +186,15 @@ class _Ticket extends StatelessWidget {
           spacing: 10,
           runSpacing: 10,
           children: [
-            FilledButton.icon(
+            // PLUS: the signed QR the door scans.
+            if (!r.isCancelled && (r.isUpcoming() || r.isCheckedIn))
+              FilledButton.icon(
+                key: const Key('show-qr'),
+                onPressed: () => context.go('/plus/boleto/${r.id}?from=/reservas/${r.id}'),
+                icon: const Icon(Icons.qr_code_2, size: 18),
+                label: const Text('Mostrar QR'),
+              ),
+            OutlinedButton.icon(
               onPressed: () => context.go('/reservas'),
               icon: const Icon(Icons.confirmation_number_outlined, size: 18),
               label: const Text('Ir a mis reservas'),

@@ -4,6 +4,9 @@ import 'package:provider/provider.dart';
 
 import '../../core/api/paged_result.dart';
 import '../events/models/cinema_event.dart';
+import '../plus/screens/admin_access_screen.dart';
+import '../plus/services/door_service.dart';
+import '../plus/view_models/door_check_view_model.dart';
 import '../movies/models/movie.dart';
 import '../reservations/models/reservation.dart';
 import 'models/admin_models.dart';
@@ -138,6 +141,15 @@ ShellRoute adminShellRoute() => ShellRoute(
           )..load();
         },
         child: const AdminReservationsScreen(),
+      ),
+    ),
+
+    // PLUS · control de acceso con QR.
+    _page(
+      '/admin/accesos',
+      (s) => ChangeNotifierProvider(
+        create: (ctx) => AccessLogViewModel(ctx.read<DoorService>())..load(),
+        child: const AdminAccessScreen(),
       ),
     ),
 

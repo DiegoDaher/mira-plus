@@ -116,7 +116,7 @@ class TicketCard extends StatelessWidget {
   }
 }
 
-/// "CONFIRMADA" · "CANCELADA" · "VISTA" pill.
+/// "CONFIRMADA" · "CANCELADA" · "ENTRADA REGISTRADA" (PLUS) · "VISTA" pill.
 class ReservationStatusBadge extends StatelessWidget {
   const ReservationStatusBadge({super.key, required this.reservation});
 
@@ -128,6 +128,8 @@ class ReservationStatusBadge extends StatelessWidget {
     final scheme = theme.colorScheme;
     final (label, color) = reservation.isCancelled
         ? ('Cancelada', scheme.error)
+        : reservation.isCheckedIn
+        ? ('Entrada registrada', scheme.secondary)
         : reservation.isUpcoming()
         ? ('Confirmada', scheme.tertiary)
         : ('Vista', scheme.onSurfaceVariant);

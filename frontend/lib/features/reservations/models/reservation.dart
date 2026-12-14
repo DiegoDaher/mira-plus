@@ -103,6 +103,7 @@ class Reservation {
     required this.showtime,
     this.createdAt,
     this.cancelledAt,
+    this.checkedInAt,
   });
 
   final int id;
@@ -117,6 +118,11 @@ class Reservation {
   final Showtime showtime;
   final DateTime? createdAt;
   final DateTime? cancelledAt;
+
+  /// PLUS: when the ticket was validated at the door (null = not yet).
+  final DateTime? checkedInAt;
+
+  bool get isCheckedIn => checkedInAt != null;
 
   bool get isCancelled => status == ReservationStatus.cancelled;
 
@@ -137,6 +143,7 @@ class Reservation {
     showtime: showtime,
     createdAt: createdAt,
     cancelledAt: cancelledAt ?? this.cancelledAt,
+    checkedInAt: checkedInAt,
   );
 
   static DateTime? _date(Object? v) => v == null ? null : DateTime.parse(v as String).toLocal();
@@ -152,5 +159,6 @@ class Reservation {
     showtime: Showtime.fromJson(json['showtime'] as Map<String, dynamic>),
     createdAt: _date(json['createdAt']),
     cancelledAt: _date(json['cancelledAt']),
+    checkedInAt: _date(json['checkedInAt']),
   );
 }
