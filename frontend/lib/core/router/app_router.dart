@@ -22,6 +22,7 @@ import '../../features/movies/services/movie_service.dart';
 import '../../features/movies/view_models/catalog_view_model.dart';
 import '../../features/movies/view_models/movie_detail_view_model.dart';
 import '../../features/movies/view_models/upcoming_view_model.dart';
+import '../../features/notifications/screens/notifications_screen.dart';
 import '../../features/plus/screens/plus_screen.dart';
 import '../../features/plus/screens/ticket_qr_screen.dart';
 import '../../features/plus/services/door_service.dart';
@@ -81,7 +82,7 @@ String? sessionRedirect(SessionState state, Uri uri, {bool isAdmin = false}) {
 GoRouter createRouter(SessionViewModel session) {
   final custom = {
     '/cartelera', '/estrenos', '/eventos', '/cines', '/reservas', '/favoritos', '/resenas', '/perfil',
-    '/admin', '/plus',
+    '/admin', '/plus', '/avisos',
   };
   return GoRouter(
     initialLocation: '/cartelera',
@@ -246,6 +247,11 @@ GoRouter createRouter(SessionViewModel session) {
                 ),
               );
             },
+          ),
+          // Requirement 16. NotificationsViewModel is app-wide (app.dart): the bell badge shares it.
+          GoRoute(
+            path: '/avisos',
+            pageBuilder: (context, state) => const NoTransitionPage(child: NotificationsScreen()),
           ),
           // FavoritesViewModel is app-wide (app.dart): the hearts in other screens share it.
           GoRoute(

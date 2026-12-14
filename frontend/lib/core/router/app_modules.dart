@@ -75,8 +75,8 @@ const appModules = <AppModule>[
     label: 'Avisos',
     path: '/avisos',
     icon: Icons.notifications_none,
-    description: 'Notificaciones de reservas, estrenos y eventos.',
-    week: 5,
+    description: 'Estrenos y eventos según tus preferencias, y recordatorios de tus reservas.',
+    week: 6,
   ),
   AppModule(
     label: 'Perfil',
