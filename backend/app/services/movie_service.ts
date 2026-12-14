@@ -4,6 +4,7 @@ import Movie from '#models/movie'
 import type { Classification } from '#models/user_preference'
 import MovieQuery, { type MovieFilters } from '#queries/movie_query'
 import { assertNoActiveReservations, uniqueSlug } from '#services/helpers'
+import NotificationService from '#services/notification_service'
 
 export type MovieInput = {
   title: string
@@ -45,18 +46,26 @@ export default class MovieService {
       await movie.related('genres').sync(genreIds, true, trx)
       return movie.id
     })
-    return this.findOrFail(id)
+    const movie = await this.findOrFail(id)
+    // Requirement 16: a new upcoming movie is announced to everyone with `notifyReleases` on.
+    if (movie.isUpcoming) await new NotificationService().releaseAnnounced(movie)
+    return movie
   }
 
   async update(id: number, input: Partial<MovieInput>) {
     const { genreIds, ...fields } = input
-    await db.transaction(async (trx) => {
+    const becameUpcoming = await db.transaction(async (trx) => {
       const movie = await Movie.findOrFail(id, { client: trx })
+      const wasUpcoming = movie.isUpcoming
       movie.merge(this.toColumns(fields))
       await movie.save()
       if (genreIds) await movie.related('genres').sync(genreIds, true, trx)
+      return !wasUpcoming && movie.isUpcoming
     })
-    return this.findOrFail(id)
+    const movie = await this.findOrFail(id)
+    // Requirement 16: announced once per movie (unique user_id, type, ref_id).
+    if (becameUpcoming) await new NotificationService().releaseAnnounced(movie)
+    return movie
   }
 
   /** 409 while it has confirmed reservations for upcoming showtimes; otherwise cascades. */
