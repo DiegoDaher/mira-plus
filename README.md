@@ -18,7 +18,7 @@
 |---|---|---|
 | Diego Daher Díaz Contreras | _Líder / Backend_ | _auth, movies_ |
 | Manuel Alejandro Hernández Rubio | _Frontend_ | _cartelera, detalle_ |
-| Adriana Alejandra Colin Muñoz | _Full-stack_ | _reservas, asientos_ |
+| Adriana Alejandra Colin Muñoz | _Full-stack_ | _reservas, asientos, avisos (req. 16), casos de uso y manual_ |
 | Michelle Cordova Torres | _QA / Docs_ | _PLUS: boleto digital con QR, pruebas_ |
 
 > Cada integrante trabaja en sus propias ramas `feature/<modulo>` (ver [CONTRIBUTING.md](CONTRIBUTING.md)).

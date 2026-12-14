@@ -77,10 +77,22 @@ Detalle y guion de la demostración en [plus/](../plus/README.md). El QR es `MP1
 | ✅ | GET | `/admin/tickets/attendance` | 🛡️ | `date` `YYYY-MM-DD` (día local; hoy por defecto) · funciones de ese día con reservas, cada una con `reservationsCount`, `checkedInCount`, `seatsSold` y `seatsCheckedIn` |
 | ✅ | GET | `/admin/ticket-scans` | 🛡️ | `showtimeId`, `result` (`valid`/`already_used`/`cancelled`/`too_early`/`expired`/`invalid`; 422 con otro), `date`, `page`, `perPage` (≤ 100) · `{ meta, data }`, lo más reciente primero, con `scanner` y la reserva (función, película, sala, comprador) |
 
+### Req. 16 · Avisos
+
+Se crean al publicar un evento (`POST /events`) o al marcar una película como próximo estreno (`POST/PATCH /movies`), solo para quien tiene activo `notifyEvents` / `notifyReleases`. Al leer la lista, la API agrega un recordatorio por cada reserva confirmada de las próximas 24 h. `unique(user_id, type, ref_id)`: nada se avisa dos veces.
+
+| Estado | Método | Ruta | Auth | Validación / notas |
+|---|---|---|---|---|
+| ✅ | GET | `/notifications` | 🔒 | `unread` (booleano), `page`, `perPage` (≤ 50; 422 fuera de rango) · `{ meta, data }`, lo más reciente primero · cada aviso: `type` (`release`/`event`/`reservation`), `title`, `body`, `link` (ruta de la app), `refId`, `readAt` · oculta los estrenos o eventos si el usuario apagó esa preferencia |
+| ✅ | GET | `/notifications/unread-count` | 🔒 | `{ data: { unread } }` (número de la campana) |
+| ✅ | PATCH | `/notifications/:id/read` | 🔒 | solo el dueño (403) · 404 si no existe · `{ data }` con `readAt` |
+| ✅ | PATCH | `/notifications/read-all` | 🔒 | `{ data: { updated } }` |
+| ✅ | DELETE | `/notifications/:id` | 🔒 | 204 · solo el dueño (403) · 404 si no existe |
+
 ## Formato de error
 
 ```json
 { "message": "Los datos enviados no son válidos", "errors": [{ "field": "year", "rule": "number", "message": "The year field must be a number" }] }
 ```
 
-Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [login: Recordarme y último acceso](../evidence/week2-login-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt) · [búsqueda](../evidence/week2-search-http-checks.txt) · [favoritos](../evidence/week2-favorites-http-checks.txt) · [reseñas](../evidence/week2-reviews-http-checks.txt) · [cines y salas](../evidence/week2-cinemas-http-checks.txt) · [horarios](../evidence/week2-showtimes-http-checks.txt) · [reservas](../evidence/week2-reservations-http-checks.txt) · [panel de administración](../evidence/week5-admin-http-checks.txt) · [PLUS: boleto digital con QR](../evidence/week6-plus-http-checks.txt)
+Evidencias: [semana 1](../evidence/week1-http-checks.txt) · [semana 2, auth](../evidence/week2-auth-http-checks.txt) · [login: Recordarme y último acceso](../evidence/week2-login-http-checks.txt) · [semana 2, perfil](../evidence/week2-profile-http-checks.txt) · [semana 2, estrenos](../evidence/week2-upcoming-http-checks.txt) · [semana 2, eventos y roles](../evidence/week2-events-http-checks.txt) · [búsqueda](../evidence/week2-search-http-checks.txt) · [favoritos](../evidence/week2-favorites-http-checks.txt) · [reseñas](../evidence/week2-reviews-http-checks.txt) · [cines y salas](../evidence/week2-cinemas-http-checks.txt) · [horarios](../evidence/week2-showtimes-http-checks.txt) · [reservas](../evidence/week2-reservations-http-checks.txt) · [panel de administración](../evidence/week5-admin-http-checks.txt) · [PLUS: boleto digital con QR](../evidence/week6-plus-http-checks.txt) · [avisos](../evidence/week6-notifications-http-checks.txt)
