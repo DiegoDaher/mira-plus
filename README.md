@@ -18,14 +18,18 @@
 |---|---|---|
 | Diego Daher Díaz Contreras | _Líder / Backend_ | _auth, movies_ |
 | Manuel Alejandro Hernández Rubio | _Frontend_ | _cartelera, detalle_ |
-| Adriana Alejandra Colin Muñoz | _Full-stack_ | _reservas, asientos_ |
-| Michelle Cordova Torres | _QA / Docs_ | _pruebas, documentación_ |
+| Adriana Alejandra Colin Muñoz | _Full-stack_ | _reservas, asientos, avisos (req. 16), casos de uso y manual_ |
+| Michelle Cordova Torres | _QA / Docs_ | _PLUS: boleto digital con QR, pruebas_ |
 
 > Cada integrante trabaja en sus propias ramas `feature/<modulo>` (ver [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## PLUS asignado
 
-**Por asignar.** El docente lo asignará (posiblemente por sorteo) entre las 12 opciones. Su código vivirá en `frontend/lib/features/plus/` y en los servicios del backend.
+**Boleto digital con QR** (responsable: Michelle). Cada reserva tiene un QR firmado con HMAC-SHA256 que se abre aunque no haya conexión. En la entrada, un admin lo escanea con la cámara (o escribe el código), la API valida la firma y la ventana de acceso y registra la entrada **una sola vez**, y el panel muestra la asistencia por función y la bitácora de accesos.
+
+- Pantallas: `/plus` (boletos o «Validar entrada» para admins), `/plus/boleto/:id` y `/admin/accesos`.
+- Código: `frontend/lib/features/plus/` · `backend/app/services/ticket_qr_service.ts`.
+- Propuesta, reglas, seguridad y guion de la demo: [documentation/plus/](documentation/plus/README.md).
 
 ## Stack
 

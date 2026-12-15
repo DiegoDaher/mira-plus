@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../../../core/layouts/app_shell.dart';
 import '../../../core/utils/view_status.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../favorites/view_models/favorites_view_model.dart';
+import '../../favorites/widgets/favorite_actions.dart';
 import '../models/movie.dart';
 import '../view_models/catalog_view_model.dart';
 import '../widgets/catalog_filters.dart';
@@ -18,6 +20,7 @@ class CatalogScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<CatalogViewModel>();
+    final favorites = context.watch<FavoritesViewModel>();
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -48,10 +51,12 @@ class CatalogScreen extends StatelessWidget {
                       onExplore: () => _openMovie(context, vm.featured!),
                     ),
                   const SizedBox(height: 36),
-                  _SectionHeader(total: vm.total, filtered: vm.hasFilters),
+                  _SectionHeader(total: vm.total, filtered: vm.hasFilters, query: vm.query),
                   const SizedBox(height: 16),
                   CatalogFilters(
+                    key: ValueKey(vm.filtersVersion),
                     stacked: isCompact,
+                    initialQuery: vm.query,
                     genres: vm.genres,
                     years: vm.years,
                     selectedGenre: vm.genreSlug,
@@ -59,6 +64,8 @@ class CatalogScreen extends StatelessWidget {
                     onQueryChanged: vm.onQueryChanged,
                     onGenreChanged: vm.setGenre,
                     onYearChanged: vm.setYear,
+                    selectedSort: vm.sort,
+                    onSortChanged: vm.setSort,
                   ),
                   const SizedBox(height: 22),
                 ],
@@ -80,10 +87,15 @@ class CatalogScreen extends StatelessWidget {
                     return MoviePosterCard(
                       movie: movie,
                       onTap: () => _openMovie(context, movie),
-                      onFavorite: () => _favoriteSoon(context),
+                      isFavorite: favorites.isFavorite(movie.id),
+                      onFavorite: () => toggleFavorite(context, movie),
                     );
                   },
                 ),
+              )
+            else if (vm.status == ViewStatus.empty && vm.hasFilters)
+              SliverToBoxAdapter(
+                child: _NoResults(query: vm.query, onClear: vm.clearFilters),
               )
             else
               SliverToBoxAdapter(
@@ -111,32 +123,75 @@ class CatalogScreen extends StatelessWidget {
   }
 
   void _openMovie(BuildContext context, Movie movie) => context.go('/cartelera/${movie.id}');
-
-  void _favoriteSoon(BuildContext context) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Inicia sesión para guardar favoritos (disponible pronto).')),
-      );
-  }
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.total, required this.filtered});
+  const _SectionHeader({required this.total, required this.filtered, required this.query});
 
   final int total;
   final bool filtered;
+  final String query;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final noun = total == 1 ? 'película' : 'películas';
+    final String summary;
+    if (query.isNotEmpty) {
+      summary = '$total ${total == 1 ? 'resultado' : 'resultados'} para «$query»';
+    } else {
+      summary = filtered ? '$total $noun encontradas' : '$total $noun';
+    }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Expanded(child: Text('Cartelera', style: theme.textTheme.headlineMedium)),
-        Text(filtered ? '$total $noun encontradas' : '$total $noun', style: theme.textTheme.bodySmall),
+        Flexible(
+          child: Text(
+            summary,
+            key: const Key('catalog-summary'),
+            style: theme.textTheme.bodySmall,
+            textAlign: TextAlign.end,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
       ],
+    );
+  }
+}
+
+/// Empty state when the filters leave nothing: says what was searched and offers a way back.
+class _NoResults extends StatelessWidget {
+  const _NoResults({required this.query, required this.onClear});
+
+  final String query;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      key: const Key('catalog-no-results'),
+      padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
+      child: Column(
+        children: [
+          Icon(Icons.search_off, size: 40, color: theme.colorScheme.onSurfaceVariant),
+          const SizedBox(height: 12),
+          Text(
+            query.isEmpty
+                ? 'No encontramos películas con esos filtros.'
+                : 'No encontramos películas para «$query».',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge,
+          ),
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            onPressed: onClear,
+            icon: const Icon(Icons.filter_alt_off_outlined, size: 18),
+            label: const Text('Limpiar filtros'),
+          ),
+        ],
+      ),
     );
   }
 }

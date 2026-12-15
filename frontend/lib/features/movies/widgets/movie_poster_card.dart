@@ -10,11 +10,13 @@ class MoviePosterCard extends StatelessWidget {
     required this.movie,
     required this.onTap,
     required this.onFavorite,
+    this.isFavorite = false,
   });
 
   final Movie movie;
   final VoidCallback onTap;
   final VoidCallback onFavorite;
+  final bool isFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -61,9 +63,13 @@ class MoviePosterCard extends StatelessWidget {
               height: 24,
               child: IconButton(
                 padding: EdgeInsets.zero,
-                tooltip: 'Agregar a favoritos',
+                tooltip: isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos',
                 onPressed: onFavorite,
-                icon: Icon(Icons.favorite_border, size: 20, color: theme.colorScheme.secondary),
+                icon: Icon(
+                  isFavorite ? Icons.favorite : Icons.favorite_border,
+                  size: 20,
+                  color: theme.colorScheme.secondary,
+                ),
               ),
             ),
           ],

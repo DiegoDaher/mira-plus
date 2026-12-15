@@ -7,6 +7,7 @@ import '../../../core/api/paged_result.dart';
 import '../../../core/utils/view_status.dart';
 import '../models/genre.dart';
 import '../models/movie.dart';
+import '../models/movie_sort.dart';
 import '../services/movie_service.dart';
 
 class CatalogViewModel extends ChangeNotifier {
@@ -29,20 +30,29 @@ class CatalogViewModel extends ChangeNotifier {
   String? genreSlug;
   int? year;
 
+  /// `null` = orden por defecto (relevancia al buscar, más recientes sin texto).
+  MovieSort? sort;
+
+  /// Cambia cada vez que se limpian los filtros; la pantalla lo usa como `key`
+  /// para reconstruir el buscador y los dropdowns con sus valores iniciales.
+  int filtersVersion = 0;
+
   bool get hasFilters => query.isNotEmpty || genreSlug != null || year != null;
+  bool get isSearching => query.isNotEmpty;
   bool get isBootstrapped => featured != null || genres.isNotEmpty;
 
   Timer? _debounceTimer;
   int _requestId = 0;
   bool _disposed = false;
 
-  /// Loads genres + the unfiltered catalogue.
+  /// Loads genres + the unfiltered catalogue (movies already in theatres;
+  /// upcoming releases live in the Estrenos screen).
   Future<void> init() async {
     _setStatus(ViewStatus.loading);
     try {
       final results = await Future.wait([
         _service.fetchGenres(),
-        _service.fetchMovies(),
+        _service.fetchMovies(upcoming: false),
       ]);
       genres = results[0] as List<Genre>;
       final page = results[1] as PagedResult<Movie>;
@@ -61,16 +71,26 @@ class CatalogViewModel extends ChangeNotifier {
     }
   }
 
-  /// Reloads the grid with the current filters.
+  /// Reloads the grid with the current filters. With text it uses
+  /// GET /movies/search (best matches first); without text, GET /movies.
   Future<void> load() async {
     final requestId = ++_requestId;
     _setStatus(ViewStatus.loading);
     try {
-      final page = await _service.fetchMovies(
-        query: query.isEmpty ? null : query,
-        genreSlug: genreSlug,
-        year: year,
-      );
+      final page = isSearching
+          ? await _service.searchMovies(
+              query: query,
+              genreSlug: genreSlug,
+              year: year,
+              upcoming: false,
+              sort: sort,
+            )
+          : await _service.fetchMovies(
+              genreSlug: genreSlug,
+              year: year,
+              upcoming: false,
+              sort: sort,
+            );
       if (requestId != _requestId) return; // a newer request superseded this one
       movies = page.items;
       total = page.total;
@@ -99,6 +119,22 @@ class CatalogViewModel extends ChangeNotifier {
   void setYear(int? value) {
     year = value;
     load();
+  }
+
+  void setSort(MovieSort? value) {
+    sort = value;
+    load();
+  }
+
+  /// Vuelve a la cartelera completa: sin texto, género, año ni orden.
+  Future<void> clearFilters() {
+    _debounceTimer?.cancel();
+    query = '';
+    genreSlug = null;
+    year = null;
+    sort = null;
+    filtersVersion++;
+    return load();
   }
 
   Future<void> retry() => isBootstrapped ? load() : init();

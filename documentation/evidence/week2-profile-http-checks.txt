@@ -1,0 +1,30 @@
+$ POST /api/v1/auth/register -> token oat_****** (omitido)
+
+$ GET /api/v1/users/me (sin token)
+{"message":"No autenticado","errors":[]}
+HTTP 401
+
+$ GET /api/v1/users/me (Bearer, preferencias por defecto)
+{"data":{"id":27,"fullName":"Perfil Demo","avatarUrl":null,"email":"ana@profile.test","role":"user","createdAt":"2026-12-06T22:21:50.000+00:00","updatedAt":"2026-12-06T22:21:50.000+00:00","preferences":{"preferredLanguage":"es","preferredClassification":null,"notifyReleases":true,"notifyEvents":true,"favoriteGenres":[]}}}
+HTTP 200
+
+$ PATCH /api/v1/users/me
+{"data":{"id":27,"fullName":"Ana Lopez","avatarUrl":null,"email":"ana@profile.test","role":"user","createdAt":"2026-12-06T22:21:50.000+00:00","updatedAt":"2026-12-06T22:21:51.303+00:00","preferences":{"preferredLanguage":"es","preferredClassification":null,"notifyReleases":true,"notifyEvents":true,"favoriteGenres":[]}}}
+HTTP 200
+
+$ PUT /api/v1/users/me/preferences (valores inválidos)
+{"message":"Los datos enviados no son válidos","errors":[{"message":"The selected preferredLanguage is invalid","rule":"enum","field":"preferredLanguage","meta":{"choices":["es","en"]}},{"message":"The selected preferredClassification is invalid","rule":"enum","field":"preferredClassification","meta":{"choices":["AA","A","B","B15","C","D"]}},{"message":"The selected 0 is invalid","rule":"database.exists","field":"favoriteGenreIds.0","index":0}]}
+HTTP 422
+
+$ PUT /api/v1/users/me/preferences
+{"data":{"id":27,"fullName":"Ana Lopez","avatarUrl":null,"email":"ana@profile.test","role":"user","createdAt":"2026-12-06T22:21:50.000+00:00","updatedAt":"2026-12-06T22:21:51.000+00:00","preferences":{"preferredLanguage":"en","preferredClassification":"B15","notifyReleases":true,"notifyEvents":false,"favoriteGenres":[{"id":2,"name":"Animación","slug":"animacion"},{"id":4,"name":"Drama","slug":"drama"}]}}}
+HTTP 200
+
+$ PATCH /api/v1/users/me/password (contraseña actual incorrecta)
+{"message":"Los datos enviados no son válidos","errors":[{"field":"currentPassword","rule":"current_password","message":"La contraseña actual no es correcta"}]}
+HTTP 422
+
+$ PATCH /api/v1/users/me/password
+
+HTTP 204
+

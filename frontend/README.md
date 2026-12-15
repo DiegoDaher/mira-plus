@@ -36,7 +36,9 @@ lib/
    └─ widgets/       piezas visuales del feature
 ```
 
-Features: `auth`, `movies`, `events`, `cinemas`, `showtimes`, `reservations`, `favorites`, `reviews`, `profile`, `admin` y `plus`. En la semana 1 solo está implementado **movies**; los demás módulos muestran `ComingSoonScreen`.
+Features: `auth`, `movies`, `events`, `cinemas`, `showtimes`, `reservations`, `favorites`, `reviews`, `profile`, `admin` y `plus`. Implementados: **auth**, **movies** (cartelera, búsqueda, estrenos y detalle), **events**, **cinemas**, **showtimes**, **reservations**, **favorites**, **reviews**, **profile** y **admin**; avisos y PLUS muestran `ComingSoonScreen`.
+
+**Admin** (`/admin/*`, solo rol admin): `admin_routes.dart` arma un `ShellRoute` propio con `AdminShell` (sidebar de 240 px agrupado y contenido de 960 px, como una página de configuración de cuenta). Secciones: Resumen, Películas, Géneros, Eventos, Cines (con salas y editor del mapa), Funciones, Reservas, Usuarios y Reseñas. Las listas usan `AdminListViewModel<T>` y los formularios `AdminEditorViewModel<T>` + `AdminEditorState` (una subpágina por registro, 422 por campo, 409 en un `SnackBar`).
 
 Flujo: **Screen → ViewModel → Service → ApiClient → HTTP → API**
 
@@ -60,6 +62,13 @@ Flujo: **Screen → ViewModel → Service → ApiClient → HTTP → API**
 | accent | `#67c7ff` | "+", favoritos, foco |
 | text1 | `#f8fafc` | Texto principal |
 | text2 | `#94a3b8` | Texto secundario |
+| success | `#4ade80` | Campo válido, botón al entrar |
+| warning | `#fbbf24` | Estados intermedios: Bloq Mayús, contraseña «regular» |
+| error | `#f87171` | Campo inválido, errores |
+
+**Gradiente de marca:** primary → accent en diagonal (`BrandTheme.of(context).gradient`). Se usa en el botón principal cuando el formulario está listo y en la línea superior de las tarjetas de acceso.
+
+**Movimiento** (`AppMotion`): 150 ms (íconos), 250 ms (bordes y brillos), 400 ms (banners, sacudida y confirmación), curva `easeOutCubic`. Con «reducir movimiento» del sistema, `AppMotion.of(context)` devuelve cero.
 
 Fuentes (OFL, incluidas en `assets/fonts/`): **Sora** para títulos, **Inter** para el cuerpo y **JetBrains Mono** para las etiquetas. Son fuentes variables, así que `AppTypography` fija el eje `wght` de cada estilo.
 

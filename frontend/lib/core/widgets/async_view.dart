@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../utils/view_status.dart';
+import 'brand_loader.dart';
 
 /// Renders the loading / empty / error states consistently.
 /// [builder] is only called when [status] is [ViewStatus.ready].
@@ -12,6 +13,7 @@ class AsyncView extends StatelessWidget {
     this.errorMessage,
     this.emptyMessage = 'No hay nada por aquí todavía.',
     this.onRetry,
+    this.emptyAction,
   });
 
   final ViewStatus status;
@@ -20,6 +22,9 @@ class AsyncView extends StatelessWidget {
   final String emptyMessage;
   final VoidCallback? onRetry;
 
+  /// Optional button under the empty message (e.g. "Ir a la cartelera").
+  final Widget? emptyAction;
+
   @override
   Widget build(BuildContext context) {
     switch (status) {
@@ -27,13 +32,14 @@ class AsyncView extends StatelessWidget {
       case ViewStatus.loading:
         return const _Centered(
           key: ValueKey('async-loading'),
-          child: CircularProgressIndicator(strokeWidth: 2.5),
+          child: BrandLoader(size: 56),
         );
       case ViewStatus.empty:
         return _Message(
           key: const ValueKey('async-empty'),
           icon: Icons.movie_filter_outlined,
           message: emptyMessage,
+          action: emptyAction,
         );
       case ViewStatus.error:
         return _Message(

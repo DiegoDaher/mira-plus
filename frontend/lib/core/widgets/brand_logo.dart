@@ -15,7 +15,7 @@ class BrandLogo extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset('assets/brand/mira-plus-logo.png', height: height),
+          Image.asset('assets/brand/mira-plus-logo-sm.png', height: height),
           const SizedBox(width: 10),
           Text('MIRA', style: style),
           const SizedBox(width: 4),

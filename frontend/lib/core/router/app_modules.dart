@@ -40,15 +40,22 @@ const appModules = <AppModule>[
     label: 'Eventos',
     path: '/eventos',
     icon: Icons.local_activity_outlined,
-    description: 'Premieres, maratones y funciones especiales.',
+    description: 'Festivales, premieres, maratones y funciones especiales.',
     week: 3,
+  ),
+  AppModule(
+    label: 'Cines',
+    path: '/cines',
+    icon: Icons.location_city_outlined,
+    description: 'Sucursales, salas y funciones por fecha.',
+    week: 5,
   ),
   AppModule(
     label: 'Favoritos',
     path: '/favoritos',
     icon: Icons.favorite_border,
     description: 'Tus películas guardadas, sincronizadas con tu cuenta.',
-    week: 3,
+    week: 4,
   ),
   AppModule(
     label: 'Reseñas',
@@ -61,15 +68,15 @@ const appModules = <AppModule>[
     label: 'Reservas',
     path: '/reservas',
     icon: Icons.event_seat_outlined,
-    description: 'Cines, salas, horarios y selección de asientos.',
-    week: 4,
+    description: 'Selección de asientos, boletos y tus reservas.',
+    week: 5,
   ),
   AppModule(
     label: 'Avisos',
     path: '/avisos',
     icon: Icons.notifications_none,
-    description: 'Notificaciones de reservas, estrenos y eventos.',
-    week: 5,
+    description: 'Estrenos y eventos según tus preferencias, y recordatorios de tus reservas.',
+    week: 6,
   ),
   AppModule(
     label: 'Perfil',
@@ -82,14 +89,18 @@ const appModules = <AppModule>[
     label: 'Administración',
     path: '/admin',
     icon: Icons.admin_panel_settings_outlined,
-    description: 'Gestión de películas, funciones y eventos (solo admin).',
+    description: 'Catálogo, cines y salas, funciones, eventos, usuarios, reservas y reseñas.',
     week: 5,
   ),
   AppModule(
-    label: 'PLUS',
+    label: 'Boleto QR',
     path: '/plus',
-    icon: Icons.add_circle_outline,
-    description: 'Módulo exclusivo del equipo. Pendiente de asignación por el docente.',
-    week: 5,
+    icon: Icons.qr_code_2,
+    description: 'PLUS · boleto digital con QR firmado, sin conexión y validación en la entrada.',
+    week: 6,
   ),
 ];
+
+/// The modules a user sees: "Administración" only for admins (requirement 17).
+List<AppModule> visibleModules({required bool isAdmin}) =>
+    appModules.where((m) => isAdmin || m.path != '/admin').toList();

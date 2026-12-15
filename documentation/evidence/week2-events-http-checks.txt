@@ -1,0 +1,50 @@
+# Fechas relativas al día en que se corrió db:seed. Horas en UTC (20:00 en México = 02:00 UTC).
+
+$ GET /api/v1/events?perPage=2
+{"meta":{"total":5,"perPage":2,"currentPage":1,"lastPage":3,"firstPage":1,"firstPageUrl":"/?page=1","lastPageUrl":"/?page=3","nextPageUrl":"/?page=2","previousPageUrl":null},"data":[{"id":1,"cinemaId":1,"title":"Premiere: El viaje de Chihiro (reestreno)","slug":"premiere-el-viaje-de-chihiro","type":"premiere","description":"Noche de apertura del reestreno por aniversario, con alfombra roja, charla sobre Studio Ghibli y regalo conmemorativo para los asistentes.","posterUrl":"https://image.tmdb.org/t/p/w500/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg","startsAt":"2026-12-09T02:00:00.000+00:00","endsAt":"2026-12-09T05:00:00.000+00:00","price":180,"capacity":220,"cinema":{"id":1,"name":"Mira+ Centro","slug":"mira-centro","address":"Av. Juárez 120, Centro","city":"Durango"},"moviesCount":1},{"id":2,"cinemaId":2,"title":"Maratón Christopher Nolan","slug":"maraton-nolan","type":"marathon","description":"Tres películas seguidas en la sala más grande: The Dark Knight, Interstellar y Oppenheimer. Incluye combo de palomitas y café entre funciones.","posterUrl":"https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg","startsAt":"2026-12-15T20:00:00.000+00:00","endsAt":"2026-12-16T05:30:00.000+00:00","price":320,"capacity":180,"cinema":{"id":2,"name":"Mira+ Paseo","slug":"mira-paseo","address":"Blvd. Felipe Pescador 1401, Plaza Paseo","city":"Durango"},"moviesCount":3}]}
+HTTP 200
+
+$ GET /api/v1/events?type=marathon
+{"meta":{"total":1,"perPage":20,"currentPage":1,"lastPage":1,"firstPage":1,"firstPageUrl":"/?page=1","lastPageUrl":"/?page=1","nextPageUrl":null,"previousPageUrl":null},"data":[{"id":2,"cinemaId":2,"title":"Maratón Christopher Nolan","slug":"maraton-nolan","type":"marathon","description":"Tres películas seguidas en la sala más grande: The Dark Knight, Interstellar y Oppenheimer. Incluye combo de palomitas y café entre funciones.","posterUrl":"https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg","startsAt":"2026-12-15T20:00:00.000+00:00","endsAt":"2026-12-16T05:30:00.000+00:00","price":320,"capacity":180,"cinema":{"id":2,"name":"Mira+ Paseo","slug":"mira-paseo","address":"Blvd. Felipe Pescador 1401, Plaza Paseo","city":"Durango"},"moviesCount":3}]}
+HTTP 200
+
+$ GET /api/v1/events?type=concierto
+{"message":"Los datos enviados no son válidos","errors":[{"message":"The selected type is invalid","rule":"enum","field":"type","meta":{"choices":["festival","premiere","marathon","special_screening"]}}]}
+HTTP 422
+
+$ GET /api/v1/events/2 (detalle con programa)
+{"data":{"id":2,"cinemaId":2,"title":"Maratón Christopher Nolan","slug":"maraton-nolan","type":"marathon","description":"Tres películas seguidas en la sala más grande: The Dark Knight, Interstellar y Oppenheimer. Incluye combo de palomitas y café entre funciones.","posterUrl":"https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg","startsAt":"2026-12-15T20:00:00.000+00:00","endsAt":"2026-12-16T05:30:00.000+00:00","price":320,"capacity":180,"cinema":{"id":2,"name":"Mira+ Paseo","slug":"mira-paseo","address":"Blvd. Felipe Pescador 1401, Plaza Paseo","city":"Durango"},"movies":[{"id":10,"title":"The Dark Knight","slug":"the-dark-knight","synopsis":"Reestreno en formato gran pantalla: Batman enfrenta al Joker, un criminal que quiere sumir a Ciudad Gótica en el caos.","year":2008,"durationMin":152,"classification":"B","rating":8.5,"posterUrl":"https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg","backdropUrl":null,"trailerUrl":"https://www.youtube.com/watch?v=EXeTwQWrcwY","releaseDate":"2026-12-19","isUpcoming":true,"genres":[{"id":1,"name":"Acción","slug":"accion"},{"id":4,"name":"Drama","slug":"drama"}]},{"id":8,"title":"Interstellar","slug":"interstellar","synopsis":"Reestreno especial: un grupo de exploradores viaja a través de un agujero de gusano para salvar a la humanidad.","year":2014,"durationMin":169,"classification":"B","rating":8.7,"posterUrl":"https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg","backdropUrl":null,"trailerUrl":"https://www.youtube.com/watch?v=zSWdZVtXT7E","releaseDate":"2027-01-16","isUpcoming":true,"genres":[{"id":3,"name":"Ciencia ficción","slug":"ciencia-ficcion"},{"id":4,"name":"Drama","slug":"drama"}]},{"id":7,"title":"Oppenheimer","slug":"oppenheimer","synopsis":"La historia del físico J. Robert Oppenheimer y el desarrollo de la bomba atómica.","year":2023,"durationMin":180,"classification":"B15","rating":8.3,"posterUrl":"https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg","backdropUrl":null,"trailerUrl":"https://www.youtube.com/watch?v=uYPbbksJxIg","releaseDate":"2023-07-21","isUpcoming":false,"genres":[{"id":4,"name":"Drama","slug":"drama"}]}]}}
+HTTP 200
+
+$ GET /api/v1/cinemas
+{"data":[{"id":1,"name":"Mira+ Centro","slug":"mira-centro","address":"Av. Juárez 120, Centro","city":"Durango"},{"id":3,"name":"Mira+ Cineteca","slug":"mira-cineteca","address":"Calle Negrete 806, Zona Centro","city":"Durango"},{"id":2,"name":"Mira+ Paseo","slug":"mira-paseo","address":"Blvd. Felipe Pescador 1401, Plaza Paseo","city":"Durango"}]}
+HTTP 200
+
+$ POST /api/v1/events (sin token)
+{"message":"No autenticado","errors":[]}
+HTTP 401
+
+$ POST /api/v1/events (usuario normal)
+{"message":"No tienes permisos para realizar esta acción","errors":[]}
+HTTP 403
+
+$ POST /api/v1/events (admin, endsAt antes de startsAt)
+{"message":"Los datos enviados no son válidos","errors":[{"field":"endsAt","rule":"date.after","message":"La fecha de fin debe ser posterior a la de inicio"}]}
+HTTP 422
+
+$ POST /api/v1/events (admin)
+{"data":{"id":8,"cinemaId":1,"title":"Test evento: noche de terror","slug":"test-evento-noche-de-terror","type":"special_screening","description":"Funci�n especial creada para la evidencia.","posterUrl":null,"startsAt":"2030-10-31T02:00:00.000+00:00","endsAt":"2030-10-31T05:00:00.000+00:00","price":99,"capacity":null,"cinema":{"id":1,"name":"Mira+ Centro","slug":"mira-centro","address":"Av. Juárez 120, Centro","city":"Durango"},"movies":[{"id":5,"title":"Inside Out 2","slug":"inside-out-2","synopsis":"Riley entra a la adolescencia y nuevas emociones llegan al cuartel general.","year":2024,"durationMin":96,"classification":"A","rating":7.6,"posterUrl":"https://image.tmdb.org/t/p/w500/vpnVM9B6NMmQpWeZvzLvDESb2QY.jpg","backdropUrl":null,"trailerUrl":null,"releaseDate":"2024-06-14","isUpcoming":false,"genres":[{"id":2,"name":"Animación","slug":"animacion"},{"id":4,"name":"Drama","slug":"drama"},{"id":5,"name":"Familiar","slug":"familiar"}]}]}}
+HTTP 201
+
+$ PATCH /api/v1/events/8 (admin)
+{"data":{"id":8,"cinemaId":1,"title":"Test evento: noche de terror","slug":"test-evento-noche-de-terror","type":"special_screening","description":"Funci�n especial creada para la evidencia.","posterUrl":null,"startsAt":"2030-10-31T02:00:00.000+00:00","endsAt":"2030-10-31T05:00:00.000+00:00","price":120,"capacity":60,"cinema":{"id":1,"name":"Mira+ Centro","slug":"mira-centro","address":"Av. Juárez 120, Centro","city":"Durango"},"movies":[{"id":5,"title":"Inside Out 2","slug":"inside-out-2","synopsis":"Riley entra a la adolescencia y nuevas emociones llegan al cuartel general.","year":2024,"durationMin":96,"classification":"A","rating":7.6,"posterUrl":"https://image.tmdb.org/t/p/w500/vpnVM9B6NMmQpWeZvzLvDESb2QY.jpg","backdropUrl":null,"trailerUrl":null,"releaseDate":"2024-06-14","isUpcoming":false,"genres":[{"id":2,"name":"Animación","slug":"animacion"},{"id":4,"name":"Drama","slug":"drama"},{"id":5,"name":"Familiar","slug":"familiar"}]}]}}
+HTTP 200
+
+$ DELETE /api/v1/events/8 (admin)
+
+HTTP 204
+
+$ GET /api/v1/events/8 (ya eliminado)
+{"message":"Recurso no encontrado","errors":[]}
+HTTP 404
+

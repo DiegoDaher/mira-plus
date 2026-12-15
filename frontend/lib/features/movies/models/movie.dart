@@ -13,8 +13,11 @@ class Movie {
     this.rating,
     this.posterUrl,
     this.backdropUrl,
+    this.trailerUrl,
     this.releaseDate,
     this.genres = const [],
+    this.reviewsCount,
+    this.reviewsAvg,
   });
 
   final int id;
@@ -27,12 +30,23 @@ class Movie {
   final double? rating;
   final String? posterUrl;
   final String? backdropUrl;
+
+  /// YouTube link stored by the API. The app only opens it.
+  final String? trailerUrl;
   final DateTime? releaseDate;
   final bool isUpcoming;
   final List<Genre> genres;
 
+  /// Community score, only in GET /movies/:id. `reviewsAvg` is 1–5 and null without reviews.
+  final int? reviewsCount;
+  final double? reviewsAvg;
+
   /// Image for wide banners; falls back to the poster.
   String? get heroImageUrl => backdropUrl ?? posterUrl;
+
+  /// True while the release date is still ahead of [now].
+  bool isUnreleased([DateTime? now]) =>
+      releaseDate != null && releaseDate!.isAfter(now ?? DateTime.now());
 
   String get primaryGenre => genres.isEmpty ? 'Sin género' : genres.first.name;
 
@@ -53,6 +67,7 @@ class Movie {
         rating: (json['rating'] as num?)?.toDouble(),
         posterUrl: json['posterUrl'] as String?,
         backdropUrl: json['backdropUrl'] as String?,
+        trailerUrl: json['trailerUrl'] as String?,
         releaseDate: json['releaseDate'] == null
             ? null
             : DateTime.tryParse(json['releaseDate'] as String),
@@ -61,6 +76,8 @@ class Movie {
             .cast<Map<String, dynamic>>()
             .map(Genre.fromJson)
             .toList(),
+        reviewsCount: (json['reviewsCount'] as num?)?.toInt(),
+        reviewsAvg: (json['reviewsAvg'] as num?)?.toDouble(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -74,6 +91,7 @@ class Movie {
         'rating': rating,
         'posterUrl': posterUrl,
         'backdropUrl': backdropUrl,
+        'trailerUrl': trailerUrl,
         'releaseDate': releaseDate?.toIso8601String().substring(0, 10),
         'isUpcoming': isUpcoming,
         'genres': genres.map((g) => g.toJson()).toList(),

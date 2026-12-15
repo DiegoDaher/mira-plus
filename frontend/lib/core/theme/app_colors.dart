@@ -16,4 +16,7 @@ abstract final class AppColors {
   static const onPrimary = text1;
   static const success = Color(0xFF4ADE80);
   static const error = Color(0xFFF87171);
+
+  /// Estados intermedios: Bloq Mayús, contraseña «regular».
+  static const warning = Color(0xFFFBBF24);
 }

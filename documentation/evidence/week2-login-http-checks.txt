@@ -1,0 +1,31 @@
+# Evidencia HTTP — login interactivo, Recordarme y último acceso (rama feature/login)
+# Generado 2026-12-09T20:21Z contra la API local. Los tokens se omiten (oat_******).
+
+$ POST /api/v1/auth/register (registro: fija lastLoginAt; previousLoginAt null)
+{"data":{"user":{"fullName":"Demo Login","email":"login-1796847700@auth.test","role":"user","lastLoginAt":"2026-12-09T20:21:41.000+00:00","createdAt":"2026-12-09T20:21:41.199+00:00","updatedAt":"2026-12-09T20:21:41.199+00:00","id":311},"token":{"type":"bearer","value":"oat_******","expiresAt":"2027-01-08T20:21:41.289Z"},"previousLoginAt":null}}
+HTTP 201
+
+$ POST /api/v1/auth/login (Recordarme activo (por defecto): token de 30 días; previousLoginAt = acceso del registro)
+{"data":{"user":{"id":311,"fullName":"Demo Login","avatarUrl":null,"email":"login-1796847700@auth.test","role":"user","lastLoginAt":"2026-12-09T20:21:43.000+00:00","createdAt":"2026-12-09T20:21:41.000+00:00","updatedAt":"2026-12-09T20:21:43.854+00:00"},"token":{"type":"bearer","value":"oat_******","expiresAt":"2027-01-08T20:21:43.886Z"},"previousLoginAt":"2026-12-09T20:21:41.000+00:00"}}
+HTTP 200
+
+$ POST /api/v1/auth/login (remember: false: token de 1 día, solo en memoria en la app)
+{"data":{"user":{"id":311,"fullName":"Demo Login","avatarUrl":null,"email":"login-1796847700@auth.test","role":"user","lastLoginAt":"2026-12-09T20:21:46.000+00:00","createdAt":"2026-12-09T20:21:41.000+00:00","updatedAt":"2026-12-09T20:21:46.383+00:00"},"token":{"type":"bearer","value":"oat_******","expiresAt":"2026-12-10T20:21:46.404Z"},"previousLoginAt":"2026-12-09T20:21:43.000+00:00"}}
+HTTP 200
+
+$ POST /api/v1/auth/login (remember no booleano)
+{"message":"Los datos enviados no son válidos","errors":[{"message":"The value must be a boolean","rule":"boolean","field":"remember"}]}
+HTTP 422
+
+$ POST /api/v1/auth/login (contraseña incorrecta)
+{"message":"Credenciales inválidas","errors":[]}
+HTTP 401
+
+$ POST /api/v1/auth/login (correo mal formado)
+{"message":"Los datos enviados no son válidos","errors":[{"message":"The email field must be a valid email address","rule":"email","field":"email"}]}
+HTTP 422
+
+$ GET /api/v1/auth/me (Bearer: expone lastLoginAt)
+{"data":{"id":311,"fullName":"Demo Login","avatarUrl":null,"email":"login-1796847700@auth.test","role":"user","lastLoginAt":"2026-12-09T20:21:46.000+00:00","createdAt":"2026-12-09T20:21:41.000+00:00","updatedAt":"2026-12-09T20:21:46.000+00:00"}}
+HTTP 200
+

@@ -1,0 +1,71 @@
+# PLUS · Boleto digital con QR, rama feature/plus-qr. QR firmado con HMAC-SHA256 (APP_KEY); validación en la entrada solo para admins (auth + role admin).
+# 200 válido · 409 ya usado · 422 QR alterado, cancelado, antes de abrir o vencido · 404 código desconocido · 401/403 sin permiso. Cada intento queda en ticket_scans.
+# Generado 2026-12-11T23:38:15.836Z contra la API local después de `node ace db:seed` (el seeder 11 deja a user@ un boleto con el acceso abierto). Los tokens se omiten (oat_******).
+
+$ GET /api/v1/reservations/me/tickets (user@: boletos que todavía sirven, con su QR firmado)
+{"data":[{"id":71,"showtimeId":15,"code":"MP-5HQB4","status":"confirmed","total":150,"seats":["F1","F2"],"cancelledAt":null,"checkedInAt":"2026-12-11T23:37:34.000+00:00","createdAt":"2026-12-11T23:17:30.000+00:00","showtime":{"id":15,"movieId":6,"roomId":1,"startsAt":"2026-12-12T00:20:00.000+00:00","price":75,"language":"sub","movie":{"id":6,"title":"Dune: Part Two","slug":"dune-part-two","posterUrl":"https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg","classification":"B","durationMin":166},"room":{"id":1,"name":"Sala 1","format":"2D","cinema":{"id":1,"name":"Mira+ Centro","slug":"mira-centro","address":"Av. Juárez 120, Centro","city":"Durango"}},"endsAt":"2026-12-12T03:06:00.000+00:00"},"ticket":{"qrToken":"MP1.71.MP-5HQB4.tbix5oIaTNjsgcm5DIP7hmexDN55pHhtrA4dtlU8c0U","validFrom":"2026-12-11T22:20:00.000+00:00","validUntil":"2026-12-12T03:06:00.000+00:00"}},{"id":106,"showtimeId":15,"code":"MP-V8J6Z","status":"confirmed","total":150,"seats":["F3","F4"],"cancelledAt":null,"checkedInAt":null,"createdAt":"2026-12-11T23:37:59.000+00:00","showtime":{"id":15,"movieId":6,"roomId":1,"startsAt":"2026-12-12T00:20:00.000+00:00","price":75,"language":"sub","movie":{"id":6,"title":"Dune: Part Two","slug":"dune-part-two","posterUrl":"https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg","classification":"B","durationMin":166},"room":{"id":1,"name":"Sala 1","format":"2D","cinema":{"id":1,"name":"Mira+ Centro","slug":"mira-centro","address":"Av. Juárez 120, Centro","city":"Durango"}},"endsAt":"2026-12-12T03:06:00.000+00:00"},"ticket":{"qrToken":"MP1.106.MP-V8J6Z.CgpZyvPwokfQrR694piXZIdCA1qvRLWETbGkBpqBHOc","validFrom":"2026-12-11T22:20:00.000+00:00","validUntil":"2026-12-12T03:06:00.000+00:00"}}]}
+HTTP 200
+
+$ GET /api/v1/reservations/106/ticket (el dueño pide el QR de su reserva)
+{"data":{"id":106,"showtimeId":15,"code":"MP-V8J6Z","status":"confirmed","total":150,"seats":["F3","F4"],"cancelledAt":null,"checkedInAt":null,"createdAt":"2026-12-11T23:37:59.000+00:00","showtime":{"id":15,"movieId":6,"roomId":1,"startsAt":"2026-12-12T00:20:00.000+00:00","price":75,"language":"sub","movie":{"id":6,"title":"Dune: Part Two","slug":"dune-part-two","posterUrl":"https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg","classification":"B","durationMin":166},"room":{"id":1,"name":"Sala 1","format":"2D","cinema":{"id":1,"name":"Mira+ Centro","slug":"mira-centro","address":"Av. Juárez 120, Centro","city":"Durango"}},"endsAt":"2026-12-12T03:06:00.000+00:00"},"ticket":{"qrToken":"MP1.106.MP-V8J6Z.CgpZyvPwokfQrR694piXZIdCA1qvRLWETbGkBpqBHOc","validFrom":"2026-12-11T22:20:00.000+00:00","validUntil":"2026-12-12T03:06:00.000+00:00"}}}
+HTTP 200
+
+$ GET /api/v1/reservations/106/ticket (otra cuenta → 403)
+{"message":"Este boleto no es tuyo","errors":[]}
+HTTP 403
+
+$ GET /api/v1/reservations/106/ticket (sin token → 401)
+{"message":"No autenticado","errors":[]}
+HTTP 401
+
+$ POST /api/v1/admin/tickets/check-in (rol user → 403)
+{"message":"No tienes permisos para realizar esta acción","errors":[]}
+HTTP 403
+
+$ POST /api/v1/admin/tickets/verify (sin token ni código → 422)
+{"message":"Los datos enviados no son válidos","errors":[{"message":"The token field must be defined","rule":"required","field":"token"},{"message":"The code field must be defined","rule":"required","field":"code"}]}
+HTTP 422
+
+$ POST /api/v1/admin/tickets/verify (vista previa: no registra nada)
+{"data":{"result":"valid","message":"Entrada registrada. ¡Disfruta la función!","checkedInAt":null,"checkedInByName":null,"validFrom":"2026-12-11T22:20:00.000+00:00","validUntil":"2026-12-12T03:06:00.000+00:00","reservation":{"id":106,"showtimeId":15,"code":"MP-V8J6Z","status":"confirmed","total":150,"seats":["F3","F4"],"cancelledAt":null,"checkedInAt":null,"createdAt":"2026-12-11T23:37:59.000+00:00","user":{"id":2,"fullName":"Usuario Demo"},"showtime":{"id":15,"movieId":6,"roomId":1,"startsAt":"2026-12-12T00:20:00.000+00:00","price":75,"language":"sub","movie":{"id":6,"title":"Dune: Part Two","slug":"dune-part-two","posterUrl":"https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg","classification":"B","durationMin":166},"room":{"id":1,"name":"Sala 1","format":"2D","cinema":{"id":1,"name":"Mira+ Centro","slug":"mira-centro","address":"Av. Juárez 120, Centro","city":"Durango"}},"endsAt":"2026-12-12T03:06:00.000+00:00"}}}}
+HTTP 200
+
+$ POST /api/v1/admin/tickets/check-in (QR con un carácter alterado → 422 invalid)
+{"message":"Los datos enviados no son válidos","errors":[{"field":"token","rule":"invalid","message":"El QR no es un boleto válido de Mira+"}]}
+HTTP 422
+
+$ POST /api/v1/admin/tickets/check-in (primera lectura: entrada registrada)
+{"data":{"result":"valid","message":"Entrada registrada. ¡Disfruta la función!","checkedInAt":"2026-12-11T23:38:16.000+00:00","checkedInByName":"Admin Mira+","validFrom":"2026-12-11T22:20:00.000+00:00","validUntil":"2026-12-12T03:06:00.000+00:00","reservation":{"id":106,"showtimeId":15,"code":"MP-V8J6Z","status":"confirmed","total":150,"seats":["F3","F4"],"cancelledAt":null,"checkedInAt":"2026-12-11T23:38:16.000+00:00","createdAt":"2026-12-11T23:37:59.000+00:00","user":{"id":2,"fullName":"Usuario Demo"},"showtime":{"id":15,"movieId":6,"roomId":1,"startsAt":"2026-12-12T00:20:00.000+00:00","price":75,"language":"sub","movie":{"id":6,"title":"Dune: Part Two","slug":"dune-part-two","posterUrl":"https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg","classification":"B","durationMin":166},"room":{"id":1,"name":"Sala 1","format":"2D","cinema":{"id":1,"name":"Mira+ Centro","slug":"mira-centro","address":"Av. Juárez 120, Centro","city":"Durango"}},"endsAt":"2026-12-12T03:06:00.000+00:00"}}}}
+HTTP 200
+
+$ POST /api/v1/admin/tickets/check-in (segunda lectura del mismo QR → 409 already_used)
+{"message":"Este boleto ya se usó: entró a las 17:38","errors":[{"field":"token","rule":"already_used","message":"Este boleto ya se usó","meta":{"checkedInAt":"2026-12-11T23:38:16.000+00:00","checkedInBy":"Admin Mira+"}}]}
+HTTP 409
+
+$ PATCH /api/v1/reservations/106/cancel (cancelar una reserva que ya entró → 409)
+{"message":"Este boleto ya se usó para entrar; no se puede cancelar","errors":[]}
+HTTP 409
+
+$ POST /api/v1/admin/tickets/check-in (código escrito a mano de una función de mañana → 422 too_early)
+{"message":"Los datos enviados no son válidos","errors":[{"field":"code","rule":"too_early","message":"Todavía no abre el acceso para esta función"}]}
+HTTP 422
+
+$ POST /api/v1/admin/tickets/check-in (código que no existe → 404)
+{"message":"No existe una reserva con el código MP-ZZZZZ","errors":[]}
+HTTP 404
+
+$ POST /api/v1/admin/tickets/verify (reserva de ayer (ya entró))
+{"data":{"result":"already_used","message":"Este boleto ya se usó","checkedInAt":"2026-12-08T00:42:00.000+00:00","checkedInByName":"Admin Mira+","validFrom":"2026-12-07T23:00:00.000+00:00","validUntil":"2026-12-08T02:45:00.000+00:00","reservation":{"id":3,"showtimeId":199,"code":"MP-DEMO1","status":"confirmed","total":150,"seats":["D4","D5"],"cancelledAt":null,"checkedInAt":"2026-12-08T00:42:00.000+00:00","createdAt":"2026-12-09T05:35:30.000+00:00","user":{"id":2,"fullName":"Usuario Demo"},"showtime":{"id":199,"movieId":2,"roomId":1,"startsAt":"2026-12-08T01:00:00.000+00:00","price":75,"language":"sub","movie":{"id":2,"title":"Coco","slug":"coco","posterUrl":"https://image.tmdb.org/t/p/w500/gGEsBPAijhVUFoiNpgZXqRVWJt2.jpg","classification":"A","durationMin":105},"room":{"id":1,"name":"Sala 1","format":"2D","cinema":{"id":1,"name":"Mira+ Centro","slug":"mira-centro","address":"Av. Juárez 120, Centro","city":"Durango"}},"endsAt":"2026-12-08T02:45:00.000+00:00"}}}}
+HTTP 200
+
+$ GET /api/v1/admin/tickets/attendance?date=2026-12-11 (asistencia del día: reservas, asientos vendidos y los que ya entraron)
+{"data":[{"id":15,"movieId":6,"roomId":1,"startsAt":"2026-12-12T00:20:00.000+00:00","price":75,"language":"sub","movie":{"id":6,"title":"Dune: Part Two","posterUrl":"https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg","durationMin":166},"room":{"id":1,"name":"Sala 1","format":"2D","cinema":{"id":1,"name":"Mira+ Centro","slug":"mira-centro","address":"Av. Juárez 120, Centro","city":"Durango"}},"endsAt":"2026-12-12T03:06:00.000+00:00","reservationsCount":2,"checkedInCount":2,"seatsSold":4,"seatsCheckedIn":4}]}
+HTTP 200
+
+$ GET /api/v1/admin/ticket-scans?perPage=5 (bitácora, lo más reciente primero)
+{"meta":{"total":24,"perPage":5,"currentPage":1,"lastPage":5,"firstPage":1,"firstPageUrl":"/?page=1","lastPageUrl":"/?page=5","nextPageUrl":"/?page=2","previousPageUrl":null},"data":[{"id":45,"reservationId":null,"scannedBy":1,"result":"invalid","method":"code","createdAt":"2026-12-11T23:38:16.000+00:00","scanner":{"id":1,"fullName":"Admin Mira+"},"reservation":null},{"id":44,"reservationId":108,"scannedBy":1,"result":"too_early","method":"code","createdAt":"2026-12-11T23:38:16.000+00:00","scanner":{"id":1,"fullName":"Admin Mira+"},"reservation":{"id":108,"showtimeId":80,"code":"MP-F9TJD","status":"confirmed","total":120,"seats":["A2"],"cancelledAt":null,"checkedInAt":null,"createdAt":"2026-12-11T23:38:16.000+00:00","user":{"id":486,"fullName":"Evidencia QR"},"showtime":{"id":80,"movieId":6,"roomId":3,"startsAt":"2026-12-14T03:30:00.000+00:00","price":120,"language":"dub","movie":{"id":6,"title":"Dune: Part Two","posterUrl":"https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg","durationMin":166},"room":{"id":3,"name":"Sala 3","format":"IMAX","cinema":{"id":1,"name":"Mira+ Centro","slug":"mira-centro","address":"Av. Juárez 120, Centro","city":"Durango"}},"endsAt":"2026-12-14T06:16:00.000+00:00"}}},{"id":43,"reservationId":106,"scannedBy":1,"result":"already_used","method":"qr","createdAt":"2026-12-11T23:38:16.000+00:00","scanner":{"id":1,"fullName":"Admin Mira+"},"reservation":{"id":106,"showtimeId":15,"code":"MP-V8J6Z","status":"confirmed","total":150,"seats":["F3","F4"],"cancelledAt":null,"checkedInAt":"2026-12-11T23:38:16.000+00:00","createdAt":"2026-12-11T23:37:59.000+00:00","user":{"id":2,"fullName":"Usuario Demo"},"showtime":{"id":15,"movieId":6,"roomId":1,"startsAt":"2026-12-12T00:20:00.000+00:00","price":75,"language":"sub","movie":{"id":6,"title":"Dune: Part Two","posterUrl":"https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg","durationMin":166},"room":{"id":1,"name":"Sala 1","format":"2D","cinema":{"id":1,"name":"Mira+ Centro","slug":"mira-centro","address":"Av. Juárez 120, Centro","city":"Durango"}},"endsAt":"2026-12-12T03:06:00.000+00:00"}}},{"id":42,"reservationId":106,"scannedBy":1,"result":"valid","method":"qr","createdAt":"2026-12-11T23:38:16.000+00:00","scanner":{"id":1,"fullName":"Admin Mira+"},"reservation":{"id":106,"showtimeId":15,"code":"MP-V8J6Z","status":"confirmed","total":150,"seats":["F3","F4"],"cancelledAt":null,"checkedInAt":"2026-12-11T23:38:16.000+00:00","createdAt":"2026-12-11T23:37:59.000+00:00","user":{"id":2,"fullName":"Usuario Demo"},"showtime":{"id":15,"movieId":6,"roomId":1,"startsAt":"2026-12-12T00:20:00.000+00:00","price":75,"language":"sub","movie":{"id":6,"title":"Dune: Part Two","posterUrl":"https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg","durationMin":166},"room":{"id":1,"name":"Sala 1","format":"2D","cinema":{"id":1,"name":"Mira+ Centro","slug":"mira-centro","address":"Av. Juárez 120, Centro","city":"Durango"}},"endsAt":"2026-12-12T03:06:00.000+00:00"}}},{"id":41,"reservationId":null,"scannedBy":1,"result":"invalid","method":"qr","createdAt":"2026-12-11T23:38:16.000+00:00","scanner":{"id":1,"fullName":"Admin Mira+"},"reservation":null}]}
+HTTP 200
+
+$ GET /api/v1/admin/ticket-scans?result=maybe (filtro inválido → 422)
+{"message":"Los datos enviados no son válidos","errors":[{"message":"The selected result is invalid","rule":"enum","field":"result","meta":{"choices":["valid","already_used","cancelled","too_early","expired","invalid"]}}]}
+HTTP 422

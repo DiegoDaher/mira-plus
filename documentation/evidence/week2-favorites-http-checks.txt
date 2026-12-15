@@ -1,0 +1,34 @@
+# Favoritos (req. 10) con la cuenta de prueba user@miraplus.test (el seed le deja Coco y Dune). Cada usuario solo ve y borra los suyos.
+
+$ GET /api/v1/favorites (sin token)
+{"message":"No autenticado","errors":[]}
+HTTP 401
+
+$ GET /api/v1/favorites (user)
+{"data":[{"id":6,"title":"Dune: Part Two","slug":"dune-part-two","synopsis":"Paul Atreides se une a los Fremen y emprende un camino de venganza en Arrakis.","year":2024,"durationMin":166,"classification":"B","rating":8.5,"posterUrl":"https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg","backdropUrl":null,"trailerUrl":"https://www.youtube.com/watch?v=U2Qp5pL3ovA","releaseDate":"2024-03-01","isUpcoming":false,"genres":[{"id":1,"name":"Acción","slug":"accion"},{"id":3,"name":"Ciencia ficción","slug":"ciencia-ficcion"},{"id":4,"name":"Drama","slug":"drama"}],"favoritedAt":"2026-12-09T04:21:24.000Z"},{"id":2,"title":"Coco","slug":"coco","synopsis":"Miguel sueña con ser músico y termina en la Tierra de los Muertos buscando a su tatarabuelo.","year":2017,"durationMin":105,"classification":"A","rating":8.4,"posterUrl":"https://image.tmdb.org/t/p/w500/gGEsBPAijhVUFoiNpgZXqRVWJt2.jpg","backdropUrl":null,"trailerUrl":"https://www.youtube.com/watch?v=Ga6RYejo6Hk","releaseDate":"2017-10-27","isUpcoming":false,"genres":[{"id":2,"name":"Animación","slug":"animacion"},{"id":5,"name":"Familiar","slug":"familiar"},{"id":6,"name":"Fantasía","slug":"fantasia"}],"favoritedAt":"2026-12-09T04:21:24.000Z"}]}
+HTTP 200
+
+$ POST /api/v1/favorites (user)
+{"data":{"id":3,"title":"Soul","slug":"soul","synopsis":"Un maestro de música que sueña con el jazz descubre qué significa realmente tener alma.","year":2020,"durationMin":100,"classification":"A","rating":8,"posterUrl":"https://image.tmdb.org/t/p/w500/hm58Jw4Lw8OIeECIq5qyPYhAeRJ.jpg","backdropUrl":null,"trailerUrl":null,"releaseDate":"2020-12-25","isUpcoming":false,"genres":[{"id":2,"name":"Animación","slug":"animacion"},{"id":5,"name":"Familiar","slug":"familiar"},{"id":6,"name":"Fantasía","slug":"fantasia"}]}}
+HTTP 201
+
+$ POST /api/v1/favorites (user, repetido)
+{"message":"Esta película ya está en tus favoritos","errors":[]}
+HTTP 409
+
+$ POST /api/v1/favorites (user, película inexistente)
+{"message":"Los datos enviados no son válidos","errors":[{"message":"The selected movieId is invalid","rule":"database.exists","field":"movieId"}]}
+HTTP 422
+
+$ DELETE /api/v1/favorites/3 (user)
+
+HTTP 204
+
+$ DELETE /api/v1/favorites/3 (user, ya no es favorito)
+{"message":"Esta película no está en tus favoritos","errors":[]}
+HTTP 404
+
+$ GET /api/v1/movies?sort=popular&upcoming=false&perPage=3 (orden por popularidad = número de favoritos)
+{"meta":{"total":7,"perPage":3,"currentPage":1,"lastPage":3,"firstPage":1,"firstPageUrl":"/?page=1","lastPageUrl":"/?page=3","nextPageUrl":"/?page=2","previousPageUrl":null},"data":[{"id":6,"title":"Dune: Part Two","slug":"dune-part-two","synopsis":"Paul Atreides se une a los Fremen y emprende un camino de venganza en Arrakis.","year":2024,"durationMin":166,"classification":"B","rating":8.5,"posterUrl":"https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg","backdropUrl":null,"trailerUrl":"https://www.youtube.com/watch?v=U2Qp5pL3ovA","releaseDate":"2024-03-01","isUpcoming":false,"genres":[{"id":1,"name":"Acción","slug":"accion"},{"id":3,"name":"Ciencia ficción","slug":"ciencia-ficcion"},{"id":4,"name":"Drama","slug":"drama"}],"favoritesCount":1},{"id":2,"title":"Coco","slug":"coco","synopsis":"Miguel sueña con ser músico y termina en la Tierra de los Muertos buscando a su tatarabuelo.","year":2017,"durationMin":105,"classification":"A","rating":8.4,"posterUrl":"https://image.tmdb.org/t/p/w500/gGEsBPAijhVUFoiNpgZXqRVWJt2.jpg","backdropUrl":null,"trailerUrl":"https://www.youtube.com/watch?v=Ga6RYejo6Hk","releaseDate":"2017-10-27","isUpcoming":false,"genres":[{"id":2,"name":"Animación","slug":"animacion"},{"id":5,"name":"Familiar","slug":"familiar"},{"id":6,"name":"Fantasía","slug":"fantasia"}],"favoritesCount":1},{"id":5,"title":"Inside Out 2","slug":"inside-out-2","synopsis":"Riley entra a la adolescencia y nuevas emociones llegan al cuartel general.","year":2024,"durationMin":96,"classification":"A","rating":7.6,"posterUrl":"https://image.tmdb.org/t/p/w500/vpnVM9B6NMmQpWeZvzLvDESb2QY.jpg","backdropUrl":null,"trailerUrl":null,"releaseDate":"2024-06-14","isUpcoming":false,"genres":[{"id":2,"name":"Animación","slug":"animacion"},{"id":4,"name":"Drama","slug":"drama"},{"id":5,"name":"Familiar","slug":"familiar"}],"favoritesCount":0}]}
+HTTP 200
+

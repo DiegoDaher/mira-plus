@@ -1,0 +1,42 @@
+# Reseñas y calificaciones (req. 11). Lectura pública con joins a usuario y película (sin email); escribir requiere token; una reseña por usuario y película.
+
+$ GET /api/v1/reviews?perPage=2 (feed público)
+{"meta":{"total":6,"perPage":2,"currentPage":1,"lastPage":3,"firstPage":1,"firstPageUrl":"/?page=1","lastPageUrl":"/?page=3","nextPageUrl":"/?page=2","previousPageUrl":null},"data":[{"id":6,"userId":1,"movieId":4,"rating":5,"comment":"La animación más creativa de la década.","createdAt":"2026-12-09T04:30:43.000+00:00","updatedAt":"2026-12-09T04:30:43.000+00:00","user":{"id":1,"fullName":"Admin Mira+","avatarUrl":null},"movie":{"id":4,"title":"Spider-Man: Into the Spider-Verse","slug":"spider-man-into-the-spider-verse","posterUrl":"https://image.tmdb.org/t/p/w500/iiZZdoQBEYBv6id8su7ImL0oCbD.jpg"}},{"id":5,"userId":1,"movieId":8,"rating":5,"comment":"Cada reestreno la disfruto más. La escena del muelle sigue doliendo.","createdAt":"2026-12-09T04:30:43.000+00:00","updatedAt":"2026-12-09T04:30:43.000+00:00","user":{"id":1,"fullName":"Admin Mira+","avatarUrl":null},"movie":{"id":8,"title":"Interstellar","slug":"interstellar","posterUrl":"https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg"}}]}
+HTTP 200
+
+$ GET /api/v1/movies/2 (detalle con reviewsCount y reviewsAvg)
+{"data":{"id":2,"title":"Coco","slug":"coco","synopsis":"Miguel sueña con ser músico y termina en la Tierra de los Muertos buscando a su tatarabuelo.","year":2017,"durationMin":105,"classification":"A","rating":8.4,"posterUrl":"https://image.tmdb.org/t/p/w500/gGEsBPAijhVUFoiNpgZXqRVWJt2.jpg","backdropUrl":null,"trailerUrl":"https://www.youtube.com/watch?v=Ga6RYejo6Hk","releaseDate":"2017-10-27","isUpcoming":false,"genres":[{"id":2,"name":"Animación","slug":"animacion"},{"id":5,"name":"Familiar","slug":"familiar"},{"id":6,"name":"Fantasía","slug":"fantasia"}],"reviewsCount":2,"reviewsAvg":4.5}}
+HTTP 200
+
+$ POST /api/v1/reviews (sin token)
+{"message":"No autenticado","errors":[]}
+HTTP 401
+
+$ POST /api/v1/reviews (user, rating fuera de rango)
+{"message":"Los datos enviados no son válidos","errors":[{"message":"The rating field must be between 1 and 5","rule":"range","field":"rating","meta":{"min":1,"max":5}}]}
+HTTP 422
+
+$ POST /api/v1/reviews (user)
+{"data":{"id":11,"userId":2,"movieId":3,"rating":4,"comment":"Muy bonita, la m�sica de jazz es lo mejor.","createdAt":"2026-12-09T04:37:30.000+00:00","updatedAt":"2026-12-09T04:37:30.000+00:00","user":{"id":2,"fullName":"Usuario Demo","avatarUrl":null},"movie":{"id":3,"title":"Soul","slug":"soul","posterUrl":"https://image.tmdb.org/t/p/w500/hm58Jw4Lw8OIeECIq5qyPYhAeRJ.jpg"}}}
+HTTP 201
+
+$ POST /api/v1/reviews (user, segunda reseña de la misma película)
+{"message":"Ya publicaste una reseña de esta película; puedes editarla o borrarla","errors":[]}
+HTTP 409
+
+$ PATCH /api/v1/reviews/11 (admin intenta editar la reseña de otro)
+{"message":"Solo puedes editar tus propias reseñas","errors":[]}
+HTTP 403
+
+$ PATCH /api/v1/reviews/11 (user, autor)
+{"data":{"id":11,"userId":2,"movieId":3,"rating":5,"comment":"Muy bonita, la m�sica de jazz es lo mejor.","createdAt":"2026-12-09T04:37:30.000+00:00","updatedAt":"2026-12-09T04:37:32.000+00:00","user":{"id":2,"fullName":"Usuario Demo","avatarUrl":null},"movie":{"id":3,"title":"Soul","slug":"soul","posterUrl":"https://image.tmdb.org/t/p/w500/hm58Jw4Lw8OIeECIq5qyPYhAeRJ.jpg"}}}
+HTTP 200
+
+$ DELETE /api/v1/reviews/11 (user, autor)
+
+HTTP 204
+
+$ GET /api/v1/reviews?movieId=3 (ya no está)
+{"meta":{"total":0,"perPage":20,"currentPage":1,"lastPage":1,"firstPage":1,"firstPageUrl":"/?page=1","lastPageUrl":"/?page=1","nextPageUrl":null,"previousPageUrl":null},"data":[]}
+HTTP 200
+

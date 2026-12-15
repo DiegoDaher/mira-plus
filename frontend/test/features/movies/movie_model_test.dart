@@ -33,6 +33,19 @@ void main() {
     expect(movie.durationLabel, '1h 45m');
   });
 
+  test('Movie reads trailerUrl and knows if it is unreleased', () {
+    final movie = Movie.fromJson({
+      ...movieJson,
+      'trailerUrl': 'https://www.youtube.com/watch?v=abc',
+      'releaseDate': '2030-01-15',
+      'isUpcoming': true,
+    });
+    expect(movie.trailerUrl, 'https://www.youtube.com/watch?v=abc');
+    expect(movie.isUnreleased(DateTime(2029, 12, 31)), isTrue);
+    expect(movie.isUnreleased(DateTime(2030, 1, 16)), isFalse);
+    expect(Movie.fromJson(movieJson).trailerUrl, isNull);
+  });
+
   test('Movie.toJson round-trips', () {
     final again = Movie.fromJson(Movie.fromJson(movieJson).toJson());
     expect(again.toJson(), Movie.fromJson(movieJson).toJson());
