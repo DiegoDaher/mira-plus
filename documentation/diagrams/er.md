@@ -162,8 +162,13 @@ erDiagram
   notifications {
     int id PK
     int user_id FK
+    enum type "release | event | reservation"
     string title
-    bool read
+    string body
+    string link "ruta de la app"
+    int ref_id "película, evento o reserva"
+    datetime read_at "null = sin leer"
+    datetime created_at
   }
 ```
 
@@ -184,3 +189,5 @@ Implementadas en la semana 2 (adelanto de la semana 5, req. 15): ✅ `reservatio
 Semana 5 (panel de administración, req. 17): **sin cambios de esquema**. Las reglas de borrado viven en los services: si hay reservas confirmadas en funciones que aún no empiezan, borrar una película, cine, sala o función responde 409; si no las hay, las llaves foráneas en cascada se llevan salas, asientos, funciones y reservas pasadas. Un género en uso no se borra (409). El mapa de asientos de una sala solo se regenera si no tiene funciones próximas.
 
 Semana 6 (PLUS · boleto digital con QR): ✅ columnas `reservations.checked_in_at` y `reservations.checked_in_by` (FK a `users`, `SET NULL`) y ✅ tabla `ticket_scans` (bitácora de cada intento de entrada; `reservation_id` en cascada y nulo cuando el QR o el código no corresponden a ninguna reserva). El QR no se guarda: se recalcula con HMAC-SHA256 y la `APP_KEY`. Detalle en [plus/](../plus/README.md).
+
+Semana 6 (req. 16 · avisos): ✅ tabla `notifications` (`user_id` en cascada, `unique(user_id, type, ref_id)` para no avisar dos veces lo mismo, índice `(user_id, read_at)` para el contador). `ref_id` apunta a una película, un evento o una reserva según `type`; no es FK porque cambia de tabla. Los avisos de estrenos y eventos se insertan con `INSERT IGNORE … SELECT` para todos los usuarios con la preferencia activa (`COALESCE` trata como activa la cuenta sin fila de preferencias). Con esto están las 14 tablas sugeridas.

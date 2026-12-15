@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../features/auth/view_models/session_view_model.dart';
+import '../../features/notifications/view_models/notifications_view_model.dart';
 import '../config/env.dart';
 import '../health/health_view_model.dart';
 import '../router/app_modules.dart';
@@ -132,6 +133,7 @@ class _NavItem extends StatelessWidget {
           child: Row(
             children: [
               Expanded(child: Text(module.label, style: textStyle)),
+              if (module.path == '/avisos') const _UnreadBadge(),
               Icon(
                 Icons.chevron_right,
                 size: 18,
@@ -246,17 +248,48 @@ class _TopBar extends StatelessWidget {
           const Expanded(child: _ApiStatus()),
           const _AccountButton(),
           const SizedBox(width: 10),
-          IconButton.outlined(
-            tooltip: 'Avisos',
-            onPressed: () => context.go('/avisos'),
-            icon: const Icon(Icons.notifications_none, size: 20),
-            style: IconButton.styleFrom(
-              side: BorderSide(color: Theme.of(context).colorScheme.outline),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
-            ),
-          ),
+          const _BellButton(),
         ],
       ),
+    );
+  }
+}
+
+/// Bell with the number of unread avisos (requirement 16).
+class _BellButton extends StatelessWidget {
+  const _BellButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final unread = context.watch<NotificationsViewModel>().unread;
+    return IconButton.outlined(
+      key: const Key('bell'),
+      tooltip: unread == 0 ? 'Avisos' : 'Avisos · $unread sin leer',
+      onPressed: () => context.go('/avisos'),
+      icon: Badge(
+        isLabelVisible: unread > 0,
+        label: Text(unread > 99 ? '99+' : '$unread'),
+        child: Icon(unread > 0 ? Icons.notifications : Icons.notifications_none, size: 20),
+      ),
+      style: IconButton.styleFrom(
+        side: BorderSide(color: Theme.of(context).colorScheme.outline),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
+      ),
+    );
+  }
+}
+
+/// Unread count next to «Avisos» in the sidebar; nothing when there is none.
+class _UnreadBadge extends StatelessWidget {
+  const _UnreadBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final unread = context.watch<NotificationsViewModel>().unread;
+    if (unread == 0) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(right: 4),
+      child: Badge(label: Text(unread > 99 ? '99+' : '$unread')),
     );
   }
 }

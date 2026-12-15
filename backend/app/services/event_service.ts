@@ -5,6 +5,7 @@ import { errors as vineErrors } from '@vinejs/vine'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import Event, { type EventType } from '#models/event'
 import EventQuery, { type EventFilters } from '#queries/event_query'
+import NotificationService from '#services/notification_service'
 
 export type EventInput = {
   cinemaId: number
@@ -40,6 +41,8 @@ export default class EventService {
       await this.syncMovies(event, movieIds, trx)
       return event.id
     })
+    // Requirement 16: notice for everyone with `notifyEvents` on.
+    await new NotificationService().eventPublished(id)
     return this.findOrFail(id)
   }
 

@@ -1,0 +1,65 @@
+# Req. 16 · Notificaciones internas, rama feature/notifications. Tabla notifications (release | event | reservation, unique user_id+type+ref_id).
+# Se crean al publicar un evento o un próximo estreno, solo para quien tiene notifyEvents / notifyReleases activos; los recordatorios de reservas de las próximas 24 h se crean al consultar.
+# Generado 2026-12-11T23:59:21.907Z contra la API local después de `node ace db:seed`. Los tokens se omiten (oat_******).
+
+$ GET /api/v1/notifications?perPage=4 (user@: lo más reciente primero (incluye el recordatorio de su boleto de hoy))
+{"meta":{"total":18,"perPage":4,"currentPage":1,"lastPage":5,"firstPage":1,"firstPageUrl":"/?page=1","lastPageUrl":"/?page=5","nextPageUrl":"/?page=2","previousPageUrl":null},"data":[{"id":150,"type":"reservation","title":"Tu función de Dune: Part Two es hoy a las 18:20","body":"Mira+ Centro · asientos F5, F6. Ten listo tu boleto QR.","link":"/reservas/109","refId":109,"readAt":null,"createdAt":"2026-12-11T23:59:22.000+00:00"},{"id":149,"type":"reservation","title":"Tu función de Dune: Part Two es hoy a las 18:20","body":"Mira+ Centro · asientos F3, F4. Ten listo tu boleto QR.","link":"/reservas/106","refId":106,"readAt":null,"createdAt":"2026-12-11T23:59:22.000+00:00"},{"id":148,"type":"reservation","title":"Tu función de Dune: Part Two es hoy a las 18:20","body":"Mira+ Centro · asientos F1, F2. Ten listo tu boleto QR.","link":"/reservas/71","refId":71,"readAt":null,"createdAt":"2026-12-11T23:59:22.000+00:00"},{"id":95,"type":"event","title":"Maratón: Test evento maratón","body":"Mira+ Centro · miércoles 16 de diciembre a las 17:49.","link":"/eventos/50","refId":50,"readAt":null,"createdAt":"2026-12-11T23:49:11.000+00:00"}]}
+HTTP 200
+
+$ GET /api/v1/notifications/unread-count (número de la campana)
+{"data":{"unread":16}}
+HTTP 200
+
+$ PUT /api/v1/users/me/preferences (la cuenta nueva apaga los avisos de eventos)
+> {"notifyEvents":false}
+{"data":{"id":552,"fullName":"Evidencia Avisos","avatarUrl":null,"email":"evidencia-avisos-1797033561684@evidence.test","role":"user","lastLoginAt":"2026-12-11T23:59:21.000+00:00","createdAt":"2026-12-11T23:59:21.000+00:00","updatedAt":"2026-12-11T23:59:21.000+00:00","preferences":{"preferredLanguage":"es","preferredClassification":null,"notifyReleases":true,"notifyEvents":false,"favoriteGenres":[]}}}
+HTTP 200
+
+$ POST /api/v1/events (el admin publica un evento → aviso para quien tiene notifyEvents)
+> {"cinemaId":1,"title":"Maratón de evidencia","type":"marathon","description":"Evento creado para la evidencia de avisos.","startsAt":"2026-12-16T23:59:22.957Z"}
+{"data":{"id":57,"cinemaId":1,"title":"Maratón de evidencia","slug":"maraton-de-evidencia","type":"marathon","description":"Evento creado para la evidencia de avisos.","posterUrl":null,"startsAt":"2026-12-16T23:59:22.000+00:00","endsAt":null,"price":null,"capacity":null,"cinema":{"id":1,"name":"Mira+ Centro","slug":"mira-centro","address":"Av. Juárez 120, Centro","city":"Durango"},"movies":[]}}
+HTTP 201
+
+$ GET /api/v1/notifications?unread=true&perPage=1 (user@ lo recibe)
+{"meta":{"total":17,"perPage":1,"currentPage":1,"lastPage":17,"firstPage":1,"firstPageUrl":"/?page=1","lastPageUrl":"/?page=17","nextPageUrl":"/?page=2","previousPageUrl":null},"data":[{"id":155,"type":"event","title":"Maratón: Maratón de evidencia","body":"Mira+ Centro · miércoles 16 de diciembre a las 17:59.","link":"/eventos/57","refId":57,"readAt":null,"createdAt":"2026-12-11T23:59:23.000+00:00"}]}
+HTTP 200
+
+$ GET /api/v1/notifications (la cuenta que apagó eventos no lo recibe)
+{"meta":{"total":0,"perPage":20,"currentPage":1,"lastPage":1,"firstPage":1,"firstPageUrl":"/?page=1","lastPageUrl":"/?page=1","nextPageUrl":null,"previousPageUrl":null},"data":[]}
+HTTP 200
+
+$ PATCH /api/v1/notifications/155/read (marcar como leído)
+{"data":{"id":155,"type":"event","title":"Maratón: Maratón de evidencia","body":"Mira+ Centro · miércoles 16 de diciembre a las 17:59.","link":"/eventos/57","refId":57,"readAt":"2026-12-11T23:59:24.000+00:00","createdAt":"2026-12-11T23:59:23.000+00:00"}}
+HTTP 200
+
+$ PATCH /api/v1/notifications/155/read (aviso de otra cuenta → 403)
+{"message":"Este aviso no es tuyo","errors":[]}
+HTTP 403
+
+$ DELETE /api/v1/notifications/155 (borrar el de otra cuenta → 403)
+{"message":"Este aviso no es tuyo","errors":[]}
+HTTP 403
+
+$ PATCH /api/v1/notifications/999999/read (no existe → 404)
+{"message":"Recurso no encontrado","errors":[]}
+HTTP 404
+
+$ GET /api/v1/notifications?page=0 (página inválida → 422)
+{"message":"Los datos enviados no son válidos","errors":[{"message":"The page field must be at least 1","rule":"min","field":"page","meta":{"min":1}}]}
+HTTP 422
+
+$ GET /api/v1/notifications (sin token → 401)
+{"message":"No autenticado","errors":[]}
+HTTP 401
+
+$ DELETE /api/v1/notifications/155 (el dueño lo borra → 204)
+(sin cuerpo)
+HTTP 204
+
+$ PATCH /api/v1/notifications/read-all (marcar todo como leído)
+{"data":{"updated":16}}
+HTTP 200
+
+$ GET /api/v1/notifications/unread-count (la campana queda en 0)
+{"data":{"unread":0}}
+HTTP 200

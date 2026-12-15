@@ -4,7 +4,8 @@
 |--------------------------------------------------------------------------
 |
 | Public:   health, movies, genres, cinemas, showtimes, events, reviews (GET), auth/register, auth/login
-| Private:  .use(middleware.auth())  → auth/logout, auth/me, users/me/*, favorites, POST/PATCH/DELETE reviews, reservations
+| Private:  .use(middleware.auth())  → auth/logout, auth/me, users/me/*, favorites, POST/PATCH/DELETE reviews, reservations,
+|           notifications (req. 16)
 | Admin:    .use([middleware.auth(), middleware.role({ roles: ['admin'] })])  → writes of movies, genres,
 |           cinemas, rooms (+ seats), showtimes and events; reads under /admin (panel, req. 17);
 |           PLUS: tickets/verify, tickets/check-in, tickets/attendance and ticket-scans
@@ -29,6 +30,7 @@ const RoomsController = () => import('#controllers/rooms_controller')
 const AdminUsersController = () => import('#controllers/admin_users_controller')
 const AdminStatsController = () => import('#controllers/admin_stats_controller')
 const TicketsController = () => import('#controllers/tickets_controller')
+const NotificationsController = () => import('#controllers/notifications_controller')
 
 router.get('/', async () => ({ app: 'mira-plus-api', docs: '/api/v1/health' }))
 
@@ -143,6 +145,22 @@ router
           .delete('reviews/:id', [ReviewsController, 'destroy'])
           .where('id', router.matchers.number())
       })
+      .use(middleware.auth())
+
+    // Requirement 16: avisos (releases and events by profile preferences, reservation reminders).
+    router
+      .group(() => {
+        router.get('', [NotificationsController, 'index'])
+        router.get('unread-count', [NotificationsController, 'unreadCount'])
+        router.patch('read-all', [NotificationsController, 'markAllRead'])
+        router
+          .patch(':id/read', [NotificationsController, 'markRead'])
+          .where('id', router.matchers.number())
+        router
+          .delete(':id', [NotificationsController, 'destroy'])
+          .where('id', router.matchers.number())
+      })
+      .prefix('notifications')
       .use(middleware.auth())
 
     router
